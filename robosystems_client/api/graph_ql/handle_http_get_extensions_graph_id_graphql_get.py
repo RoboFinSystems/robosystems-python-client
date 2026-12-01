@@ -6,7 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.http_validation_error import HTTPValidationError
+from ...models.error_response import ErrorResponse
 from ...types import Response
 
 
@@ -26,7 +26,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | HTTPValidationError | None:
+) -> Any | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = response.json()
     return response_200
@@ -44,7 +44,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -60,7 +60,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | HTTPValidationError]:
+) -> Response[Any | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -73,7 +73,7 @@ def sync_detailed(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[Any | HTTPValidationError]:
+) -> Response[Any | ErrorResponse]:
   """GraphQL explorer (development only)
 
    Serves the in-browser GraphiQL explorer on deployments that enable it, which is development only —
@@ -105,7 +105,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | HTTPValidationError]
+      Response[Any | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -123,7 +123,7 @@ def sync(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Any | HTTPValidationError | None:
+) -> Any | ErrorResponse | None:
   """GraphQL explorer (development only)
 
    Serves the in-browser GraphiQL explorer on deployments that enable it, which is development only —
@@ -155,7 +155,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | HTTPValidationError
+      Any | ErrorResponse
   """
 
   return sync_detailed(
@@ -168,7 +168,7 @@ async def asyncio_detailed(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[Any | HTTPValidationError]:
+) -> Response[Any | ErrorResponse]:
   """GraphQL explorer (development only)
 
    Serves the in-browser GraphiQL explorer on deployments that enable it, which is development only —
@@ -200,7 +200,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | HTTPValidationError]
+      Response[Any | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -216,7 +216,7 @@ async def asyncio(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Any | HTTPValidationError | None:
+) -> Any | ErrorResponse | None:
   """GraphQL explorer (development only)
 
    Serves the in-browser GraphiQL explorer on deployments that enable it, which is development only —
@@ -248,7 +248,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | HTTPValidationError
+      Any | ErrorResponse
   """
 
   return (

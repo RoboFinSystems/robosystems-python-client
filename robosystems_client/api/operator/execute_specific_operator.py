@@ -7,7 +7,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.operator_request import OperatorRequest
 from ...models.operator_response import OperatorResponse
 from ...models.response_mode import ResponseMode
@@ -55,7 +54,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | ErrorResponse | HTTPValidationError | OperatorResponse | None:
+) -> Any | ErrorResponse | OperatorResponse | None:
   if response.status_code == 200:
     response_200 = OperatorResponse.from_dict(response.json())
 
@@ -90,7 +89,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -112,7 +111,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | ErrorResponse | HTTPValidationError | OperatorResponse]:
+) -> Response[Any | ErrorResponse | OperatorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -128,7 +127,7 @@ def sync_detailed(
   client: AuthenticatedClient,
   body: OperatorRequest,
   mode: None | ResponseMode | Unset = UNSET,
-) -> Response[Any | ErrorResponse | HTTPValidationError | OperatorResponse]:
+) -> Response[Any | ErrorResponse | OperatorResponse]:
   """Execute Specific Operator
 
    Available: `analyst` (natural-language questions over the graph — curated financial reads,
@@ -155,7 +154,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | HTTPValidationError | OperatorResponse]
+      Response[Any | ErrorResponse | OperatorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -179,7 +178,7 @@ def sync(
   client: AuthenticatedClient,
   body: OperatorRequest,
   mode: None | ResponseMode | Unset = UNSET,
-) -> Any | ErrorResponse | HTTPValidationError | OperatorResponse | None:
+) -> Any | ErrorResponse | OperatorResponse | None:
   """Execute Specific Operator
 
    Available: `analyst` (natural-language questions over the graph — curated financial reads,
@@ -206,7 +205,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | HTTPValidationError | OperatorResponse
+      Any | ErrorResponse | OperatorResponse
   """
 
   return sync_detailed(
@@ -225,7 +224,7 @@ async def asyncio_detailed(
   client: AuthenticatedClient,
   body: OperatorRequest,
   mode: None | ResponseMode | Unset = UNSET,
-) -> Response[Any | ErrorResponse | HTTPValidationError | OperatorResponse]:
+) -> Response[Any | ErrorResponse | OperatorResponse]:
   """Execute Specific Operator
 
    Available: `analyst` (natural-language questions over the graph — curated financial reads,
@@ -252,7 +251,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | HTTPValidationError | OperatorResponse]
+      Response[Any | ErrorResponse | OperatorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -274,7 +273,7 @@ async def asyncio(
   client: AuthenticatedClient,
   body: OperatorRequest,
   mode: None | ResponseMode | Unset = UNSET,
-) -> Any | ErrorResponse | HTTPValidationError | OperatorResponse | None:
+) -> Any | ErrorResponse | OperatorResponse | None:
   """Execute Specific Operator
 
    Available: `analyst` (natural-language questions over the graph — curated financial reads,
@@ -301,7 +300,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | HTTPValidationError | OperatorResponse
+      Any | ErrorResponse | OperatorResponse
   """
 
   return (

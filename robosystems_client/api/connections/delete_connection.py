@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.delete_connection_disposition import DeleteConnectionDisposition
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.success_response import SuccessResponse
 from ...types import UNSET, Response, Unset
 
@@ -45,7 +44,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | HTTPValidationError | SuccessResponse | None:
+) -> ErrorResponse | SuccessResponse | None:
   if response.status_code == 200:
     response_200 = SuccessResponse.from_dict(response.json())
 
@@ -72,7 +71,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -94,7 +93,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | HTTPValidationError | SuccessResponse]:
+) -> Response[ErrorResponse | SuccessResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -110,7 +109,7 @@ def sync_detailed(
   client: AuthenticatedClient,
   disposition: DeleteConnectionDisposition
   | Unset = DeleteConnectionDisposition.DISCONNECT,
-) -> Response[ErrorResponse | HTTPValidationError | SuccessResponse]:
+) -> Response[ErrorResponse | SuccessResponse]:
   """Delete Connection
 
    Removes the connection and revokes credentials. Imported data is preserved in the graph. Requires
@@ -132,7 +131,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | SuccessResponse]
+      Response[ErrorResponse | SuccessResponse]
   """
 
   kwargs = _get_kwargs(
@@ -155,7 +154,7 @@ def sync(
   client: AuthenticatedClient,
   disposition: DeleteConnectionDisposition
   | Unset = DeleteConnectionDisposition.DISCONNECT,
-) -> ErrorResponse | HTTPValidationError | SuccessResponse | None:
+) -> ErrorResponse | SuccessResponse | None:
   """Delete Connection
 
    Removes the connection and revokes credentials. Imported data is preserved in the graph. Requires
@@ -177,7 +176,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | SuccessResponse
+      ErrorResponse | SuccessResponse
   """
 
   return sync_detailed(
@@ -195,7 +194,7 @@ async def asyncio_detailed(
   client: AuthenticatedClient,
   disposition: DeleteConnectionDisposition
   | Unset = DeleteConnectionDisposition.DISCONNECT,
-) -> Response[ErrorResponse | HTTPValidationError | SuccessResponse]:
+) -> Response[ErrorResponse | SuccessResponse]:
   """Delete Connection
 
    Removes the connection and revokes credentials. Imported data is preserved in the graph. Requires
@@ -217,7 +216,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | SuccessResponse]
+      Response[ErrorResponse | SuccessResponse]
   """
 
   kwargs = _get_kwargs(
@@ -238,7 +237,7 @@ async def asyncio(
   client: AuthenticatedClient,
   disposition: DeleteConnectionDisposition
   | Unset = DeleteConnectionDisposition.DISCONNECT,
-) -> ErrorResponse | HTTPValidationError | SuccessResponse | None:
+) -> ErrorResponse | SuccessResponse | None:
   """Delete Connection
 
    Removes the connection and revokes credentials. Imported data is preserved in the graph. Requires
@@ -260,7 +259,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | SuccessResponse
+      ErrorResponse | SuccessResponse
   """
 
   return (

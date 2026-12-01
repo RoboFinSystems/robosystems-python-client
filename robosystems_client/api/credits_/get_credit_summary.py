@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.credit_summary_response import CreditSummaryResponse
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -28,7 +27,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CreditSummaryResponse | ErrorResponse | HTTPValidationError | None:
+) -> CreditSummaryResponse | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = CreditSummaryResponse.from_dict(response.json())
 
@@ -55,7 +54,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -77,7 +76,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CreditSummaryResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CreditSummaryResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -90,7 +89,7 @@ def sync_detailed(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[CreditSummaryResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CreditSummaryResponse | ErrorResponse]:
   """Get Credit Summary
 
   Args:
@@ -101,7 +100,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[CreditSummaryResponse | ErrorResponse | HTTPValidationError]
+      Response[CreditSummaryResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -119,7 +118,7 @@ def sync(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> CreditSummaryResponse | ErrorResponse | HTTPValidationError | None:
+) -> CreditSummaryResponse | ErrorResponse | None:
   """Get Credit Summary
 
   Args:
@@ -130,7 +129,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      CreditSummaryResponse | ErrorResponse | HTTPValidationError
+      CreditSummaryResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -143,7 +142,7 @@ async def asyncio_detailed(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[CreditSummaryResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CreditSummaryResponse | ErrorResponse]:
   """Get Credit Summary
 
   Args:
@@ -154,7 +153,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[CreditSummaryResponse | ErrorResponse | HTTPValidationError]
+      Response[CreditSummaryResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -170,7 +169,7 @@ async def asyncio(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> CreditSummaryResponse | ErrorResponse | HTTPValidationError | None:
+) -> CreditSummaryResponse | ErrorResponse | None:
   """Get Credit Summary
 
   Args:
@@ -181,7 +180,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      CreditSummaryResponse | ErrorResponse | HTTPValidationError
+      CreditSummaryResponse | ErrorResponse
   """
 
   return (

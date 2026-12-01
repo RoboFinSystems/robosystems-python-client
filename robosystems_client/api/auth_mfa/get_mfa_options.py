@@ -7,7 +7,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.ceremony_options_response import CeremonyOptionsResponse
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.mfa_options_request import MfaOptionsRequest
 from ...types import Response
 
@@ -33,7 +32,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CeremonyOptionsResponse | ErrorResponse | HTTPValidationError | None:
+) -> CeremonyOptionsResponse | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = CeremonyOptionsResponse.from_dict(response.json())
 
@@ -50,7 +49,7 @@ def _parse_response(
     return response_401
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -72,7 +71,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CeremonyOptionsResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CeremonyOptionsResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -85,7 +84,7 @@ def sync_detailed(
   *,
   client: AuthenticatedClient | Client,
   body: MfaOptionsRequest,
-) -> Response[CeremonyOptionsResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CeremonyOptionsResponse | ErrorResponse]:
   """MFA Assertion Options
 
    Exchange an mfa_required login token for passkey assertion options.
@@ -98,7 +97,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[CeremonyOptionsResponse | ErrorResponse | HTTPValidationError]
+      Response[CeremonyOptionsResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -116,7 +115,7 @@ def sync(
   *,
   client: AuthenticatedClient | Client,
   body: MfaOptionsRequest,
-) -> CeremonyOptionsResponse | ErrorResponse | HTTPValidationError | None:
+) -> CeremonyOptionsResponse | ErrorResponse | None:
   """MFA Assertion Options
 
    Exchange an mfa_required login token for passkey assertion options.
@@ -129,7 +128,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      CeremonyOptionsResponse | ErrorResponse | HTTPValidationError
+      CeremonyOptionsResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -142,7 +141,7 @@ async def asyncio_detailed(
   *,
   client: AuthenticatedClient | Client,
   body: MfaOptionsRequest,
-) -> Response[CeremonyOptionsResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CeremonyOptionsResponse | ErrorResponse]:
   """MFA Assertion Options
 
    Exchange an mfa_required login token for passkey assertion options.
@@ -155,7 +154,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[CeremonyOptionsResponse | ErrorResponse | HTTPValidationError]
+      Response[CeremonyOptionsResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -171,7 +170,7 @@ async def asyncio(
   *,
   client: AuthenticatedClient | Client,
   body: MfaOptionsRequest,
-) -> CeremonyOptionsResponse | ErrorResponse | HTTPValidationError | None:
+) -> CeremonyOptionsResponse | ErrorResponse | None:
   """MFA Assertion Options
 
    Exchange an mfa_required login token for passkey assertion options.
@@ -184,7 +183,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      CeremonyOptionsResponse | ErrorResponse | HTTPValidationError
+      CeremonyOptionsResponse | ErrorResponse
   """
 
   return (

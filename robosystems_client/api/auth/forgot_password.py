@@ -10,7 +10,6 @@ from ...models.forgot_password_request import ForgotPasswordRequest
 from ...models.forgot_password_response_forgotpassword import (
   ForgotPasswordResponseForgotpassword,
 )
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -35,7 +34,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError | None:
+) -> ErrorResponse | ForgotPasswordResponseForgotpassword | None:
   if response.status_code == 200:
     response_200 = ForgotPasswordResponseForgotpassword.from_dict(response.json())
 
@@ -47,7 +46,7 @@ def _parse_response(
     return response_400
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -69,9 +68,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[
-  ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError
-]:
+) -> Response[ErrorResponse | ForgotPasswordResponseForgotpassword]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -84,9 +81,7 @@ def sync_detailed(
   *,
   client: AuthenticatedClient | Client,
   body: ForgotPasswordRequest,
-) -> Response[
-  ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError
-]:
+) -> Response[ErrorResponse | ForgotPasswordResponseForgotpassword]:
   """Forgot Password
 
    Request password reset email. Always returns success to prevent email enumeration.
@@ -99,7 +94,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError]
+      Response[ErrorResponse | ForgotPasswordResponseForgotpassword]
   """
 
   kwargs = _get_kwargs(
@@ -117,7 +112,7 @@ def sync(
   *,
   client: AuthenticatedClient | Client,
   body: ForgotPasswordRequest,
-) -> ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError | None:
+) -> ErrorResponse | ForgotPasswordResponseForgotpassword | None:
   """Forgot Password
 
    Request password reset email. Always returns success to prevent email enumeration.
@@ -130,7 +125,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError
+      ErrorResponse | ForgotPasswordResponseForgotpassword
   """
 
   return sync_detailed(
@@ -143,9 +138,7 @@ async def asyncio_detailed(
   *,
   client: AuthenticatedClient | Client,
   body: ForgotPasswordRequest,
-) -> Response[
-  ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError
-]:
+) -> Response[ErrorResponse | ForgotPasswordResponseForgotpassword]:
   """Forgot Password
 
    Request password reset email. Always returns success to prevent email enumeration.
@@ -158,7 +151,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError]
+      Response[ErrorResponse | ForgotPasswordResponseForgotpassword]
   """
 
   kwargs = _get_kwargs(
@@ -174,7 +167,7 @@ async def asyncio(
   *,
   client: AuthenticatedClient | Client,
   body: ForgotPasswordRequest,
-) -> ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError | None:
+) -> ErrorResponse | ForgotPasswordResponseForgotpassword | None:
   """Forgot Password
 
    Request password reset email. Always returns success to prevent email enumeration.
@@ -187,7 +180,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | ForgotPasswordResponseForgotpassword | HTTPValidationError
+      ErrorResponse | ForgotPasswordResponseForgotpassword
   """
 
   return (

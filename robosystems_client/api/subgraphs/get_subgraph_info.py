@@ -7,7 +7,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.subgraph_response import SubgraphResponse
 from ...types import Response
 
@@ -30,7 +29,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | HTTPValidationError | SubgraphResponse | None:
+) -> ErrorResponse | SubgraphResponse | None:
   if response.status_code == 200:
     response_200 = SubgraphResponse.from_dict(response.json())
 
@@ -57,7 +56,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -79,7 +78,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | HTTPValidationError | SubgraphResponse]:
+) -> Response[ErrorResponse | SubgraphResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -93,7 +92,7 @@ def sync_detailed(
   subgraph_name: str,
   *,
   client: AuthenticatedClient,
-) -> Response[ErrorResponse | HTTPValidationError | SubgraphResponse]:
+) -> Response[ErrorResponse | SubgraphResponse]:
   """Get Subgraph Details
 
    Pass the subgraph name (e.g., `dev`) not the full subgraph ID (e.g., `kg0123_dev`).
@@ -107,7 +106,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | SubgraphResponse]
+      Response[ErrorResponse | SubgraphResponse]
   """
 
   kwargs = _get_kwargs(
@@ -127,7 +126,7 @@ def sync(
   subgraph_name: str,
   *,
   client: AuthenticatedClient,
-) -> ErrorResponse | HTTPValidationError | SubgraphResponse | None:
+) -> ErrorResponse | SubgraphResponse | None:
   """Get Subgraph Details
 
    Pass the subgraph name (e.g., `dev`) not the full subgraph ID (e.g., `kg0123_dev`).
@@ -141,7 +140,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | SubgraphResponse
+      ErrorResponse | SubgraphResponse
   """
 
   return sync_detailed(
@@ -156,7 +155,7 @@ async def asyncio_detailed(
   subgraph_name: str,
   *,
   client: AuthenticatedClient,
-) -> Response[ErrorResponse | HTTPValidationError | SubgraphResponse]:
+) -> Response[ErrorResponse | SubgraphResponse]:
   """Get Subgraph Details
 
    Pass the subgraph name (e.g., `dev`) not the full subgraph ID (e.g., `kg0123_dev`).
@@ -170,7 +169,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | SubgraphResponse]
+      Response[ErrorResponse | SubgraphResponse]
   """
 
   kwargs = _get_kwargs(
@@ -188,7 +187,7 @@ async def asyncio(
   subgraph_name: str,
   *,
   client: AuthenticatedClient,
-) -> ErrorResponse | HTTPValidationError | SubgraphResponse | None:
+) -> ErrorResponse | SubgraphResponse | None:
   """Get Subgraph Details
 
    Pass the subgraph name (e.g., `dev`) not the full subgraph ID (e.g., `kg0123_dev`).
@@ -202,7 +201,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | SubgraphResponse
+      ErrorResponse | SubgraphResponse
   """
 
   return (

@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.checkout_status_response import CheckoutStatusResponse
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -28,7 +27,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CheckoutStatusResponse | ErrorResponse | HTTPValidationError | None:
+) -> CheckoutStatusResponse | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = CheckoutStatusResponse.from_dict(response.json())
 
@@ -55,7 +54,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -77,7 +76,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CheckoutStatusResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CheckoutStatusResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -90,7 +89,7 @@ def sync_detailed(
   session_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[CheckoutStatusResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CheckoutStatusResponse | ErrorResponse]:
   """Get Checkout Session Status
 
    Poll after returning from Stripe Checkout. Status progresses: pending_payment → provisioning →
@@ -105,7 +104,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[CheckoutStatusResponse | ErrorResponse | HTTPValidationError]
+      Response[CheckoutStatusResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -123,7 +122,7 @@ def sync(
   session_id: str,
   *,
   client: AuthenticatedClient,
-) -> CheckoutStatusResponse | ErrorResponse | HTTPValidationError | None:
+) -> CheckoutStatusResponse | ErrorResponse | None:
   """Get Checkout Session Status
 
    Poll after returning from Stripe Checkout. Status progresses: pending_payment → provisioning →
@@ -138,7 +137,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      CheckoutStatusResponse | ErrorResponse | HTTPValidationError
+      CheckoutStatusResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -151,7 +150,7 @@ async def asyncio_detailed(
   session_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[CheckoutStatusResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CheckoutStatusResponse | ErrorResponse]:
   """Get Checkout Session Status
 
    Poll after returning from Stripe Checkout. Status progresses: pending_payment → provisioning →
@@ -166,7 +165,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[CheckoutStatusResponse | ErrorResponse | HTTPValidationError]
+      Response[CheckoutStatusResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -182,7 +181,7 @@ async def asyncio(
   session_id: str,
   *,
   client: AuthenticatedClient,
-) -> CheckoutStatusResponse | ErrorResponse | HTTPValidationError | None:
+) -> CheckoutStatusResponse | ErrorResponse | None:
   """Get Checkout Session Status
 
    Poll after returning from Stripe Checkout. Status progresses: pending_payment → provisioning →
@@ -197,7 +196,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      CheckoutStatusResponse | ErrorResponse | HTTPValidationError
+      CheckoutStatusResponse | ErrorResponse
   """
 
   return (

@@ -6,7 +6,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.sso_token_response import SSOTokenResponse
 from ...types import UNSET, Response, Unset
 
@@ -31,7 +30,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | HTTPValidationError | SSOTokenResponse | None:
+) -> ErrorResponse | SSOTokenResponse | None:
   if response.status_code == 200:
     response_200 = SSOTokenResponse.from_dict(response.json())
 
@@ -43,7 +42,7 @@ def _parse_response(
     return response_400
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -65,7 +64,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | HTTPValidationError | SSOTokenResponse]:
+) -> Response[ErrorResponse | SSOTokenResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -78,7 +77,7 @@ def sync_detailed(
   *,
   client: AuthenticatedClient | Client,
   auth_token: None | str | Unset = UNSET,
-) -> Response[ErrorResponse | HTTPValidationError | SSOTokenResponse]:
+) -> Response[ErrorResponse | SSOTokenResponse]:
   """Generate SSO Token
 
    Step 1 of 3 in the cross-app SSO flow. Issues a single-use token (5 minute TTL) for handoff to a
@@ -92,7 +91,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | SSOTokenResponse]
+      Response[ErrorResponse | SSOTokenResponse]
   """
 
   kwargs = _get_kwargs(
@@ -110,7 +109,7 @@ def sync(
   *,
   client: AuthenticatedClient | Client,
   auth_token: None | str | Unset = UNSET,
-) -> ErrorResponse | HTTPValidationError | SSOTokenResponse | None:
+) -> ErrorResponse | SSOTokenResponse | None:
   """Generate SSO Token
 
    Step 1 of 3 in the cross-app SSO flow. Issues a single-use token (5 minute TTL) for handoff to a
@@ -124,7 +123,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | SSOTokenResponse
+      ErrorResponse | SSOTokenResponse
   """
 
   return sync_detailed(
@@ -137,7 +136,7 @@ async def asyncio_detailed(
   *,
   client: AuthenticatedClient | Client,
   auth_token: None | str | Unset = UNSET,
-) -> Response[ErrorResponse | HTTPValidationError | SSOTokenResponse]:
+) -> Response[ErrorResponse | SSOTokenResponse]:
   """Generate SSO Token
 
    Step 1 of 3 in the cross-app SSO flow. Issues a single-use token (5 minute TTL) for handoff to a
@@ -151,7 +150,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | SSOTokenResponse]
+      Response[ErrorResponse | SSOTokenResponse]
   """
 
   kwargs = _get_kwargs(
@@ -167,7 +166,7 @@ async def asyncio(
   *,
   client: AuthenticatedClient | Client,
   auth_token: None | str | Unset = UNSET,
-) -> ErrorResponse | HTTPValidationError | SSOTokenResponse | None:
+) -> ErrorResponse | SSOTokenResponse | None:
   """Generate SSO Token
 
    Step 1 of 3 in the cross-app SSO flow. Issues a single-use token (5 minute TTL) for handoff to a
@@ -181,7 +180,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | SSOTokenResponse
+      ErrorResponse | SSOTokenResponse
   """
 
   return (

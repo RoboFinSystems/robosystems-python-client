@@ -7,7 +7,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -29,7 +28,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | ErrorResponse | HTTPValidationError | None:
+) -> Any | ErrorResponse | None:
   if response.status_code == 204:
     response_204 = cast(Any, None)
     return response_204
@@ -55,7 +54,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -77,7 +76,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | ErrorResponse | HTTPValidationError]:
+) -> Response[Any | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -91,7 +90,7 @@ def sync_detailed(
   user_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[Any | ErrorResponse | HTTPValidationError]:
+) -> Response[Any | ErrorResponse]:
   """Remove Member
 
    Requires admin or owner role. Members may remove themselves.
@@ -105,7 +104,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | HTTPValidationError]
+      Response[Any | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -125,7 +124,7 @@ def sync(
   user_id: str,
   *,
   client: AuthenticatedClient,
-) -> Any | ErrorResponse | HTTPValidationError | None:
+) -> Any | ErrorResponse | None:
   """Remove Member
 
    Requires admin or owner role. Members may remove themselves.
@@ -139,7 +138,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | HTTPValidationError
+      Any | ErrorResponse
   """
 
   return sync_detailed(
@@ -154,7 +153,7 @@ async def asyncio_detailed(
   user_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[Any | ErrorResponse | HTTPValidationError]:
+) -> Response[Any | ErrorResponse]:
   """Remove Member
 
    Requires admin or owner role. Members may remove themselves.
@@ -168,7 +167,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | HTTPValidationError]
+      Response[Any | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -186,7 +185,7 @@ async def asyncio(
   user_id: str,
   *,
   client: AuthenticatedClient,
-) -> Any | ErrorResponse | HTTPValidationError | None:
+) -> Any | ErrorResponse | None:
   """Remove Member
 
    Requires admin or owner role. Members may remove themselves.
@@ -200,7 +199,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | HTTPValidationError
+      Any | ErrorResponse
   """
 
   return (

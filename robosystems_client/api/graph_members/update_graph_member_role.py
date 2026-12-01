@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
 from ...models.graph_member_response import GraphMemberResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.update_graph_member_role_request import UpdateGraphMemberRoleRequest
 from ...types import Response
 
@@ -39,7 +38,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | GraphMemberResponse | HTTPValidationError | None:
+) -> ErrorResponse | GraphMemberResponse | None:
   if response.status_code == 200:
     response_200 = GraphMemberResponse.from_dict(response.json())
 
@@ -66,7 +65,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -88,7 +87,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | GraphMemberResponse | HTTPValidationError]:
+) -> Response[ErrorResponse | GraphMemberResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -103,7 +102,7 @@ def sync_detailed(
   *,
   client: AuthenticatedClient,
   body: UpdateGraphMemberRoleRequest,
-) -> Response[ErrorResponse | GraphMemberResponse | HTTPValidationError]:
+) -> Response[ErrorResponse | GraphMemberResponse]:
   """Update Graph Member Role
 
    Change an explicit member's graph role. Requires graph admin. Implicit org owner/admin access is
@@ -119,7 +118,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | GraphMemberResponse | HTTPValidationError]
+      Response[ErrorResponse | GraphMemberResponse]
   """
 
   kwargs = _get_kwargs(
@@ -141,7 +140,7 @@ def sync(
   *,
   client: AuthenticatedClient,
   body: UpdateGraphMemberRoleRequest,
-) -> ErrorResponse | GraphMemberResponse | HTTPValidationError | None:
+) -> ErrorResponse | GraphMemberResponse | None:
   """Update Graph Member Role
 
    Change an explicit member's graph role. Requires graph admin. Implicit org owner/admin access is
@@ -157,7 +156,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | GraphMemberResponse | HTTPValidationError
+      ErrorResponse | GraphMemberResponse
   """
 
   return sync_detailed(
@@ -174,7 +173,7 @@ async def asyncio_detailed(
   *,
   client: AuthenticatedClient,
   body: UpdateGraphMemberRoleRequest,
-) -> Response[ErrorResponse | GraphMemberResponse | HTTPValidationError]:
+) -> Response[ErrorResponse | GraphMemberResponse]:
   """Update Graph Member Role
 
    Change an explicit member's graph role. Requires graph admin. Implicit org owner/admin access is
@@ -190,7 +189,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | GraphMemberResponse | HTTPValidationError]
+      Response[ErrorResponse | GraphMemberResponse]
   """
 
   kwargs = _get_kwargs(
@@ -210,7 +209,7 @@ async def asyncio(
   *,
   client: AuthenticatedClient,
   body: UpdateGraphMemberRoleRequest,
-) -> ErrorResponse | GraphMemberResponse | HTTPValidationError | None:
+) -> ErrorResponse | GraphMemberResponse | None:
   """Update Graph Member Role
 
    Change an explicit member's graph role. Requires graph admin. Implicit org owner/admin access is
@@ -226,7 +225,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | GraphMemberResponse | HTTPValidationError
+      ErrorResponse | GraphMemberResponse
   """
 
   return (

@@ -7,7 +7,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.backup_download_url_response import BackupDownloadUrlResponse
-from ...models.http_validation_error import HTTPValidationError
+from ...models.error_response import ErrorResponse
 from ...types import UNSET, Response, Unset
 
 
@@ -38,7 +38,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | BackupDownloadUrlResponse | HTTPValidationError | None:
+) -> Any | BackupDownloadUrlResponse | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = BackupDownloadUrlResponse.from_dict(response.json())
 
@@ -53,7 +53,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -69,7 +69,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | BackupDownloadUrlResponse | HTTPValidationError]:
+) -> Response[Any | BackupDownloadUrlResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -84,7 +84,7 @@ def sync_detailed(
   *,
   client: AuthenticatedClient,
   expires_in: int | Unset = 3600,
-) -> Response[Any | BackupDownloadUrlResponse | HTTPValidationError]:
+) -> Response[Any | BackupDownloadUrlResponse | ErrorResponse]:
   """Get temporary download URL for backup
 
    Generate a temporary download URL for a backup. The filename carries the extension listed as
@@ -102,7 +102,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | BackupDownloadUrlResponse | HTTPValidationError]
+      Response[Any | BackupDownloadUrlResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -124,7 +124,7 @@ def sync(
   *,
   client: AuthenticatedClient,
   expires_in: int | Unset = 3600,
-) -> Any | BackupDownloadUrlResponse | HTTPValidationError | None:
+) -> Any | BackupDownloadUrlResponse | ErrorResponse | None:
   """Get temporary download URL for backup
 
    Generate a temporary download URL for a backup. The filename carries the extension listed as
@@ -142,7 +142,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | BackupDownloadUrlResponse | HTTPValidationError
+      Any | BackupDownloadUrlResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -159,7 +159,7 @@ async def asyncio_detailed(
   *,
   client: AuthenticatedClient,
   expires_in: int | Unset = 3600,
-) -> Response[Any | BackupDownloadUrlResponse | HTTPValidationError]:
+) -> Response[Any | BackupDownloadUrlResponse | ErrorResponse]:
   """Get temporary download URL for backup
 
    Generate a temporary download URL for a backup. The filename carries the extension listed as
@@ -177,7 +177,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | BackupDownloadUrlResponse | HTTPValidationError]
+      Response[Any | BackupDownloadUrlResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -197,7 +197,7 @@ async def asyncio(
   *,
   client: AuthenticatedClient,
   expires_in: int | Unset = 3600,
-) -> Any | BackupDownloadUrlResponse | HTTPValidationError | None:
+) -> Any | BackupDownloadUrlResponse | ErrorResponse | None:
   """Get temporary download URL for backup
 
    Generate a temporary download URL for a backup. The filename carries the extension listed as
@@ -215,7 +215,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | BackupDownloadUrlResponse | HTTPValidationError
+      Any | BackupDownloadUrlResponse | ErrorResponse
   """
 
   return (

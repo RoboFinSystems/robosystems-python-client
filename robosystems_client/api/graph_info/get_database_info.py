@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.database_info_response import DatabaseInfoResponse
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -28,7 +27,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> DatabaseInfoResponse | ErrorResponse | HTTPValidationError | None:
+) -> DatabaseInfoResponse | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = DatabaseInfoResponse.from_dict(response.json())
 
@@ -55,7 +54,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -77,7 +76,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[DatabaseInfoResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DatabaseInfoResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -90,7 +89,7 @@ def sync_detailed(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[DatabaseInfoResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DatabaseInfoResponse | ErrorResponse]:
   """Database Information
 
   Args:
@@ -101,7 +100,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[DatabaseInfoResponse | ErrorResponse | HTTPValidationError]
+      Response[DatabaseInfoResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -119,7 +118,7 @@ def sync(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> DatabaseInfoResponse | ErrorResponse | HTTPValidationError | None:
+) -> DatabaseInfoResponse | ErrorResponse | None:
   """Database Information
 
   Args:
@@ -130,7 +129,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      DatabaseInfoResponse | ErrorResponse | HTTPValidationError
+      DatabaseInfoResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -143,7 +142,7 @@ async def asyncio_detailed(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[DatabaseInfoResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DatabaseInfoResponse | ErrorResponse]:
   """Database Information
 
   Args:
@@ -154,7 +153,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[DatabaseInfoResponse | ErrorResponse | HTTPValidationError]
+      Response[DatabaseInfoResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -170,7 +169,7 @@ async def asyncio(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> DatabaseInfoResponse | ErrorResponse | HTTPValidationError | None:
+) -> DatabaseInfoResponse | ErrorResponse | None:
   """Database Information
 
   Args:
@@ -181,7 +180,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      DatabaseInfoResponse | ErrorResponse | HTTPValidationError
+      DatabaseInfoResponse | ErrorResponse
   """
 
   return (

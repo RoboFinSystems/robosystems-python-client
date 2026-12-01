@@ -7,7 +7,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.schema_info_response import SchemaInfoResponse
 from ...types import Response
 
@@ -28,7 +27,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse | None:
+) -> Any | ErrorResponse | SchemaInfoResponse | None:
   if response.status_code == 200:
     response_200 = SchemaInfoResponse.from_dict(response.json())
 
@@ -55,7 +54,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -81,7 +80,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse]:
+) -> Response[Any | ErrorResponse | SchemaInfoResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -94,7 +93,7 @@ def sync_detailed(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse]:
+) -> Response[Any | ErrorResponse | SchemaInfoResponse]:
   """Get Runtime Graph Schema
 
    Runtime schema from actual graph data — node labels, relationship types, and up to 10 sample
@@ -109,7 +108,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse]
+      Response[Any | ErrorResponse | SchemaInfoResponse]
   """
 
   kwargs = _get_kwargs(
@@ -127,7 +126,7 @@ def sync(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse | None:
+) -> Any | ErrorResponse | SchemaInfoResponse | None:
   """Get Runtime Graph Schema
 
    Runtime schema from actual graph data — node labels, relationship types, and up to 10 sample
@@ -142,7 +141,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse
+      Any | ErrorResponse | SchemaInfoResponse
   """
 
   return sync_detailed(
@@ -155,7 +154,7 @@ async def asyncio_detailed(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse]:
+) -> Response[Any | ErrorResponse | SchemaInfoResponse]:
   """Get Runtime Graph Schema
 
    Runtime schema from actual graph data — node labels, relationship types, and up to 10 sample
@@ -170,7 +169,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse]
+      Response[Any | ErrorResponse | SchemaInfoResponse]
   """
 
   kwargs = _get_kwargs(
@@ -186,7 +185,7 @@ async def asyncio(
   graph_id: str,
   *,
   client: AuthenticatedClient,
-) -> Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse | None:
+) -> Any | ErrorResponse | SchemaInfoResponse | None:
   """Get Runtime Graph Schema
 
    Runtime schema from actual graph data — node labels, relationship types, and up to 10 sample
@@ -201,7 +200,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | HTTPValidationError | SchemaInfoResponse
+      Any | ErrorResponse | SchemaInfoResponse
   """
 
   return (
