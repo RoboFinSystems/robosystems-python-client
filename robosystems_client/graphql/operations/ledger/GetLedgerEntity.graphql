@@ -27,6 +27,7 @@ query GetLedgerEntity($entityId: String) {
     entityRole
     joinedOn
     leftOn
+    isFormer
     source
     sourceId
     sourceGraphId

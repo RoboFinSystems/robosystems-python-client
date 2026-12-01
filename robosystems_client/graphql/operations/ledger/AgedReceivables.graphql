@@ -62,6 +62,7 @@ query AgedReceivables($asOf: Date, $entityId: String, $scope: String! = "entity"
       }
       controlBalanceCents
       openItemsCents
+      pendingCloseCents
       differenceCents
     }
   }
