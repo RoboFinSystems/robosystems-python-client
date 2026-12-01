@@ -126,6 +126,7 @@ class ListInformationBlocksInformationBlocksFactSet(BaseModel):
   factset_type: str = Field(alias="factsetType")
   entity_id: str = Field(alias="entityId")
   report_id: Optional[str] = Field(alias="reportId")
+  scenario_id: Optional[str] = Field(alias="scenarioId")
   provenance: Optional[Any]
 
 
@@ -163,6 +164,7 @@ class ListInformationBlocksInformationBlocksVerificationSummaryByCategory(BaseMo
 
 class ListInformationBlocksInformationBlocksView(BaseModel):
   rendering: Optional["ListInformationBlocksInformationBlocksViewRendering"]
+  chart: Optional["ListInformationBlocksInformationBlocksViewChart"]
 
 
 class ListInformationBlocksInformationBlocksViewRendering(BaseModel):
@@ -178,6 +180,7 @@ class ListInformationBlocksInformationBlocksViewRenderingRows(BaseModel):
   element_name: str = Field(alias="elementName")
   classification: Optional[str]
   balance_type: Optional[str] = Field(alias="balanceType")
+  item_type: Optional[str] = Field(alias="itemType")
   values: list[Optional[float]]
   text_value: Optional[str] = Field(alias="textValue")
   is_subtotal: bool = Field(alias="isSubtotal")
@@ -188,6 +191,7 @@ class ListInformationBlocksInformationBlocksViewRenderingPeriods(BaseModel):
   start: str
   end: str
   label: Optional[str]
+  forecast: Optional[bool]
 
 
 class ListInformationBlocksInformationBlocksViewRenderingValidation(BaseModel):
@@ -197,9 +201,28 @@ class ListInformationBlocksInformationBlocksViewRenderingValidation(BaseModel):
   warnings: list[str]
 
 
+class ListInformationBlocksInformationBlocksViewChart(BaseModel):
+  panels: list["ListInformationBlocksInformationBlocksViewChartPanels"]
+
+
+class ListInformationBlocksInformationBlocksViewChartPanels(BaseModel):
+  label: Optional[str]
+  item_type: Optional[str] = Field(alias="itemType")
+  kind: str
+  series: list["ListInformationBlocksInformationBlocksViewChartPanelsSeries"]
+
+
+class ListInformationBlocksInformationBlocksViewChartPanelsSeries(BaseModel):
+  key: str
+  element_id: str = Field(alias="elementId")
+  label: str
+
+
 ListInformationBlocks.model_rebuild()
 ListInformationBlocksInformationBlocks.model_rebuild()
 ListInformationBlocksInformationBlocksRules.model_rebuild()
 ListInformationBlocksInformationBlocksVerificationSummary.model_rebuild()
 ListInformationBlocksInformationBlocksView.model_rebuild()
 ListInformationBlocksInformationBlocksViewRendering.model_rebuild()
+ListInformationBlocksInformationBlocksViewChart.model_rebuild()
+ListInformationBlocksInformationBlocksViewChartPanels.model_rebuild()

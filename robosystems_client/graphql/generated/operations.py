@@ -17,6 +17,7 @@ __all__ = [
   "GET_LEDGER_CLOSING_BOOK_STRUCTURES_GQL",
   "GET_LEDGER_ENTITY_GQL",
   "GET_LEDGER_EVENT_BLOCK_GQL",
+  "GET_LEDGER_EVENT_HANDLER_GQL",
   "GET_LEDGER_FISCAL_CALENDAR_GQL",
   "GET_LEDGER_MAPPED_TRIAL_BALANCE_GQL",
   "GET_LEDGER_MAPPING_COVERAGE_GQL",
@@ -1027,6 +1028,34 @@ query GetLedgerEventBlock($id: String!) {
 }
 """
 
+GET_LEDGER_EVENT_HANDLER_GQL = """
+query GetLedgerEventHandler($id: String!) {
+  eventHandler(id: $id) {
+    id
+    name
+    description
+    eventType
+    eventCategory
+    matchSource
+    matchAgentType
+    matchResourceType
+    matchMetadataExpression
+    transactionTemplate
+    priority
+    isActive
+    origin
+    suggestedBy
+    confidence
+    approvedBy
+    approvedAt
+    awaitingApproval
+    createdAt
+    updatedAt
+    createdBy
+  }
+}
+"""
+
 GET_LEDGER_FISCAL_CALENDAR_GQL = """
 query GetLedgerFiscalCalendar($entityId: String) {
   fiscalCalendar(entityId: $entityId) {
@@ -1062,6 +1091,8 @@ query GetLedgerFiscalCalendar($entityId: String) {
     unreconciledAccountSample
     heldBankLineCount
     heldBankLineSample
+    unmappedAccountCount
+    unmappedAccountSample
     groupOpenEntities
     groupPendingAdjustments
     groupUnexplained
@@ -1322,6 +1353,7 @@ query GetLedgerReportPackage($reportId: String!) {
         category
         taxonomyId
         taxonomyName
+        entityId
         informationModel {
           conceptArrangement
           memberArrangement
@@ -1394,6 +1426,7 @@ query GetLedgerReportPackage($reportId: String!) {
           factsetType
           entityId
           reportId
+          scenarioId
           provenance
         }
         verificationResults {
@@ -1430,6 +1463,7 @@ query GetLedgerReportPackage($reportId: String!) {
               elementName
               classification
               balanceType
+              itemType
               values
               textValue
               isSubtotal
@@ -1439,6 +1473,7 @@ query GetLedgerReportPackage($reportId: String!) {
               start
               end
               label
+              forecast
             }
             validation {
               passed
@@ -1447,6 +1482,18 @@ query GetLedgerReportPackage($reportId: String!) {
               warnings
             }
             unmappedCount
+          }
+          chart {
+            panels {
+              label
+              itemType
+              kind
+              series {
+                key
+                elementId
+                label
+              }
+            }
           }
         }
       }
@@ -1735,6 +1782,7 @@ query ListInformationBlocks($blockType: String, $category: String, $limit: Int, 
       factsetType
       entityId
       reportId
+      scenarioId
       provenance
     }
     verificationResults {
@@ -1771,6 +1819,7 @@ query ListInformationBlocks($blockType: String, $category: String, $limit: Int, 
           elementName
           classification
           balanceType
+          itemType
           values
           textValue
           isSubtotal
@@ -1780,6 +1829,7 @@ query ListInformationBlocks($blockType: String, $category: String, $limit: Int, 
           start
           end
           label
+          forecast
         }
         validation {
           passed
@@ -1788,6 +1838,18 @@ query ListInformationBlocks($blockType: String, $category: String, $limit: Int, 
           warnings
         }
         unmappedCount
+      }
+      chart {
+        panels {
+          label
+          itemType
+          kind
+          series {
+            key
+            elementId
+            label
+          }
+        }
       }
     }
   }

@@ -1,0 +1,9 @@
+query GetLedgerEventHandler($id: String!) {
+  eventHandler(id: $id) {
+    id name description eventType eventCategory
+    matchSource matchAgentType matchResourceType matchMetadataExpression
+    transactionTemplate priority isActive origin
+    suggestedBy confidence approvedBy approvedAt awaitingApproval
+    createdAt updatedAt createdBy
+  }
+}

@@ -5,6 +5,7 @@ Provides seamless integration between query results and Pandas DataFrames.
 
 from typing import Dict, Any, Optional, List, Union, TYPE_CHECKING
 import logging
+import re
 
 if TYPE_CHECKING:
   from .query_client import QueryResult
@@ -79,6 +80,13 @@ def query_result_to_dataframe(
   return df
 
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?")
+
+
+def _looks_like_iso_date(value: Any) -> bool:
+  return isinstance(value, str) and _ISO_DATE.fullmatch(value) is not None
+
+
 def parse_datetime_columns(
   df: "pd.DataFrame", date_columns: Optional[List[str]] = None, infer: bool = True
 ) -> "pd.DataFrame":
@@ -103,20 +111,19 @@ def parse_datetime_columns(
         df[col] = pd.to_datetime(df[col], errors="coerce")
 
   elif infer:
-    # Infer datetime columns
+    # A column is parsed only when every value is an ISO date or datetime
+    # and parses: codes like "2000" or "10100" stay strings, and no value is
+    # turned into NaT.
     for col in df.columns:
-      if pd.api.types.is_string_dtype(df[col]):
-        # Check if column contains date-like strings
-        sample = df[col].dropna().head(10)
-        if len(sample) > 0:
-          try:
-            # Try to parse sample
-            pd.to_datetime(sample, errors="raise")
-            # If successful, parse entire column
-            df[col] = pd.to_datetime(df[col], errors="coerce")
-          except (ValueError, TypeError):
-            # Not a date column
-            pass
+      if not pd.api.types.is_string_dtype(df[col]):
+        continue
+      values = df[col].dropna()
+      if values.empty or not values.map(_looks_like_iso_date).all():
+        continue
+      try:
+        df[col] = pd.to_datetime(df[col], errors="raise", format="ISO8601")
+      except (ValueError, TypeError):
+        pass
 
   return df
 

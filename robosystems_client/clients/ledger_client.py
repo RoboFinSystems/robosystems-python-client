@@ -435,6 +435,10 @@ from ..graphql.generated.list_ledger_blocked_source_graphs import (
 from ..graphql.generated.list_ledger_event_handlers import (
   ListLedgerEventHandlers,
 )
+from ..graphql.generated.get_ledger_event_handler import GetLedgerEventHandler
+from ..graphql.generated.get_ledger_event_handler import (
+  GetLedgerEventHandlerEventHandler as EventHandler,
+)
 from ..graphql.generated.get_ledger_allocation_share import (
   GetLedgerAllocationShare,
 )
@@ -575,6 +579,7 @@ from ..graphql.generated.operations import (
   LIST_LEDGER_BLOCKED_SOURCE_GRAPHS_GQL,
   LIST_LEDGER_REPORT_SHARES_GQL,
   LIST_LEDGER_EVENT_HANDLERS_GQL,
+  GET_LEDGER_EVENT_HANDLER_GQL,
   GET_LEDGER_ALLOCATION_SHARE_GQL,
   LIST_LEDGER_ALLOCATION_OVERRIDES_GQL,
   LIST_LEDGER_AGENTS_GQL,
@@ -916,15 +921,24 @@ class LedgerClient:
     graph_id: str,
     query: str,
     variables: dict[str, Any] | None = None,
+    *,
+    keep_null: frozenset[str] = frozenset(),
   ) -> dict[str, Any]:
     """Execute a read against the per-graph GraphQL endpoint.
 
     ``None`` values in ``variables`` are stripped before sending — the
     facade takes ``None`` to mean "not provided", and some Strawberry
     resolvers treat an explicit ``null`` differently from an unset arg.
-    See ``strip_none_vars`` in ``graphql/client.py``.
+    See ``strip_none_vars`` in ``graphql/client.py``. Variables named in
+    ``keep_null`` are sent as an explicit ``null`` instead, for an argument
+    whose ``null`` means "no filter".
     """
     cleaned = strip_none_vars(variables) if variables else None
+    if variables and keep_null:
+      cleaned = cleaned or {}
+      for name in keep_null:
+        if name in variables and variables[name] is None:
+          cleaned[name] = None
     return self._get_graphql_client().execute(graph_id, query, cleaned)
 
   # The backend's `OperationEnvelope` is generic on the result type
@@ -1331,7 +1345,8 @@ class LedgerClient:
     limit: int = 50,
     offset: int = 0,
   ) -> list[ListLedgerAgentsAgents]:
-    """List agents (customers, vendors, employees)."""
+    """List agents (customers, vendors, employees): active ones by default,
+    inactive with ``is_active=False``, all with ``is_active=None``."""
     data = self._query(
       graph_id,
       LIST_LEDGER_AGENTS_GQL,
@@ -1342,6 +1357,7 @@ class LedgerClient:
         "limit": limit,
         "offset": offset,
       },
+      keep_null=frozenset({"isActive"}),
     )
     return ListLedgerAgents.model_validate(data).agents
 
@@ -1576,19 +1592,22 @@ class LedgerClient:
     basis: str = "chart_of_accounts",
     is_primary: bool = True,
     adoption_context: str | None = "voluntary",
+    entity_id: str | None = None,
   ) -> EntityTaxonomyResponse:
-    """Link the graph's entity to a taxonomy (ENTITY_HAS_TAXONOMY edge).
+    """Link an entity to a taxonomy (ENTITY_HAS_TAXONOMY edge): ``entity_id``,
+    or the group parent when omitted.
 
     Idempotent — returns existing linkage if already present.
     """
-    body = LinkEntityTaxonomyRequest.from_dict(
-      {
-        "taxonomy_id": taxonomy_id,
-        "basis": basis,
-        "is_primary": is_primary,
-        "adoption_context": adoption_context,
-      }
-    )
+    fields: dict[str, Any] = {
+      "taxonomy_id": taxonomy_id,
+      "basis": basis,
+      "is_primary": is_primary,
+      "adoption_context": adoption_context,
+    }
+    if entity_id is not None:
+      fields["entity_id"] = entity_id
+    body = LinkEntityTaxonomyRequest.from_dict(fields)
     response = op_link_entity_taxonomy(
       graph_id=graph_id, body=body, client=self._get_client()
     )
@@ -1717,13 +1736,23 @@ class LedgerClient:
     from_element_id: str,
     to_element_id: str,
     confidence: float = 1.0,
+    replaces_association_id: str | None = None,
+    reason: str | None = None,
   ) -> AssociationResponse:
-    """Create a manual mapping association between two elements."""
+    """Create a manual mapping association between two elements.
+
+    To remap an account, pass its current arc as ``replaces_association_id``
+    (and a ``reason``): the move is one write, judged as a reclassification.
+    """
     body = CreateMappingAssociationOperation(
       mapping_id=mapping_id,
       from_element_id=from_element_id,
       to_element_id=to_element_id,
       confidence=confidence,
+      replaces_association_id=(
+        replaces_association_id if replaces_association_id is not None else UNSET
+      ),
+      reason=reason if reason is not None else UNSET,
     )
     response = op_create_mapping_association(
       graph_id=graph_id, body=body, client=self._get_client()
@@ -2050,8 +2079,12 @@ class LedgerClient:
     loan_terms: dict[str, Any] | None = None,
     legs: list[dict[str, Any]] | None = None,
     dimension_ids: list[str] | None = None,
+    closed_through: str | None = None,
   ) -> InformationBlockEnvelope:
     """Create a new schedule with pre-generated monthly facts.
+
+    ``closed_through`` (``YYYY-MM-DD``) treats the schedule's months through
+    that date as already booked; omitted, the calendar's history end.
 
     Three methods. Straight-line (the default) spreads ``monthly_amount``
     over the months, the last absorbing rounding. ``method="custom"`` takes
@@ -2097,7 +2130,7 @@ class LedgerClient:
       loan_terms=loan_terms,
       legs=legs,
       dimension_ids=dimension_ids,
-      closed_through=None,
+      closed_through=closed_through,
     )
     payload = CreateScheduleRequest.from_dict(payload_dict)
     body = CreateScheduleArm(block_type="schedule", payload=payload)
@@ -2235,9 +2268,16 @@ class LedgerClient:
     fact_set_id: str | None = None,
     period_start: str | None = None,
     period_end: str | None = None,
+    entity_id: str | None = None,
   ) -> EvaluateRulesResponse:
-    """Evaluate taxonomy rules against facts in a structure."""
+    """Evaluate taxonomy rules against facts in a structure.
+
+    ``entity_id`` is the entity whose facts bind when no ``fact_set_id`` pins
+    them; omitted, the group parent's.
+    """
     body_dict: dict[str, Any] = {"structure_id": structure_id}
+    if entity_id is not None:
+      body_dict["entity_id"] = entity_id
     if fact_set_id is not None:
       body_dict["fact_set_id"] = fact_set_id
     if period_start is not None:
@@ -2455,6 +2495,8 @@ class LedgerClient:
     entity_id: str | None = None,
     adjustment_kind: str | None = None,
     adjusts_entity_id: str | None = None,
+    publish_to_source: bool | None = None,
+    resolves_reconciling_items: list[str | dict[str, Any]] | None = None,
   ) -> EventBlockEnvelope:
     """Create a journal entry with balanced line items (DR=CR enforced).
 
@@ -2490,6 +2532,11 @@ class LedgerClient:
     one side of the entry tags the untagged lines on the other; one that is
     not a row of the entity's statement is refused.
 
+    ``publish_to_source`` overrides whether the entry is written back to the
+    source it came from (``False`` keeps it local). ``resolves_reconciling_items``
+    names the reconciling items it settles: event ids, or
+    ``{"event_id", "expected_drift_detected_at"}`` from the preview.
+
     Returns the EventBlockEnvelope (event row fields).
     """
     metadata: dict[str, Any] = {
@@ -2505,6 +2552,10 @@ class LedgerClient:
       metadata["adjustment_kind"] = adjustment_kind
     if adjusts_entity_id is not None:
       metadata["adjusts_entity_id"] = adjusts_entity_id
+    if publish_to_source is not None:
+      metadata["publish_to_source"] = publish_to_source
+    if resolves_reconciling_items is not None:
+      metadata["resolves_reconciling_items"] = resolves_reconciling_items
     body = self._build_event_block_request(
       event_type="journal_entry_recorded",
       event_category="adjustment",
@@ -3040,6 +3091,11 @@ class LedgerClient:
       },
     )
     return ListLedgerEventHandlers.model_validate(data).event_handlers
+
+  def get_event_handler(self, graph_id: str, handler_id: str) -> EventHandler | None:
+    """One event handler by id, or ``None``."""
+    data = self._query(graph_id, GET_LEDGER_EVENT_HANDLER_GQL, {"id": handler_id})
+    return GetLedgerEventHandler.model_validate(data).event_handler
 
   def create_event_handler(
     self,
