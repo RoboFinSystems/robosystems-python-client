@@ -21,6 +21,7 @@ import re
 from typing import Any
 
 
+from ..clients.paths import path_segment
 from ..clients.retry import (
   DEFAULT_MAX_RETRIES,
   DEFAULT_RETRY_DELAY_MS,
@@ -104,9 +105,7 @@ class GraphQLClient:
         self._headers["Authorization"] = f"Bearer {token}"
 
   def _url_for(self, graph_id: str) -> str:
-    if not graph_id:
-      raise ValueError("graph_id must be a non-empty string")
-    return f"{self.base_url}/extensions/{graph_id}/graphql"
+    return f"{self.base_url}/extensions/{path_segment(graph_id, 'graph_id')}/graphql"
 
   def execute(
     self,

@@ -3,7 +3,7 @@
 Enhanced clients with SSE support for the RoboSystems API.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, Any, Optional, Callable
 
 from .query_client import QueryClient
@@ -14,6 +14,7 @@ from .document_client import DocumentClient
 from .table_client import TableClient
 from .graph_client import GraphClient
 from .investor_client import InvestorClient
+from .token_utils import resolve_auth_headers
 from .ledger_client import LedgerClient
 from .library_client import LibraryClient
 from .sse_client import SSEClient
@@ -24,7 +25,7 @@ class RoboSystemsClientConfig:
   """Configuration for RoboSystems extensions"""
 
   base_url: Optional[str] = None
-  headers: Optional[Dict[str, str]] = None
+  headers: Optional[Dict[str, str]] = field(default=None, repr=False)
   max_retries: int = 5
   retry_delay: int = 1000
   timeout: int = 60  # seconds, per connect/read/write, on every REST and GraphQL call
@@ -36,7 +37,21 @@ class RoboSystemsClientConfig:
   # credential rotates (short-lived JWTs), so refreshes are picked up
   # without rebuilding the clients. Mirrors the TypeScript client's
   # `tokenProvider`. See `token_utils.TokenProvider`.
-  token_provider: Optional[Callable[[], Optional[str]]] = None
+  token_provider: Optional[Callable[[], Optional[str]]] = field(
+    default=None, repr=False
+  )
+
+
+def _header_credential(headers: Dict[str, str]) -> Optional[str]:
+  """The credential in ``X-API-Key`` or ``Authorization: Bearer``, any case."""
+  for name, value in headers.items():
+    if not value:
+      continue
+    if name.lower() == "x-api-key":
+      return value
+    if name.lower() == "authorization" and value.lower().startswith("bearer "):
+      return value[7:]
+  return None
 
 
 class RoboSystemsClients:
@@ -49,7 +64,7 @@ class RoboSystemsClients:
     # Get base URL from config or use default
     self.config = {
       "base_url": config.base_url or "http://localhost:8000",
-      "headers": config.headers or {},
+      "headers": dict(config.headers or {}),
       "max_retries": config.max_retries,
       "retry_delay": config.retry_delay,
       "timeout": config.timeout,
@@ -57,19 +72,9 @@ class RoboSystemsClients:
       "token_provider": config.token_provider,
     }
 
-    # Extract token from headers if it was set by auth classes
-    # The auth classes should set the token in a standard way
-    token = None
-    if config.headers:
-      # Check for Authorization Bearer token
-      auth_header = config.headers.get("Authorization", "")
-      if auth_header.startswith("Bearer "):
-        token = auth_header[7:]
-      # Check for X-API-Key
-      elif config.headers.get("X-API-Key"):
-        token = config.headers.get("X-API-Key")
-
-    # Pass token to child clients if available
+    # Pass a credential set in the headers (by the auth classes, or by hand)
+    # to the child clients.
+    token = _header_credential(self.config["headers"])
     if token:
       self.config["token"] = token
 
@@ -102,9 +107,10 @@ class RoboSystemsClients:
     """Create custom SSE client for advanced use cases"""
     from .sse_client import SSEConfig
 
+    # Headers resolved now, so a `token_provider` credential reaches the stream.
     sse_config = SSEConfig(
       base_url=self.config["base_url"],
-      headers=self.config["headers"],
+      headers=resolve_auth_headers(self.config),
       max_retries=self.config["max_retries"],
       retry_delay=self.config["retry_delay"],
       timeout=self.config["timeout"],
@@ -185,9 +191,10 @@ class AsyncRoboSystemsClients:
     """Create custom async SSE client for advanced use cases"""
     from .sse_client import AsyncSSEClient, SSEConfig
 
+    # Headers resolved now, so a `token_provider` credential reaches the stream.
     sse_config = SSEConfig(
       base_url=self.config["base_url"],
-      headers=self.config["headers"],
+      headers=resolve_auth_headers(self.config),
       max_retries=self.config["max_retries"],
       retry_delay=self.config["retry_delay"],
       timeout=self.config["timeout"],

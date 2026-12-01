@@ -77,6 +77,38 @@ def patch_ndjson_handling() -> bool:
   return True
 
 
+CLIENT_REPR_PATCHES = (
+  (
+    'field(factory=dict, kw_only=True, alias="cookies")',
+    'field(factory=dict, kw_only=True, alias="cookies", repr=False)',
+  ),
+  (
+    'field(factory=dict, kw_only=True, alias="headers")',
+    'field(factory=dict, kw_only=True, alias="headers", repr=False)',
+  ),
+  ("\n  token: str\n", "\n  token: str = field(repr=False)\n"),
+)
+
+
+def patch_client_repr() -> bool:
+  """Keep credentials (token, auth headers, cookies) out of the clients' repr."""
+  file_path = Path(__file__).parent.parent / "robosystems_client" / "client.py"
+  if not file_path.exists():
+    print(f"❌ File not found: {file_path}")
+    return False
+  content = file_path.read_text()
+  for old, new in CLIENT_REPR_PATCHES:
+    if new in content:
+      continue
+    if old not in content:
+      print(f"❌ client.py no longer contains: {old.strip()}")
+      return False
+    content = content.replace(old, new)
+  file_path.write_text(content)
+  print("✅ Client repr patch applied")
+  return True
+
+
 def main():
   """Main SDK generation workflow."""
 
@@ -131,6 +163,9 @@ def main():
   print("🔧 Applying post-generation patches...")
   if not patch_ndjson_handling():
     print("⚠️  Warning: NDJSON patch failed, but continuing...")
+  if not patch_client_repr():
+    print("❌ Client repr patch failed")
+    return 1
 
   print()
 

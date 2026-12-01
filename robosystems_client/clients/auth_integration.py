@@ -3,7 +3,8 @@
 Provides proper integration with the generated Client authentication system.
 """
 
-from typing import Dict, Any
+import dataclasses
+from typing import Dict, Any, Optional
 from ..client import Client, AuthenticatedClient
 from .facade import RoboSystemsClients, RoboSystemsClientConfig
 from .retry import request_timeout
@@ -17,6 +18,22 @@ def _apply_auth_header(headers: Dict[str, str], credential: str) -> None:
   header resolver in the SSE-backed clients shares — one routing rule.
   """
   apply_auth_header(headers, credential)
+
+
+def _own_config(
+  config: Optional[RoboSystemsClientConfig], base_url: Optional[str]
+) -> RoboSystemsClientConfig:
+  """A copy of the caller's config for this client to fill in.
+
+  The credential is written into the copy's headers, so one config can seed
+  several clients (one per tenant, say) without each overwriting the others.
+  """
+  config = config or RoboSystemsClientConfig()
+  return dataclasses.replace(
+    config,
+    base_url=base_url or config.base_url or "https://api.robosystems.ai",
+    headers=dict(config.headers or {}),
+  )
 
 
 def _build_sdk_client(
@@ -55,20 +72,12 @@ class AuthenticatedClients(RoboSystemsClients):
         config: Extension configuration
         base_url: API base URL (defaults to production)
     """
-    if config is None:
-      config = RoboSystemsClientConfig()
-
-    # Set base URL
-    if base_url:
-      config.base_url = base_url
-    elif not config.base_url:
-      config.base_url = "https://api.robosystems.ai"
+    config = _own_config(config, base_url)
 
     # Add the authentication header, routed by credential shape —
     # rfs… API keys go in X-API-Key, JWTs in Authorization: Bearer.
     # Never both: the copy in the wrong header is guaranteed-invalid.
-    if not config.headers:
-      config.headers = {}
+    assert config.headers is not None
     _apply_auth_header(config.headers, api_key)
 
     # Store the token for later use by child clients
@@ -136,16 +145,14 @@ class CookieAuthClients(RoboSystemsClients):
         config: Extension configuration
         base_url: API base URL
     """
-    if config is None:
-      config = RoboSystemsClientConfig()
+    config = _own_config(config, base_url)
 
-    if base_url:
-      config.base_url = base_url
-    elif not config.base_url:
-      config.base_url = "https://api.robosystems.ai"
-
-    # Extract token from cookies if present
+    # The session cookie's token is a JWT: the facades send it as a bearer
+    # credential, since they make their own requests without the cookies.
     self._token = cookies.get("auth-token")
+    if self._token:
+      assert config.headers is not None
+      _apply_auth_header(config.headers, self._token)
 
     super().__init__(config)
 
@@ -179,20 +186,13 @@ class TokenClients(RoboSystemsClients):
         config: Extension configuration
         base_url: API base URL
     """
-    if config is None:
-      config = RoboSystemsClientConfig()
-
-    if base_url:
-      config.base_url = base_url
-    elif not config.base_url:
-      config.base_url = "https://api.robosystems.ai"
+    config = _own_config(config, base_url)
 
     # Add the authentication header, routed by credential shape.
     # JWTs (the expected input here) ride in Authorization: Bearer;
     # if a caller hands this class an rfs… API key anyway, route it
     # to X-API-Key instead of sending a guaranteed-invalid Bearer.
-    if not config.headers:
-      config.headers = {}
+    assert config.headers is not None
     _apply_auth_header(config.headers, token)
 
     # Store the token for later use by child clients
