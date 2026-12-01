@@ -7,7 +7,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import UNSET, Response, Unset
 
 
@@ -49,7 +48,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | ErrorResponse | HTTPValidationError | None:
+) -> Any | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = response.json()
     return response_200
@@ -75,7 +74,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -97,7 +96,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | ErrorResponse | HTTPValidationError]:
+) -> Response[Any | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -113,7 +112,7 @@ def sync_detailed(
   from_sequence: int | Unset = 0,
   token: None | str | Unset = UNSET,
   authorization: None | str | Unset = UNSET,
-) -> Response[Any | ErrorResponse | HTTPValidationError]:
+) -> Response[Any | ErrorResponse]:
   """Stream Operation Events
 
    Server-Sent Events stream for real-time operation progress. Use `from_sequence` to replay missed
@@ -132,7 +131,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | HTTPValidationError]
+      Response[Any | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -156,7 +155,7 @@ def sync(
   from_sequence: int | Unset = 0,
   token: None | str | Unset = UNSET,
   authorization: None | str | Unset = UNSET,
-) -> Any | ErrorResponse | HTTPValidationError | None:
+) -> Any | ErrorResponse | None:
   """Stream Operation Events
 
    Server-Sent Events stream for real-time operation progress. Use `from_sequence` to replay missed
@@ -175,7 +174,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | HTTPValidationError
+      Any | ErrorResponse
   """
 
   return sync_detailed(
@@ -194,7 +193,7 @@ async def asyncio_detailed(
   from_sequence: int | Unset = 0,
   token: None | str | Unset = UNSET,
   authorization: None | str | Unset = UNSET,
-) -> Response[Any | ErrorResponse | HTTPValidationError]:
+) -> Response[Any | ErrorResponse]:
   """Stream Operation Events
 
    Server-Sent Events stream for real-time operation progress. Use `from_sequence` to replay missed
@@ -213,7 +212,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | HTTPValidationError]
+      Response[Any | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -235,7 +234,7 @@ async def asyncio(
   from_sequence: int | Unset = 0,
   token: None | str | Unset = UNSET,
   authorization: None | str | Unset = UNSET,
-) -> Any | ErrorResponse | HTTPValidationError | None:
+) -> Any | ErrorResponse | None:
   """Stream Operation Events
 
    Server-Sent Events stream for real-time operation progress. Use `from_sequence` to replay missed
@@ -254,7 +253,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | HTTPValidationError
+      Any | ErrorResponse
   """
 
   return (

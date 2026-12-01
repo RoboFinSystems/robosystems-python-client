@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.document_detail_response import DocumentDetailResponse
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -30,7 +29,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> DocumentDetailResponse | ErrorResponse | HTTPValidationError | None:
+) -> DocumentDetailResponse | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = DocumentDetailResponse.from_dict(response.json())
 
@@ -57,7 +56,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -79,7 +78,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[DocumentDetailResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DocumentDetailResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -93,7 +92,7 @@ def sync_detailed(
   document_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[DocumentDetailResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DocumentDetailResponse | ErrorResponse]:
   """Get Document
 
   Args:
@@ -105,7 +104,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[DocumentDetailResponse | ErrorResponse | HTTPValidationError]
+      Response[DocumentDetailResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -125,7 +124,7 @@ def sync(
   document_id: str,
   *,
   client: AuthenticatedClient,
-) -> DocumentDetailResponse | ErrorResponse | HTTPValidationError | None:
+) -> DocumentDetailResponse | ErrorResponse | None:
   """Get Document
 
   Args:
@@ -137,7 +136,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      DocumentDetailResponse | ErrorResponse | HTTPValidationError
+      DocumentDetailResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -152,7 +151,7 @@ async def asyncio_detailed(
   document_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[DocumentDetailResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DocumentDetailResponse | ErrorResponse]:
   """Get Document
 
   Args:
@@ -164,7 +163,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[DocumentDetailResponse | ErrorResponse | HTTPValidationError]
+      Response[DocumentDetailResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -182,7 +181,7 @@ async def asyncio(
   document_id: str,
   *,
   client: AuthenticatedClient,
-) -> DocumentDetailResponse | ErrorResponse | HTTPValidationError | None:
+) -> DocumentDetailResponse | ErrorResponse | None:
   """Get Document
 
   Args:
@@ -194,7 +193,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      DocumentDetailResponse | ErrorResponse | HTTPValidationError
+      DocumentDetailResponse | ErrorResponse
   """
 
   return (

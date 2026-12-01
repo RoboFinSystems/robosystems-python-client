@@ -7,7 +7,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.invitation_preview_response import InvitationPreviewResponse
 from ...types import Response
 
@@ -28,7 +27,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | HTTPValidationError | InvitationPreviewResponse | None:
+) -> ErrorResponse | InvitationPreviewResponse | None:
   if response.status_code == 200:
     response_200 = InvitationPreviewResponse.from_dict(response.json())
 
@@ -40,7 +39,7 @@ def _parse_response(
     return response_400
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -62,7 +61,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | HTTPValidationError | InvitationPreviewResponse]:
+) -> Response[ErrorResponse | InvitationPreviewResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -75,7 +74,7 @@ def sync_detailed(
   token: str,
   *,
   client: AuthenticatedClient | Client,
-) -> Response[ErrorResponse | HTTPValidationError | InvitationPreviewResponse]:
+) -> Response[ErrorResponse | InvitationPreviewResponse]:
   """Preview Invitation
 
    Look up a pending org invitation by its token so the registration page can show what is being
@@ -89,7 +88,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | InvitationPreviewResponse]
+      Response[ErrorResponse | InvitationPreviewResponse]
   """
 
   kwargs = _get_kwargs(
@@ -107,7 +106,7 @@ def sync(
   token: str,
   *,
   client: AuthenticatedClient | Client,
-) -> ErrorResponse | HTTPValidationError | InvitationPreviewResponse | None:
+) -> ErrorResponse | InvitationPreviewResponse | None:
   """Preview Invitation
 
    Look up a pending org invitation by its token so the registration page can show what is being
@@ -121,7 +120,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | InvitationPreviewResponse
+      ErrorResponse | InvitationPreviewResponse
   """
 
   return sync_detailed(
@@ -134,7 +133,7 @@ async def asyncio_detailed(
   token: str,
   *,
   client: AuthenticatedClient | Client,
-) -> Response[ErrorResponse | HTTPValidationError | InvitationPreviewResponse]:
+) -> Response[ErrorResponse | InvitationPreviewResponse]:
   """Preview Invitation
 
    Look up a pending org invitation by its token so the registration page can show what is being
@@ -148,7 +147,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | InvitationPreviewResponse]
+      Response[ErrorResponse | InvitationPreviewResponse]
   """
 
   kwargs = _get_kwargs(
@@ -164,7 +163,7 @@ async def asyncio(
   token: str,
   *,
   client: AuthenticatedClient | Client,
-) -> ErrorResponse | HTTPValidationError | InvitationPreviewResponse | None:
+) -> ErrorResponse | InvitationPreviewResponse | None:
   """Preview Invitation
 
    Look up a pending org invitation by its token so the registration page can show what is being
@@ -178,7 +177,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | InvitationPreviewResponse
+      ErrorResponse | InvitationPreviewResponse
   """
 
   return (

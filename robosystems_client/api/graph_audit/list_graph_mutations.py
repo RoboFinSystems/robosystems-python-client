@@ -8,7 +8,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.list_graph_mutations_surface_type_0 import ListGraphMutationsSurfaceType0
 from ...models.mutation_audit_list_response import MutationAuditListResponse
 from ...types import UNSET, Response, Unset
@@ -101,7 +100,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | HTTPValidationError | MutationAuditListResponse | None:
+) -> ErrorResponse | MutationAuditListResponse | None:
   if response.status_code == 200:
     response_200 = MutationAuditListResponse.from_dict(response.json())
 
@@ -128,7 +127,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -150,7 +149,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | HTTPValidationError | MutationAuditListResponse]:
+) -> Response[ErrorResponse | MutationAuditListResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -171,7 +170,7 @@ def sync_detailed(
   until: datetime.datetime | None | Unset = UNSET,
   cursor: None | str | Unset = UNSET,
   limit: int | Unset = 50,
-) -> Response[ErrorResponse | HTTPValidationError | MutationAuditListResponse]:
+) -> Response[ErrorResponse | MutationAuditListResponse]:
   """List Graph Mutations
 
    Every call that changed this graph, newest first: REST operations, external MCP clients, and in-app
@@ -195,7 +194,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | MutationAuditListResponse]
+      Response[ErrorResponse | MutationAuditListResponse]
   """
 
   kwargs = _get_kwargs(
@@ -229,7 +228,7 @@ def sync(
   until: datetime.datetime | None | Unset = UNSET,
   cursor: None | str | Unset = UNSET,
   limit: int | Unset = 50,
-) -> ErrorResponse | HTTPValidationError | MutationAuditListResponse | None:
+) -> ErrorResponse | MutationAuditListResponse | None:
   """List Graph Mutations
 
    Every call that changed this graph, newest first: REST operations, external MCP clients, and in-app
@@ -253,7 +252,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | MutationAuditListResponse
+      ErrorResponse | MutationAuditListResponse
   """
 
   return sync_detailed(
@@ -282,7 +281,7 @@ async def asyncio_detailed(
   until: datetime.datetime | None | Unset = UNSET,
   cursor: None | str | Unset = UNSET,
   limit: int | Unset = 50,
-) -> Response[ErrorResponse | HTTPValidationError | MutationAuditListResponse]:
+) -> Response[ErrorResponse | MutationAuditListResponse]:
   """List Graph Mutations
 
    Every call that changed this graph, newest first: REST operations, external MCP clients, and in-app
@@ -306,7 +305,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | MutationAuditListResponse]
+      Response[ErrorResponse | MutationAuditListResponse]
   """
 
   kwargs = _get_kwargs(
@@ -338,7 +337,7 @@ async def asyncio(
   until: datetime.datetime | None | Unset = UNSET,
   cursor: None | str | Unset = UNSET,
   limit: int | Unset = 50,
-) -> ErrorResponse | HTTPValidationError | MutationAuditListResponse | None:
+) -> ErrorResponse | MutationAuditListResponse | None:
   """List Graph Mutations
 
    Every call that changed this graph, newest first: REST operations, external MCP clients, and in-app
@@ -362,7 +361,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | MutationAuditListResponse
+      ErrorResponse | MutationAuditListResponse
   """
 
   return (

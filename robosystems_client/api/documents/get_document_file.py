@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.document_file_download_response import DocumentFileDownloadResponse
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -30,7 +29,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError | None:
+) -> DocumentFileDownloadResponse | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = DocumentFileDownloadResponse.from_dict(response.json())
 
@@ -57,7 +56,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -79,7 +78,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DocumentFileDownloadResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -93,7 +92,7 @@ def sync_detailed(
   document_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DocumentFileDownloadResponse | ErrorResponse]:
   """Download Document File
 
    A short-lived link to a document's stored file, such as the statement PDF behind a recorded balance.
@@ -107,7 +106,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError]
+      Response[DocumentFileDownloadResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -127,7 +126,7 @@ def sync(
   document_id: str,
   *,
   client: AuthenticatedClient,
-) -> DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError | None:
+) -> DocumentFileDownloadResponse | ErrorResponse | None:
   """Download Document File
 
    A short-lived link to a document's stored file, such as the statement PDF behind a recorded balance.
@@ -141,7 +140,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError
+      DocumentFileDownloadResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -156,7 +155,7 @@ async def asyncio_detailed(
   document_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DocumentFileDownloadResponse | ErrorResponse]:
   """Download Document File
 
    A short-lived link to a document's stored file, such as the statement PDF behind a recorded balance.
@@ -170,7 +169,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError]
+      Response[DocumentFileDownloadResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -188,7 +187,7 @@ async def asyncio(
   document_id: str,
   *,
   client: AuthenticatedClient,
-) -> DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError | None:
+) -> DocumentFileDownloadResponse | ErrorResponse | None:
   """Download Document File
 
    A short-lived link to a document's stored file, such as the statement PDF behind a recorded balance.
@@ -202,7 +201,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      DocumentFileDownloadResponse | ErrorResponse | HTTPValidationError
+      DocumentFileDownloadResponse | ErrorResponse
   """
 
   return (

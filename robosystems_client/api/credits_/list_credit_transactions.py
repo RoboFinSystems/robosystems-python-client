@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.detailed_transactions_response import DetailedTransactionsResponse
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import UNSET, Response, Unset
 
 
@@ -72,7 +71,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> DetailedTransactionsResponse | ErrorResponse | HTTPValidationError | None:
+) -> DetailedTransactionsResponse | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = DetailedTransactionsResponse.from_dict(response.json())
 
@@ -99,7 +98,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -121,7 +120,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[DetailedTransactionsResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DetailedTransactionsResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -140,7 +139,7 @@ def sync_detailed(
   end_date: None | str | Unset = UNSET,
   limit: int | Unset = 100,
   offset: int | Unset = 0,
-) -> Response[DetailedTransactionsResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DetailedTransactionsResponse | ErrorResponse]:
   """List Credit Transactions
 
   Args:
@@ -159,7 +158,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[DetailedTransactionsResponse | ErrorResponse | HTTPValidationError]
+      Response[DetailedTransactionsResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -189,7 +188,7 @@ def sync(
   end_date: None | str | Unset = UNSET,
   limit: int | Unset = 100,
   offset: int | Unset = 0,
-) -> DetailedTransactionsResponse | ErrorResponse | HTTPValidationError | None:
+) -> DetailedTransactionsResponse | ErrorResponse | None:
   """List Credit Transactions
 
   Args:
@@ -208,7 +207,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      DetailedTransactionsResponse | ErrorResponse | HTTPValidationError
+      DetailedTransactionsResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -233,7 +232,7 @@ async def asyncio_detailed(
   end_date: None | str | Unset = UNSET,
   limit: int | Unset = 100,
   offset: int | Unset = 0,
-) -> Response[DetailedTransactionsResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[DetailedTransactionsResponse | ErrorResponse]:
   """List Credit Transactions
 
   Args:
@@ -252,7 +251,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[DetailedTransactionsResponse | ErrorResponse | HTTPValidationError]
+      Response[DetailedTransactionsResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -280,7 +279,7 @@ async def asyncio(
   end_date: None | str | Unset = UNSET,
   limit: int | Unset = 100,
   offset: int | Unset = 0,
-) -> DetailedTransactionsResponse | ErrorResponse | HTTPValidationError | None:
+) -> DetailedTransactionsResponse | ErrorResponse | None:
   """List Credit Transactions
 
   Args:
@@ -299,7 +298,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      DetailedTransactionsResponse | ErrorResponse | HTTPValidationError
+      DetailedTransactionsResponse | ErrorResponse
   """
 
   return (

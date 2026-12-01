@@ -9,7 +9,6 @@ from ...client import AuthenticatedClient, Client
 from ...models.connection_response import ConnectionResponse
 from ...models.create_connection_request import CreateConnectionRequest
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -37,7 +36,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | ConnectionResponse | ErrorResponse | HTTPValidationError | None:
+) -> Any | ConnectionResponse | ErrorResponse | None:
   if response.status_code == 201:
     response_201 = ConnectionResponse.from_dict(response.json())
 
@@ -68,7 +67,7 @@ def _parse_response(
     return response_409
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -90,7 +89,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | ConnectionResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[Any | ConnectionResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -104,7 +103,7 @@ def sync_detailed(
   *,
   client: AuthenticatedClient,
   body: CreateConnectionRequest,
-) -> Response[Any | ConnectionResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[Any | ConnectionResponse | ErrorResponse]:
   """Create Connection
 
    QuickBooks and Mercury: returns a pending connection — complete the OAuth flow to activate (Mercury
@@ -131,7 +130,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ConnectionResponse | ErrorResponse | HTTPValidationError]
+      Response[Any | ConnectionResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -151,7 +150,7 @@ def sync(
   *,
   client: AuthenticatedClient,
   body: CreateConnectionRequest,
-) -> Any | ConnectionResponse | ErrorResponse | HTTPValidationError | None:
+) -> Any | ConnectionResponse | ErrorResponse | None:
   """Create Connection
 
    QuickBooks and Mercury: returns a pending connection — complete the OAuth flow to activate (Mercury
@@ -178,7 +177,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ConnectionResponse | ErrorResponse | HTTPValidationError
+      Any | ConnectionResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -193,7 +192,7 @@ async def asyncio_detailed(
   *,
   client: AuthenticatedClient,
   body: CreateConnectionRequest,
-) -> Response[Any | ConnectionResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[Any | ConnectionResponse | ErrorResponse]:
   """Create Connection
 
    QuickBooks and Mercury: returns a pending connection — complete the OAuth flow to activate (Mercury
@@ -220,7 +219,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ConnectionResponse | ErrorResponse | HTTPValidationError]
+      Response[Any | ConnectionResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -238,7 +237,7 @@ async def asyncio(
   *,
   client: AuthenticatedClient,
   body: CreateConnectionRequest,
-) -> Any | ConnectionResponse | ErrorResponse | HTTPValidationError | None:
+) -> Any | ConnectionResponse | ErrorResponse | None:
   """Create Connection
 
    QuickBooks and Mercury: returns a pending connection — complete the OAuth flow to activate (Mercury
@@ -265,7 +264,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ConnectionResponse | ErrorResponse | HTTPValidationError
+      Any | ConnectionResponse | ErrorResponse
   """
 
   return (

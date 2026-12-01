@@ -7,7 +7,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.o_auth_callback_request import OAuthCallbackRequest
 from ...models.o_auth_callback_response import OAuthCallbackResponse
 from ...types import Response
@@ -39,7 +38,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | HTTPValidationError | OAuthCallbackResponse | None:
+) -> ErrorResponse | OAuthCallbackResponse | None:
   if response.status_code == 200:
     response_200 = OAuthCallbackResponse.from_dict(response.json())
 
@@ -66,7 +65,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -88,7 +87,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | HTTPValidationError | OAuthCallbackResponse]:
+) -> Response[ErrorResponse | OAuthCallbackResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -103,7 +102,7 @@ def sync_detailed(
   *,
   client: AuthenticatedClient,
   body: OAuthCallbackRequest,
-) -> Response[ErrorResponse | HTTPValidationError | OAuthCallbackResponse]:
+) -> Response[ErrorResponse | OAuthCallbackResponse]:
   """OAuth Callback
 
    Completes the OAuth authorization flow after provider redirect. Exchanges the authorization code for
@@ -123,7 +122,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | OAuthCallbackResponse]
+      Response[ErrorResponse | OAuthCallbackResponse]
   """
 
   kwargs = _get_kwargs(
@@ -145,7 +144,7 @@ def sync(
   *,
   client: AuthenticatedClient,
   body: OAuthCallbackRequest,
-) -> ErrorResponse | HTTPValidationError | OAuthCallbackResponse | None:
+) -> ErrorResponse | OAuthCallbackResponse | None:
   """OAuth Callback
 
    Completes the OAuth authorization flow after provider redirect. Exchanges the authorization code for
@@ -165,7 +164,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | OAuthCallbackResponse
+      ErrorResponse | OAuthCallbackResponse
   """
 
   return sync_detailed(
@@ -182,7 +181,7 @@ async def asyncio_detailed(
   *,
   client: AuthenticatedClient,
   body: OAuthCallbackRequest,
-) -> Response[ErrorResponse | HTTPValidationError | OAuthCallbackResponse]:
+) -> Response[ErrorResponse | OAuthCallbackResponse]:
   """OAuth Callback
 
    Completes the OAuth authorization flow after provider redirect. Exchanges the authorization code for
@@ -202,7 +201,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | OAuthCallbackResponse]
+      Response[ErrorResponse | OAuthCallbackResponse]
   """
 
   kwargs = _get_kwargs(
@@ -222,7 +221,7 @@ async def asyncio(
   *,
   client: AuthenticatedClient,
   body: OAuthCallbackRequest,
-) -> ErrorResponse | HTTPValidationError | OAuthCallbackResponse | None:
+) -> ErrorResponse | OAuthCallbackResponse | None:
   """OAuth Callback
 
    Completes the OAuth authorization flow after provider redirect. Exchanges the authorization code for
@@ -242,7 +241,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | OAuthCallbackResponse
+      ErrorResponse | OAuthCallbackResponse
   """
 
   return (

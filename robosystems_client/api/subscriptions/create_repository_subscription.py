@@ -11,7 +11,6 @@ from ...models.create_repository_subscription_request import (
 )
 from ...models.error_response import ErrorResponse
 from ...models.graph_subscription_response import GraphSubscriptionResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -39,7 +38,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError | None:
+) -> Any | ErrorResponse | GraphSubscriptionResponse | None:
   if response.status_code == 201:
     response_201 = GraphSubscriptionResponse.from_dict(response.json())
 
@@ -74,7 +73,7 @@ def _parse_response(
     return response_409
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -96,7 +95,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError]:
+) -> Response[Any | ErrorResponse | GraphSubscriptionResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -110,7 +109,7 @@ def sync_detailed(
   *,
   client: AuthenticatedClient,
   body: CreateRepositorySubscriptionRequest,
-) -> Response[Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError]:
+) -> Response[Any | ErrorResponse | GraphSubscriptionResponse]:
   """Create Repository Subscription
 
    For shared repositories only (sec, industry, etc.). User graph subscriptions are created
@@ -128,7 +127,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError]
+      Response[Any | ErrorResponse | GraphSubscriptionResponse]
   """
 
   kwargs = _get_kwargs(
@@ -148,7 +147,7 @@ def sync(
   *,
   client: AuthenticatedClient,
   body: CreateRepositorySubscriptionRequest,
-) -> Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError | None:
+) -> Any | ErrorResponse | GraphSubscriptionResponse | None:
   """Create Repository Subscription
 
    For shared repositories only (sec, industry, etc.). User graph subscriptions are created
@@ -166,7 +165,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError
+      Any | ErrorResponse | GraphSubscriptionResponse
   """
 
   return sync_detailed(
@@ -181,7 +180,7 @@ async def asyncio_detailed(
   *,
   client: AuthenticatedClient,
   body: CreateRepositorySubscriptionRequest,
-) -> Response[Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError]:
+) -> Response[Any | ErrorResponse | GraphSubscriptionResponse]:
   """Create Repository Subscription
 
    For shared repositories only (sec, industry, etc.). User graph subscriptions are created
@@ -199,7 +198,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError]
+      Response[Any | ErrorResponse | GraphSubscriptionResponse]
   """
 
   kwargs = _get_kwargs(
@@ -217,7 +216,7 @@ async def asyncio(
   *,
   client: AuthenticatedClient,
   body: CreateRepositorySubscriptionRequest,
-) -> Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError | None:
+) -> Any | ErrorResponse | GraphSubscriptionResponse | None:
   """Create Repository Subscription
 
    For shared repositories only (sec, industry, etc.). User graph subscriptions are created
@@ -235,7 +234,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | ErrorResponse | GraphSubscriptionResponse | HTTPValidationError
+      Any | ErrorResponse | GraphSubscriptionResponse
   """
 
   return (

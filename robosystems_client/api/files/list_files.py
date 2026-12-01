@@ -7,7 +7,6 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.list_table_files_response import ListTableFilesResponse
 from ...types import UNSET, Response, Unset
 
@@ -50,7 +49,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | HTTPValidationError | ListTableFilesResponse | None:
+) -> ErrorResponse | ListTableFilesResponse | None:
   if response.status_code == 200:
     response_200 = ListTableFilesResponse.from_dict(response.json())
 
@@ -77,7 +76,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -99,7 +98,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | HTTPValidationError | ListTableFilesResponse]:
+) -> Response[ErrorResponse | ListTableFilesResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -114,7 +113,7 @@ def sync_detailed(
   client: AuthenticatedClient,
   table_name: None | str | Unset = UNSET,
   status: None | str | Unset = UNSET,
-) -> Response[ErrorResponse | HTTPValidationError | ListTableFilesResponse]:
+) -> Response[ErrorResponse | ListTableFilesResponse]:
   """List Files in Graph
 
    Filter by `table_name` or upload `status`. Files are graph-scoped resources with S3 → DuckDB → Graph
@@ -130,7 +129,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | ListTableFilesResponse]
+      Response[ErrorResponse | ListTableFilesResponse]
   """
 
   kwargs = _get_kwargs(
@@ -152,7 +151,7 @@ def sync(
   client: AuthenticatedClient,
   table_name: None | str | Unset = UNSET,
   status: None | str | Unset = UNSET,
-) -> ErrorResponse | HTTPValidationError | ListTableFilesResponse | None:
+) -> ErrorResponse | ListTableFilesResponse | None:
   """List Files in Graph
 
    Filter by `table_name` or upload `status`. Files are graph-scoped resources with S3 → DuckDB → Graph
@@ -168,7 +167,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | ListTableFilesResponse
+      ErrorResponse | ListTableFilesResponse
   """
 
   return sync_detailed(
@@ -185,7 +184,7 @@ async def asyncio_detailed(
   client: AuthenticatedClient,
   table_name: None | str | Unset = UNSET,
   status: None | str | Unset = UNSET,
-) -> Response[ErrorResponse | HTTPValidationError | ListTableFilesResponse]:
+) -> Response[ErrorResponse | ListTableFilesResponse]:
   """List Files in Graph
 
    Filter by `table_name` or upload `status`. Files are graph-scoped resources with S3 → DuckDB → Graph
@@ -201,7 +200,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | ListTableFilesResponse]
+      Response[ErrorResponse | ListTableFilesResponse]
   """
 
   kwargs = _get_kwargs(
@@ -221,7 +220,7 @@ async def asyncio(
   client: AuthenticatedClient,
   table_name: None | str | Unset = UNSET,
   status: None | str | Unset = UNSET,
-) -> ErrorResponse | HTTPValidationError | ListTableFilesResponse | None:
+) -> ErrorResponse | ListTableFilesResponse | None:
   """List Files in Graph
 
    Filter by `table_name` or upload `status`. Files are graph-scoped resources with S3 → DuckDB → Graph
@@ -237,7 +236,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | ListTableFilesResponse
+      ErrorResponse | ListTableFilesResponse
   """
 
   return (

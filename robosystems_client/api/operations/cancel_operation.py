@@ -10,7 +10,6 @@ from ...models.cancel_operation_response_canceloperation import (
   CancelOperationResponseCanceloperation,
 )
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -30,13 +29,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> (
-  Any
-  | CancelOperationResponseCanceloperation
-  | ErrorResponse
-  | HTTPValidationError
-  | None
-):
+) -> Any | CancelOperationResponseCanceloperation | ErrorResponse | None:
   if response.status_code == 200:
     response_200 = CancelOperationResponseCanceloperation.from_dict(response.json())
 
@@ -67,7 +60,7 @@ def _parse_response(
     return response_409
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -89,9 +82,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[
-  Any | CancelOperationResponseCanceloperation | ErrorResponse | HTTPValidationError
-]:
+) -> Response[Any | CancelOperationResponseCanceloperation | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -104,9 +95,7 @@ def sync_detailed(
   operation_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[
-  Any | CancelOperationResponseCanceloperation | ErrorResponse | HTTPValidationError
-]:
+) -> Response[Any | CancelOperationResponseCanceloperation | ErrorResponse]:
   """Cancel Operation
 
    Cancels a pending or running operation. Emits a cancellation event to any active SSE connections.
@@ -121,7 +110,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | CancelOperationResponseCanceloperation | ErrorResponse | HTTPValidationError]
+      Response[Any | CancelOperationResponseCanceloperation | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -139,13 +128,7 @@ def sync(
   operation_id: str,
   *,
   client: AuthenticatedClient,
-) -> (
-  Any
-  | CancelOperationResponseCanceloperation
-  | ErrorResponse
-  | HTTPValidationError
-  | None
-):
+) -> Any | CancelOperationResponseCanceloperation | ErrorResponse | None:
   """Cancel Operation
 
    Cancels a pending or running operation. Emits a cancellation event to any active SSE connections.
@@ -160,7 +143,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | CancelOperationResponseCanceloperation | ErrorResponse | HTTPValidationError
+      Any | CancelOperationResponseCanceloperation | ErrorResponse
   """
 
   return sync_detailed(
@@ -173,9 +156,7 @@ async def asyncio_detailed(
   operation_id: str,
   *,
   client: AuthenticatedClient,
-) -> Response[
-  Any | CancelOperationResponseCanceloperation | ErrorResponse | HTTPValidationError
-]:
+) -> Response[Any | CancelOperationResponseCanceloperation | ErrorResponse]:
   """Cancel Operation
 
    Cancels a pending or running operation. Emits a cancellation event to any active SSE connections.
@@ -190,7 +171,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[Any | CancelOperationResponseCanceloperation | ErrorResponse | HTTPValidationError]
+      Response[Any | CancelOperationResponseCanceloperation | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -206,13 +187,7 @@ async def asyncio(
   operation_id: str,
   *,
   client: AuthenticatedClient,
-) -> (
-  Any
-  | CancelOperationResponseCanceloperation
-  | ErrorResponse
-  | HTTPValidationError
-  | None
-):
+) -> Any | CancelOperationResponseCanceloperation | ErrorResponse | None:
   """Cancel Operation
 
    Cancels a pending or running operation. Emits a cancellation event to any active SSE connections.
@@ -227,7 +202,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Any | CancelOperationResponseCanceloperation | ErrorResponse | HTTPValidationError
+      Any | CancelOperationResponseCanceloperation | ErrorResponse
   """
 
   return (

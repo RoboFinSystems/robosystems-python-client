@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_response import ErrorResponse
 from ...models.graph_usage_response import GraphUsageResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import UNSET, Response, Unset
 
 
@@ -49,7 +48,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | GraphUsageResponse | HTTPValidationError | None:
+) -> ErrorResponse | GraphUsageResponse | None:
   if response.status_code == 200:
     response_200 = GraphUsageResponse.from_dict(response.json())
 
@@ -76,7 +75,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -98,7 +97,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | GraphUsageResponse | HTTPValidationError]:
+) -> Response[ErrorResponse | GraphUsageResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -116,7 +115,7 @@ def sync_detailed(
   include_credits: bool | Unset = True,
   include_performance: bool | Unset = False,
   include_events: bool | Unset = False,
-) -> Response[ErrorResponse | GraphUsageResponse | HTTPValidationError]:
+) -> Response[ErrorResponse | GraphUsageResponse]:
   """Get Graph Usage
 
    Time ranges: 24h, 7d, 30d, current_month, last_month. Toggle storage, credits, performance, and
@@ -137,7 +136,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | GraphUsageResponse | HTTPValidationError]
+      Response[ErrorResponse | GraphUsageResponse]
   """
 
   kwargs = _get_kwargs(
@@ -165,7 +164,7 @@ def sync(
   include_credits: bool | Unset = True,
   include_performance: bool | Unset = False,
   include_events: bool | Unset = False,
-) -> ErrorResponse | GraphUsageResponse | HTTPValidationError | None:
+) -> ErrorResponse | GraphUsageResponse | None:
   """Get Graph Usage
 
    Time ranges: 24h, 7d, 30d, current_month, last_month. Toggle storage, credits, performance, and
@@ -186,7 +185,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | GraphUsageResponse | HTTPValidationError
+      ErrorResponse | GraphUsageResponse
   """
 
   return sync_detailed(
@@ -209,7 +208,7 @@ async def asyncio_detailed(
   include_credits: bool | Unset = True,
   include_performance: bool | Unset = False,
   include_events: bool | Unset = False,
-) -> Response[ErrorResponse | GraphUsageResponse | HTTPValidationError]:
+) -> Response[ErrorResponse | GraphUsageResponse]:
   """Get Graph Usage
 
    Time ranges: 24h, 7d, 30d, current_month, last_month. Toggle storage, credits, performance, and
@@ -230,7 +229,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | GraphUsageResponse | HTTPValidationError]
+      Response[ErrorResponse | GraphUsageResponse]
   """
 
   kwargs = _get_kwargs(
@@ -256,7 +255,7 @@ async def asyncio(
   include_credits: bool | Unset = True,
   include_performance: bool | Unset = False,
   include_events: bool | Unset = False,
-) -> ErrorResponse | GraphUsageResponse | HTTPValidationError | None:
+) -> ErrorResponse | GraphUsageResponse | None:
   """Get Graph Usage
 
    Time ranges: 24h, 7d, 30d, current_month, last_month. Toggle storage, credits, performance, and
@@ -277,7 +276,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | GraphUsageResponse | HTTPValidationError
+      ErrorResponse | GraphUsageResponse
   """
 
   return (

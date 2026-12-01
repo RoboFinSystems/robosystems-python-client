@@ -8,7 +8,6 @@ from ...client import AuthenticatedClient, Client
 from ...models.create_api_key_request import CreateAPIKeyRequest
 from ...models.create_api_key_response import CreateAPIKeyResponse
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -33,7 +32,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CreateAPIKeyResponse | ErrorResponse | HTTPValidationError | None:
+) -> CreateAPIKeyResponse | ErrorResponse | None:
   if response.status_code == 201:
     response_201 = CreateAPIKeyResponse.from_dict(response.json())
 
@@ -55,7 +54,7 @@ def _parse_response(
     return response_403
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -77,7 +76,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CreateAPIKeyResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CreateAPIKeyResponse | ErrorResponse]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -90,7 +89,7 @@ def sync_detailed(
   *,
   client: AuthenticatedClient,
   body: CreateAPIKeyRequest,
-) -> Response[CreateAPIKeyResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CreateAPIKeyResponse | ErrorResponse]:
   """Create API Key
 
    The raw key value is only returned once at creation time and cannot be retrieved again. Requires a
@@ -104,7 +103,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[CreateAPIKeyResponse | ErrorResponse | HTTPValidationError]
+      Response[CreateAPIKeyResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -122,7 +121,7 @@ def sync(
   *,
   client: AuthenticatedClient,
   body: CreateAPIKeyRequest,
-) -> CreateAPIKeyResponse | ErrorResponse | HTTPValidationError | None:
+) -> CreateAPIKeyResponse | ErrorResponse | None:
   """Create API Key
 
    The raw key value is only returned once at creation time and cannot be retrieved again. Requires a
@@ -136,7 +135,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      CreateAPIKeyResponse | ErrorResponse | HTTPValidationError
+      CreateAPIKeyResponse | ErrorResponse
   """
 
   return sync_detailed(
@@ -149,7 +148,7 @@ async def asyncio_detailed(
   *,
   client: AuthenticatedClient,
   body: CreateAPIKeyRequest,
-) -> Response[CreateAPIKeyResponse | ErrorResponse | HTTPValidationError]:
+) -> Response[CreateAPIKeyResponse | ErrorResponse]:
   """Create API Key
 
    The raw key value is only returned once at creation time and cannot be retrieved again. Requires a
@@ -163,7 +162,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[CreateAPIKeyResponse | ErrorResponse | HTTPValidationError]
+      Response[CreateAPIKeyResponse | ErrorResponse]
   """
 
   kwargs = _get_kwargs(
@@ -179,7 +178,7 @@ async def asyncio(
   *,
   client: AuthenticatedClient,
   body: CreateAPIKeyRequest,
-) -> CreateAPIKeyResponse | ErrorResponse | HTTPValidationError | None:
+) -> CreateAPIKeyResponse | ErrorResponse | None:
   """Create API Key
 
    The raw key value is only returned once at creation time and cannot be retrieved again. Requires a
@@ -193,7 +192,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      CreateAPIKeyResponse | ErrorResponse | HTTPValidationError
+      CreateAPIKeyResponse | ErrorResponse
   """
 
   return (

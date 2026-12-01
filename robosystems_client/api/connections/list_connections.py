@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.connection_response import ConnectionResponse
 from ...models.error_response import ErrorResponse
-from ...models.http_validation_error import HTTPValidationError
 from ...models.list_connections_provider_type_0 import ListConnectionsProviderType0
 from ...types import UNSET, Response, Unset
 
@@ -53,7 +52,7 @@ def _get_kwargs(
 
 def _parse_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ErrorResponse | HTTPValidationError | list[ConnectionResponse] | None:
+) -> ErrorResponse | list[ConnectionResponse] | None:
   if response.status_code == 200:
     response_200 = []
     _response_200 = response.json()
@@ -85,7 +84,7 @@ def _parse_response(
     return response_404
 
   if response.status_code == 422:
-    response_422 = HTTPValidationError.from_dict(response.json())
+    response_422 = ErrorResponse.from_dict(response.json())
 
     return response_422
 
@@ -107,7 +106,7 @@ def _parse_response(
 
 def _build_response(
   *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ErrorResponse | HTTPValidationError | list[ConnectionResponse]]:
+) -> Response[ErrorResponse | list[ConnectionResponse]]:
   return Response(
     status_code=HTTPStatus(response.status_code),
     content=response.content,
@@ -122,7 +121,7 @@ def sync_detailed(
   client: AuthenticatedClient,
   entity_id: None | str | Unset = UNSET,
   provider: ListConnectionsProviderType0 | None | Unset = UNSET,
-) -> Response[ErrorResponse | HTTPValidationError | list[ConnectionResponse]]:
+) -> Response[ErrorResponse | list[ConnectionResponse]]:
   """List Connections
 
   Args:
@@ -135,7 +134,7 @@ def sync_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | list[ConnectionResponse]]
+      Response[ErrorResponse | list[ConnectionResponse]]
   """
 
   kwargs = _get_kwargs(
@@ -157,7 +156,7 @@ def sync(
   client: AuthenticatedClient,
   entity_id: None | str | Unset = UNSET,
   provider: ListConnectionsProviderType0 | None | Unset = UNSET,
-) -> ErrorResponse | HTTPValidationError | list[ConnectionResponse] | None:
+) -> ErrorResponse | list[ConnectionResponse] | None:
   """List Connections
 
   Args:
@@ -170,7 +169,7 @@ def sync(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | list[ConnectionResponse]
+      ErrorResponse | list[ConnectionResponse]
   """
 
   return sync_detailed(
@@ -187,7 +186,7 @@ async def asyncio_detailed(
   client: AuthenticatedClient,
   entity_id: None | str | Unset = UNSET,
   provider: ListConnectionsProviderType0 | None | Unset = UNSET,
-) -> Response[ErrorResponse | HTTPValidationError | list[ConnectionResponse]]:
+) -> Response[ErrorResponse | list[ConnectionResponse]]:
   """List Connections
 
   Args:
@@ -200,7 +199,7 @@ async def asyncio_detailed(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      Response[ErrorResponse | HTTPValidationError | list[ConnectionResponse]]
+      Response[ErrorResponse | list[ConnectionResponse]]
   """
 
   kwargs = _get_kwargs(
@@ -220,7 +219,7 @@ async def asyncio(
   client: AuthenticatedClient,
   entity_id: None | str | Unset = UNSET,
   provider: ListConnectionsProviderType0 | None | Unset = UNSET,
-) -> ErrorResponse | HTTPValidationError | list[ConnectionResponse] | None:
+) -> ErrorResponse | list[ConnectionResponse] | None:
   """List Connections
 
   Args:
@@ -233,7 +232,7 @@ async def asyncio(
       httpx.TimeoutException: If the request takes longer than Client.timeout.
 
   Returns:
-      ErrorResponse | HTTPValidationError | list[ConnectionResponse]
+      ErrorResponse | list[ConnectionResponse]
   """
 
   return (

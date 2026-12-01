@@ -346,7 +346,6 @@ from .handle_http_post_extensions_graph_id_graphql_post_body_variables import (
 )
 from .health_status import HealthStatus
 from .health_status_details_type_0 import HealthStatusDetailsType0
-from .http_validation_error import HTTPValidationError
 from .index_document_op import IndexDocumentOp
 from .information_block_envelope import InformationBlockEnvelope
 from .information_block_envelope_dimensions_item import (
@@ -1276,8 +1275,6 @@ from .upgrade_subscription_request import UpgradeSubscriptionRequest
 from .user_graphs_response import UserGraphsResponse
 from .user_response import UserResponse
 from .validation_check_response import ValidationCheckResponse
-from .validation_error import ValidationError
-from .validation_error_context import ValidationErrorContext
 from .validation_lite import ValidationLite
 from .verification_category_summary import VerificationCategorySummary
 from .verification_result_lite import VerificationResultLite
@@ -1581,7 +1578,6 @@ __all__ = (
   "HandleHttpPostExtensionsGraphIdGraphqlPostBodyVariables",
   "HealthStatus",
   "HealthStatusDetailsType0",
-  "HTTPValidationError",
   "IndexDocumentOp",
   "InformationBlockEnvelope",
   "InformationBlockEnvelopeDimensionsItem",
@@ -2153,8 +2149,6 @@ __all__ = (
   "UserGraphsResponse",
   "UserResponse",
   "ValidationCheckResponse",
-  "ValidationError",
-  "ValidationErrorContext",
   "ValidationLite",
   "VerificationCategorySummary",
   "VerificationResultLite",
