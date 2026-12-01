@@ -187,7 +187,7 @@ class TestRoboSystemsClientConfig:
     assert config.headers is None
     assert config.max_retries == 5
     assert config.retry_delay == 1000
-    assert config.timeout == 30
+    assert config.timeout == 60
 
   def test_config_custom_values(self):
     """Test custom configuration values."""

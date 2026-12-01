@@ -6,6 +6,7 @@ Provides proper integration with the generated Client authentication system.
 from typing import Dict, Any
 from ..client import Client, AuthenticatedClient
 from .facade import RoboSystemsClients, RoboSystemsClientConfig
+from .retry import request_timeout
 from .token_utils import apply_auth_header
 
 
@@ -18,12 +19,15 @@ def _apply_auth_header(headers: Dict[str, str], credential: str) -> None:
   apply_auth_header(headers, credential)
 
 
-def _build_sdk_client(base_url: str, credential: str, headers: Dict[str, str]):
+def _build_sdk_client(
+  base_url: str, credential: str, headers: Dict[str, str], timeout: int | None = None
+):
   """Build an :class:`AuthenticatedClient` with prefix-routed auth.
 
   Mirrors ``_apply_auth_header``: ``rfs…`` keys ride in ``X-API-Key``
   (no prefix); anything else rides in ``Authorization: Bearer …``.
   """
+  request_limit = request_timeout({"timeout": timeout})
   if credential.startswith("rfs"):
     return AuthenticatedClient(
       base_url=base_url,
@@ -31,8 +35,11 @@ def _build_sdk_client(base_url: str, credential: str, headers: Dict[str, str]):
       prefix="",
       auth_header_name="X-API-Key",
       headers=headers,
+      timeout=request_limit,
     )
-  return AuthenticatedClient(base_url=base_url, token=credential, headers=headers)
+  return AuthenticatedClient(
+    base_url=base_url, token=credential, headers=headers, timeout=request_limit
+  )
 
 
 class AuthenticatedClients(RoboSystemsClients):
@@ -71,7 +78,7 @@ class AuthenticatedClients(RoboSystemsClients):
 
     # Store authenticated client for SDK operations
     self._authenticated_client = _build_sdk_client(
-      config.base_url, api_key, config.headers
+      config.base_url, api_key, config.headers, config.timeout
     )
 
   @property
@@ -147,7 +154,10 @@ class CookieAuthClients(RoboSystemsClients):
 
     # Create client with cookies
     self._client = Client(
-      base_url=config.base_url, cookies=cookies, headers=config.headers or {}
+      base_url=config.base_url,
+      cookies=cookies,
+      headers=config.headers or {},
+      timeout=request_timeout({"timeout": config.timeout}),
     )
 
   @property
@@ -192,7 +202,7 @@ class TokenClients(RoboSystemsClients):
 
     # Store authenticated client
     self._authenticated_client = _build_sdk_client(
-      config.base_url, token, config.headers
+      config.base_url, token, config.headers, config.timeout
     )
 
   @property

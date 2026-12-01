@@ -6,12 +6,14 @@ Provides comprehensive operation monitoring with SSE support.
 import asyncio
 import logging
 import threading
+import time
 from dataclasses import dataclass
 from typing import Dict, Any, Optional, Callable, List, cast
 from datetime import datetime
 from enum import Enum
 
 from ..client import Client
+from .retry import request_timeout
 from .sse_client import SSEClient, AsyncSSEClient, SSEConfig, EventType
 from .token_utils import resolve_auth_headers
 
@@ -106,6 +108,66 @@ def _status_result(operation_id: str, payload: Dict[str, Any]) -> Dict[str, Any]
   }
 
 
+DEFAULT_STATUS_POLL_SECONDS = 2.0
+MAX_STATUS_FAILURES = 3
+
+_TERMINAL_STATES = {
+  "completed": OperationStatus.COMPLETED,
+  "failed": OperationStatus.FAILED,
+  "cancelled": OperationStatus.CANCELLED,
+}
+
+
+def _settle_from_status(result: OperationResult, status: Dict[str, Any]) -> bool:
+  """Fill ``result`` from a ``/status`` answer; True when it is terminal."""
+  state = _TERMINAL_STATES.get(str(status.get("status")))
+  if state is None:
+    return False
+  result.status = state
+  result.result = status.get("result")
+  error = status.get("error")
+  result.error = str(error) if state is OperationStatus.FAILED and error else None
+  result.completed_at = datetime.now()
+  return True
+
+
+def _raise_if_awaiting_input(operation_id: str, status: Dict[str, Any]) -> None:
+  """An operation waiting on a person will not settle by being polled."""
+  if status.get("status") == "awaiting_input":
+    raise Exception(
+      f"Operation {operation_id} stream ended before a terminal event: "
+      "the operation is awaiting input"
+    )
+
+
+def _status_failure(status: Dict[str, Any]) -> bool:
+  """Whether a ``/status`` answer is a failed check rather than a state."""
+  return status.get("status") in ("error", "unknown")
+
+
+def _no_verdict_error(
+  operation_id: str, stream_error: Any, status: Dict[str, Any]
+) -> Exception:
+  return Exception(
+    f"Operation {operation_id} stream ended before a terminal event "
+    f"({stream_error or 'no terminal event'}); status check failed: "
+    f"{status.get('error') or status.get('status')}"
+  )
+
+
+def _next_poll_delay(
+  operation_id: str, options: "MonitorOptions", deadline: Optional[float]
+) -> float:
+  """Seconds until the next ``/status`` poll, raising once the deadline passed."""
+  delay = float(options.poll_interval or DEFAULT_STATUS_POLL_SECONDS)
+  if deadline is None:
+    return delay
+  remaining = deadline - time.monotonic()
+  if remaining <= 0:
+    raise TimeoutError(f"Operation {operation_id} timed out after {options.timeout}s")
+  return min(delay, remaining)
+
+
 def _is_cancelled(response: Any, payload: Dict[str, Any] | None) -> bool:
   """Whether a `DELETE /v1/operations/{id}` answer reports the cancel landed.
 
@@ -150,6 +212,8 @@ class OperationClient:
     result = OperationResult(operation_id=operation_id, status=OperationStatus.PENDING)
     completed = False
     error = None
+    stream_error: Any = None
+    deadline = time.monotonic() + options.timeout if options.timeout else None
     # Set by a terminal event, or when the stream ends without one.
     settled = threading.Event()
 
@@ -210,12 +274,9 @@ class OperationClient:
       settled.set()
 
     def on_connection_error(err):
-      nonlocal completed, error
-      result.status = OperationStatus.FAILED
-      result.error = str(err)
-      result.completed_at = datetime.now()
-      error = err if isinstance(err, Exception) else Exception(str(err))
-      completed = True
+      # The stream failed, not the operation: `/status` gives the verdict.
+      nonlocal stream_error
+      stream_error = err
       settled.set()
 
     # Register event handlers
@@ -254,11 +315,9 @@ class OperationClient:
         read_stream()
 
       if not completed:
-        # The stream ended without a terminal event: no verdict to report,
-        # and nothing left to wait on.
-        raise Exception(
-          f"Operation {operation_id} stream ended before a terminal event"
-        )
+        # The stream ended without a verdict (dropped, refused, out of
+        # retries); the operation runs on regardless, so `/status` decides.
+        self._follow_status(operation_id, result, options, deadline, stream_error)
 
     finally:
       # Clean up with thread safety
@@ -268,6 +327,27 @@ class OperationClient:
           del self.active_operations[operation_id]
 
     return result
+
+  def _follow_status(
+    self,
+    operation_id: str,
+    result: OperationResult,
+    options: MonitorOptions,
+    deadline: Optional[float],
+    stream_error: Any,
+  ) -> None:
+    """Poll ``/status`` until the operation settles, the deadline passes, or
+    the status check itself keeps failing."""
+    failures = 0
+    while True:
+      status = self.get_operation_status(operation_id)
+      if _settle_from_status(result, status):
+        return
+      _raise_if_awaiting_input(operation_id, status)
+      failures = failures + 1 if _status_failure(status) else 0
+      if failures >= MAX_STATUS_FAILURES:
+        raise _no_verdict_error(operation_id, stream_error, status)
+      time.sleep(_next_poll_delay(operation_id, options, deadline))
 
   def get_operation_status(self, operation_id: str) -> Dict[str, Any]:
     """Get current status of an operation (sync API call)"""
@@ -380,6 +460,8 @@ class AsyncOperationClient:
     result = OperationResult(operation_id=operation_id, status=OperationStatus.PENDING)
     completed = False
     error = None
+    stream_error: Any = None
+    deadline = time.monotonic() + options.timeout if options.timeout else None
 
     # Set up SSE connection; headers resolved per connect so a rotated JWT
     # reaches the stream.
@@ -434,12 +516,9 @@ class AsyncOperationClient:
       completed = True
 
     def on_connection_error(err):
-      nonlocal completed, error
-      result.status = OperationStatus.FAILED
-      result.error = str(err)
-      result.completed_at = datetime.now()
-      error = err if isinstance(err, Exception) else Exception(str(err))
-      completed = True
+      # The stream failed, not the operation: `/status` gives the verdict.
+      nonlocal stream_error
+      stream_error = err
 
     # Register event handlers
     sse_client.on(EventType.OPERATION_STARTED.value, on_operation_started)
@@ -464,9 +543,8 @@ class AsyncOperationClient:
         ) from None
 
       if not completed:
-        raise Exception(
-          f"Operation {operation_id} stream ended before a terminal event"
-        )
+        # No verdict from the stream; the operation runs on, so ask `/status`.
+        await self._follow_status(operation_id, result, options, deadline, stream_error)
 
     finally:
       # Clean up
@@ -478,7 +556,32 @@ class AsyncOperationClient:
 
   def _rest_client(self) -> Client:
     """A REST client for one call, carrying the credential current now."""
-    return Client(base_url=self.base_url, headers=resolve_auth_headers(self.config))
+    return Client(
+      base_url=self.base_url,
+      headers=resolve_auth_headers(self.config),
+      timeout=request_timeout(self.config),
+    )
+
+  async def _follow_status(
+    self,
+    operation_id: str,
+    result: OperationResult,
+    options: MonitorOptions,
+    deadline: Optional[float],
+    stream_error: Any,
+  ) -> None:
+    """Poll ``/status`` until the operation settles, the deadline passes, or
+    the status check itself keeps failing."""
+    failures = 0
+    while True:
+      status = await self.get_operation_status(operation_id)
+      if _settle_from_status(result, status):
+        return
+      _raise_if_awaiting_input(operation_id, status)
+      failures = failures + 1 if _status_failure(status) else 0
+      if failures >= MAX_STATUS_FAILURES:
+        raise _no_verdict_error(operation_id, stream_error, status)
+      await asyncio.sleep(_next_poll_delay(operation_id, options, deadline))
 
   async def get_operation_status(self, operation_id: str) -> Dict[str, Any]:
     """Get current status of an operation (async API call)"""

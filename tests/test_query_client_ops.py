@@ -315,6 +315,45 @@ class TestNDJSON:
 
 
 @pytest.mark.unit
+class TestNDJSONIntegrity:
+  """A stream that did not finish must not read as the whole result."""
+
+  def _resp(self, body: bytes):
+    mock_resp = Mock()
+    mock_resp.headers = {"content-type": "application/x-ndjson"}
+    mock_resp.content = body
+    return mock_resp
+
+  def test_in_band_error_after_rows_raises(self, mock_config, graph_id):
+    """The server reports a mid-stream failure as an `error` line."""
+    body = (
+      b'{"columns": ["n"], "rows": [[1], [2]]}\n'
+      b'{"error": "Query timed out", "error_type": "TimeoutError"}\n'
+    )
+    client = QueryClient(mock_config)
+    with pytest.raises(Exception, match="Query failed after 2 rows: Query timed out"):
+      client._parse_ndjson_response(self._resp(body), graph_id)
+
+  def test_stream_without_completion_raises(self, mock_config, graph_id):
+    """A cut connection leaves no final `complete` chunk."""
+    body = b'{"columns": ["n"], "rows": [[1], [2]]}\n'
+    client = QueryClient(mock_config)
+    with pytest.raises(Exception, match="ended before the query completed"):
+      client._parse_ndjson_response(self._resp(body), graph_id)
+
+  def test_completed_stream_returns_every_row(self, mock_config, graph_id):
+    body = (
+      b'{"columns": ["n"], "rows": [[1], [2]]}\n'
+      b'{"rows": [[3]]}\n'
+      b'{"complete": true, "total_rows": 3}\n'
+    )
+    client = QueryClient(mock_config)
+    result = client._parse_ndjson_response(self._resp(body), graph_id)
+    assert result.data == [[1], [2], [3]]
+    assert result.row_count == 3
+
+
+@pytest.mark.unit
 class TestNDJSONDetection:
   """Test that NDJSON responses are detected and parsed."""
 
@@ -325,7 +364,9 @@ class TestNDJSONDetection:
     mock_resp.parsed = None
     mock_resp.status_code = 200
     mock_resp.headers = {"content-type": "application/x-ndjson"}
-    mock_resp.content = b'{"columns": ["n"], "rows": [["x"]]}\n'
+    mock_resp.content = (
+      b'{"columns": ["n"], "rows": [["x"]]}\n{"complete": true, "total_rows": 1}\n'
+    )
     mock_exec.return_value = mock_resp
 
     client = QueryClient(mock_config)
@@ -345,7 +386,9 @@ class TestNDJSONDetection:
       "content-type": "application/json",
       "x-stream-format": "ndjson",
     }
-    mock_resp.content = b'{"columns": ["a"], "rows": [[1]]}\n'
+    mock_resp.content = (
+      b'{"columns": ["a"], "rows": [[1]]}\n{"complete": true, "total_rows": 1}\n'
+    )
     mock_exec.return_value = mock_resp
 
     client = QueryClient(mock_config)

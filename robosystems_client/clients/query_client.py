@@ -22,7 +22,7 @@ from ..api.query.execute_cypher import sync_detailed as execute_cypher_query
 from ..api.query.execute_cypher import asyncio_detailed as execute_cypher_query_async
 from ..models.cypher_statement_request import CypherStatementRequest
 from ..client import Client
-from .retry import retrying_client
+from .retry import request_timeout, retrying_client
 from .sse_client import (
   SSEClient,
   AsyncSSEClient,
@@ -245,13 +245,24 @@ def _interpret_response(
 
 
 def _parse_ndjson_response(response: Any, graph_id: str) -> QueryResult:
-  """Parse NDJSON streaming response and aggregate into QueryResult"""
+  """Parse NDJSON streaming response and aggregate into QueryResult.
+
+  Raises :class:`_QueryFailed` when the server reports an error in the
+  stream, or when an NDJSON stream ends without its final ``complete``
+  chunk: either way the rows received are not the whole result.
+  """
   import json
 
   all_data = []
   columns = None
   total_rows = 0
   execution_time_ms = 0
+  completed = False
+  headers = getattr(response, "headers", None) or {}
+  is_ndjson = (
+    "application/x-ndjson" in str(headers.get("content-type") or "")
+    or str(headers.get("x-stream-format") or "") == "ndjson"
+  )
 
   # Parse NDJSON line by line
   content = (
@@ -266,25 +277,38 @@ def _parse_ndjson_response(response: Any, graph_id: str) -> QueryResult:
 
     try:
       chunk = json.loads(line)
-
-      # Extract columns from first chunk
-      if columns is None and "columns" in chunk:
-        columns = chunk["columns"]
-
-      # Aggregate data rows (NDJSON uses "rows", regular JSON uses "data")
-      if "rows" in chunk:
-        all_data.extend(chunk["rows"])
-        total_rows += len(chunk["rows"])
-      elif "data" in chunk:
-        all_data.extend(chunk["data"])
-        total_rows += len(chunk["data"])
-
-      # Track execution time (use max from all chunks)
-      if "execution_time_ms" in chunk:
-        execution_time_ms = max(execution_time_ms, chunk["execution_time_ms"])
-
     except json.JSONDecodeError as e:
       raise Exception(f"Failed to parse NDJSON line: {e}")
+
+    if isinstance(chunk, dict) and chunk.get("error"):
+      raise _QueryFailed(
+        f"Query failed after {total_rows} rows: {chunk['error']}"
+        + (f" ({chunk['error_type']})" if chunk.get("error_type") else "")
+      )
+
+    if isinstance(chunk, dict) and chunk.get("complete") is True:
+      completed = True
+
+    # Extract columns from first chunk
+    if columns is None and "columns" in chunk:
+      columns = chunk["columns"]
+
+    # Aggregate data rows (NDJSON uses "rows", regular JSON uses "data")
+    if "rows" in chunk:
+      all_data.extend(chunk["rows"])
+      total_rows += len(chunk["rows"])
+    elif "data" in chunk:
+      all_data.extend(chunk["data"])
+      total_rows += len(chunk["data"])
+
+    # Track execution time (use max from all chunks)
+    if "execution_time_ms" in chunk:
+      execution_time_ms = max(execution_time_ms, chunk["execution_time_ms"])
+
+  if is_ndjson and not completed:
+    raise _QueryFailed(
+      f"Query stream ended before the query completed ({total_rows} rows received)"
+    )
 
   # Return aggregated result
   return QueryResult(
@@ -664,7 +688,9 @@ class AsyncQueryClient:
     headers = resolve_auth_headers(self.config)
     if not has_auth_header(headers):
       raise Exception("No API key provided. Set X-API-Key in headers.")
-    return Client(base_url=self.base_url, headers=headers)
+    return Client(
+      base_url=self.base_url, headers=headers, timeout=request_timeout(self.config)
+    )
 
   def _sse_config(self) -> SSEConfig:
     """Stream config for one connect; headers carry the credential current now."""

@@ -452,23 +452,75 @@ class TestOperationMonitoring:
         ("stream_end", {"status": "awaiting_input"}),
       ),
     )
+    httpx_mock.add_response(
+      url=f"{BASE}/v1/operations/{OP}/status",
+      json={"operation_id": OP, "status": "awaiting_input"},
+    )
 
     with pytest.raises(Exception, match="ended before a terminal event"):
       OperationClient(CONFIG).monitor_operation(OP)
 
-  def test_a_stream_that_keeps_closing_gives_up_after_its_retries(self, httpx_mock):
+  def test_a_stream_that_keeps_closing_is_settled_by_status(self, httpx_mock):
+    """Out of reconnects is no verdict on the operation: `/status` gives it."""
     httpx_mock.add_response(
       url=_stream_url(),
       content=_sse(("connected", {})),
       is_reusable=True,
     )
+    httpx_mock.add_response(
+      url=f"{BASE}/v1/operations/{OP}/status",
+      json={"operation_id": OP, "status": "completed", "result": {"ok": True}},
+    )
 
     with patch("robosystems_client.clients.sse_client.time.sleep"):
       result = OperationClient(CONFIG).monitor_operation(OP)
 
-    assert result.status == OperationStatus.FAILED
-    assert "ended before the operation finished" in result.error
-    assert len(httpx_mock.get_requests()) == 6
+    assert result.status == OperationStatus.COMPLETED
+    assert result.result == {"ok": True}
+    streams = [r for r in httpx_mock.get_requests() if r.url.path.endswith("/stream")]
+    assert len(streams) == 6
+
+  def test_a_dropped_connection_is_not_a_failed_operation(self, httpx_mock):
+    """The server's `connection_closed` error resumes the stream."""
+    httpx_mock.add_response(
+      url=_stream_url(),
+      content=_sse(
+        ("operation_progress", {"message": "Working", "sequence_number": 3}),
+        ("operation_error", {"error": "Queue overflow", "connection_closed": True}),
+      ),
+    )
+    httpx_mock.add_response(
+      url=_stream_url(),
+      content=_sse(("operation_completed", {"result": {"ok": True}})),
+    )
+
+    with patch("robosystems_client.clients.sse_client.time.sleep"):
+      result = OperationClient(CONFIG).monitor_operation(OP)
+
+    assert result.status == OperationStatus.COMPLETED
+    resumed = httpx_mock.get_requests()[-1]
+    assert resumed.url.params["from_sequence"] == "4"
+
+  def test_the_servers_stream_error_is_settled_by_status(self, httpx_mock):
+    """A stream the server ends with its own `error` is not a failed run."""
+    httpx_mock.add_response(
+      url=_stream_url(),
+      content=_sse(("error", {"error": "stream failed"})),
+    )
+    httpx_mock.add_response(
+      url=f"{BASE}/v1/operations/{OP}/status",
+      json={"operation_id": OP, "status": "running"},
+    )
+    httpx_mock.add_response(
+      url=f"{BASE}/v1/operations/{OP}/status",
+      json={"operation_id": OP, "status": "completed", "result": {"ok": 1}},
+    )
+
+    with patch("robosystems_client.clients.operation_client.time.sleep"):
+      result = OperationClient(CONFIG).monitor_operation(OP)
+
+    assert result.status == OperationStatus.COMPLETED
+    assert result.result == {"ok": 1}
 
   def test_a_closed_stream_reconnects_and_reaches_the_verdict(self, httpx_mock):
     httpx_mock.add_response(

@@ -116,13 +116,29 @@ class SSEClient:
     self.client: Optional[Client] = None
     self.reconnect_attempts = 0
     self.last_event_id: Optional[str] = None
+    # Highest `sequence_number` the server has sent; reconnects resume after it.
+    self.last_sequence: Optional[int] = None
     self.closed = False
     self.listeners: Dict[str, Set[Callable]] = {}
     self._response = None
     self._stream_ended = False
 
   def connect(self, operation_id: str, from_sequence: int = 0) -> None:
-    """Connect to SSE stream for the given operation"""
+    """Connect to SSE stream for the given operation.
+
+    Reads until the stream ends. A dropped or interrupted stream reconnects
+    with backoff, resuming after the last sequence number the server sent.
+    """
+    while True:
+      try:
+        self._connect_once(operation_id, from_sequence)
+        return
+      except Exception as error:
+        if not self._backoff(error):
+          return
+        from_sequence = self._resume_from(from_sequence)
+
+  def _connect_once(self, operation_id: str, from_sequence: int) -> None:
     url = urljoin(self.config.base_url, f"/v1/operations/{operation_id}/stream")
     params = {"from_sequence": from_sequence}
 
@@ -165,9 +181,9 @@ class SSEClient:
       if not self.closed and not self._stream_ended:
         raise _StreamInterrupted("SSE stream ended before the operation finished")
 
-    except Exception as error:
+    except Exception:
       if not self.closed:
-        self._handle_error(error, operation_id, from_sequence)
+        raise
 
   def _process_events(self) -> None:
     """Process incoming SSE events according to SSE specification"""
@@ -237,11 +253,6 @@ class SSEClient:
 
     event_type = event_buffer["event"] or "message"
 
-    if event_type == "stream_end":
-      self._stream_ended = True
-    if event_type not in _NO_PROGRESS_EVENTS:
-      self.reconnect_attempts = 0
-
     # Parse JSON data if possible
     parsed_data = data_str
     try:
@@ -250,6 +261,21 @@ class SSEClient:
     except json.JSONDecodeError:
       # Keep as string if not valid JSON
       pass
+
+    if isinstance(parsed_data, dict):
+      if event_type == EventType.OPERATION_ERROR.value and parsed_data.get(
+        "connection_closed"
+      ):
+        # The server dropped this connection, not the operation: resume.
+        raise _StreamInterrupted(event_error_message(parsed_data))
+      sequence = parsed_data.get("sequence_number")
+      if isinstance(sequence, int) and sequence > 0:
+        self.last_sequence = max(self.last_sequence or 0, sequence)
+
+    if event_type == "stream_end":
+      self._stream_ended = True
+    if event_type not in _NO_PROGRESS_EVENTS:
+      self.reconnect_attempts = 0
 
     sse_event = SSEEvent(
       event=event_type,
@@ -277,49 +303,44 @@ class SSEClient:
     ]:
       self.closed = True
 
-  def _handle_error(
-    self, error: Exception, operation_id: str, from_sequence: int
-  ) -> None:
-    """Handle connection errors with retry logic"""
+  def _backoff(self, error: Exception) -> bool:
+    """Wait out the next reconnect delay; False once closed or out of retries."""
     if self.closed:
-      return
+      return False
 
     self._release_transport()
 
-    if self.reconnect_attempts < self.config.max_retries:
-      self.reconnect_attempts += 1
-      delay_ms = self.config.retry_delay * (2 ** (self.reconnect_attempts - 1))
-      delay_seconds = delay_ms / 1000
-
-      self.emit(
-        "reconnecting",
-        {
-          "attempt": self.reconnect_attempts,
-          "delay": delay_ms,
-          "last_event_id": self.last_event_id,
-        },
-      )
-
-      time.sleep(delay_seconds)
-
-      # A close() during the backoff ends the reconnect.
-      if self.closed:
-        return
-
-      # Resume from last event if available
-      resume_from = 0
-      if self.last_event_id:
-        try:
-          resume_from = int(self.last_event_id) + 1
-        except ValueError:
-          resume_from = from_sequence
-      else:
-        resume_from = from_sequence
-
-      self.connect(operation_id, resume_from)
-    else:
+    if self.reconnect_attempts >= self.config.max_retries:
       self.emit("max_retries_exceeded", error)
       self.close()
+      return False
+
+    self.reconnect_attempts += 1
+    delay_ms = self.config.retry_delay * (2 ** (self.reconnect_attempts - 1))
+    self.emit(
+      "reconnecting",
+      {
+        "attempt": self.reconnect_attempts,
+        "delay": delay_ms,
+        "last_event_id": self.last_event_id,
+        "last_sequence": self.last_sequence,
+      },
+    )
+    time.sleep(delay_ms / 1000)
+
+    # A close() during the backoff ends the reconnect.
+    return not self.closed
+
+  def _resume_from(self, from_sequence: int) -> int:
+    """The `from_sequence` a reconnect asks for: just after the last event seen."""
+    if self.last_sequence is not None:
+      return self.last_sequence + 1
+    if self.last_event_id:
+      try:
+        return int(self.last_event_id) + 1
+      except ValueError:
+        pass
+    return from_sequence
 
   def on(self, event: str, listener: Callable[[Any], None]) -> None:
     """Add event listener"""
@@ -381,13 +402,29 @@ class AsyncSSEClient:
     self.client: Optional[AsyncClient] = None
     self.reconnect_attempts = 0
     self.last_event_id: Optional[str] = None
+    # Highest `sequence_number` the server has sent; reconnects resume after it.
+    self.last_sequence: Optional[int] = None
     self.closed = False
     self.listeners: Dict[str, Set[Callable]] = {}
     self._response = None
     self._stream_ended = False
 
   async def connect(self, operation_id: str, from_sequence: int = 0) -> None:
-    """Connect to SSE stream for the given operation (async)"""
+    """Connect to SSE stream for the given operation (async).
+
+    Reads until the stream ends. A dropped or interrupted stream reconnects
+    with backoff, resuming after the last sequence number the server sent.
+    """
+    while True:
+      try:
+        await self._connect_once(operation_id, from_sequence)
+        return
+      except Exception as error:
+        if not await self._backoff(error):
+          return
+        from_sequence = self._resume_from(from_sequence)
+
+  async def _connect_once(self, operation_id: str, from_sequence: int) -> None:
     url = urljoin(self.config.base_url, f"/v1/operations/{operation_id}/stream")
     params = {"from_sequence": from_sequence}
 
@@ -430,9 +467,9 @@ class AsyncSSEClient:
       if not self.closed and not self._stream_ended:
         raise _StreamInterrupted("SSE stream ended before the operation finished")
 
-    except Exception as error:
+    except Exception:
       if not self.closed:
-        await self._handle_error(error, operation_id, from_sequence)
+        raise
 
   async def _process_events(self) -> None:
     """Process incoming SSE events according to SSE specification (async)"""
@@ -502,11 +539,6 @@ class AsyncSSEClient:
 
     event_type = event_buffer["event"] or "message"
 
-    if event_type == "stream_end":
-      self._stream_ended = True
-    if event_type not in _NO_PROGRESS_EVENTS:
-      self.reconnect_attempts = 0
-
     # Parse JSON data if possible
     parsed_data = data_str
     try:
@@ -515,6 +547,21 @@ class AsyncSSEClient:
     except json.JSONDecodeError:
       # Keep as string if not valid JSON
       pass
+
+    if isinstance(parsed_data, dict):
+      if event_type == EventType.OPERATION_ERROR.value and parsed_data.get(
+        "connection_closed"
+      ):
+        # The server dropped this connection, not the operation: resume.
+        raise _StreamInterrupted(event_error_message(parsed_data))
+      sequence = parsed_data.get("sequence_number")
+      if isinstance(sequence, int) and sequence > 0:
+        self.last_sequence = max(self.last_sequence or 0, sequence)
+
+    if event_type == "stream_end":
+      self._stream_ended = True
+    if event_type not in _NO_PROGRESS_EVENTS:
+      self.reconnect_attempts = 0
 
     sse_event = SSEEvent(
       event=event_type,
@@ -542,48 +589,44 @@ class AsyncSSEClient:
     ]:
       self.closed = True
 
-  async def _handle_error(
-    self, error: Exception, operation_id: str, from_sequence: int
-  ) -> None:
-    """Handle connection errors with retry logic (async)"""
+  async def _backoff(self, error: Exception) -> bool:
+    """Wait out the next reconnect delay; False once closed or out of retries."""
     if self.closed:
-      return
+      return False
 
     await self._release_transport()
 
-    if self.reconnect_attempts < self.config.max_retries:
-      self.reconnect_attempts += 1
-      delay_ms = self.config.retry_delay * (2 ** (self.reconnect_attempts - 1))
-      delay_seconds = delay_ms / 1000
-
-      self.emit(
-        "reconnecting",
-        {
-          "attempt": self.reconnect_attempts,
-          "delay": delay_ms,
-          "last_event_id": self.last_event_id,
-        },
-      )
-
-      await asyncio.sleep(delay_seconds)
-
-      # A close() during the backoff ends the reconnect.
-      if self.closed:
-        return
-
-      resume_from = 0
-      if self.last_event_id:
-        try:
-          resume_from = int(self.last_event_id) + 1
-        except ValueError:
-          resume_from = from_sequence
-      else:
-        resume_from = from_sequence
-
-      await self.connect(operation_id, resume_from)
-    else:
+    if self.reconnect_attempts >= self.config.max_retries:
       self.emit("max_retries_exceeded", error)
       await self.close()
+      return False
+
+    self.reconnect_attempts += 1
+    delay_ms = self.config.retry_delay * (2 ** (self.reconnect_attempts - 1))
+    self.emit(
+      "reconnecting",
+      {
+        "attempt": self.reconnect_attempts,
+        "delay": delay_ms,
+        "last_event_id": self.last_event_id,
+        "last_sequence": self.last_sequence,
+      },
+    )
+    await asyncio.sleep(delay_ms / 1000)
+
+    # A close() during the backoff ends the reconnect.
+    return not self.closed
+
+  def _resume_from(self, from_sequence: int) -> int:
+    """The `from_sequence` a reconnect asks for: just after the last event seen."""
+    if self.last_sequence is not None:
+      return self.last_sequence + 1
+    if self.last_event_id:
+      try:
+        return int(self.last_event_id) + 1
+      except ValueError:
+        pass
+    return from_sequence
 
   def on(self, event: str, listener: Callable[[Any], None]) -> None:
     """Add event listener"""

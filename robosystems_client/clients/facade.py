@@ -27,7 +27,7 @@ class RoboSystemsClientConfig:
   headers: Optional[Dict[str, str]] = None
   max_retries: int = 5
   retry_delay: int = 1000
-  timeout: int = 30
+  timeout: int = 60  # seconds, per connect/read/write, on every REST and GraphQL call
   # Where the client reaches S3 when that is not the host the API signed for.
   s3_endpoint_url: Optional[str] = None
   # Zero-arg callable returning the current auth credential, consulted
