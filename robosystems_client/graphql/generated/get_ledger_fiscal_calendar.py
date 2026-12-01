@@ -38,6 +38,8 @@ class GetLedgerFiscalCalendarFiscalCalendar(BaseModel):
   unreconciled_account_sample: list[str] = Field(alias="unreconciledAccountSample")
   held_bank_line_count: int = Field(alias="heldBankLineCount")
   held_bank_line_sample: list[str] = Field(alias="heldBankLineSample")
+  unmapped_account_count: int = Field(alias="unmappedAccountCount")
+  unmapped_account_sample: list[str] = Field(alias="unmappedAccountSample")
   group_open_entities: list[str] = Field(alias="groupOpenEntities")
   group_pending_adjustments: list[str] = Field(alias="groupPendingAdjustments")
   group_unexplained: list[str] = Field(alias="groupUnexplained")

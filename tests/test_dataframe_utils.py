@@ -332,3 +332,35 @@ class TestDataFrameQueryClient:
 
       assert count == 100
       mock_export.assert_called_once()
+
+
+class TestDateInference:
+  """A column becomes dates only when every value is an ISO date."""
+
+  def test_account_codes_stay_strings(self):
+    result = {
+      "columns": ["code"],
+      "data": [["2000"]] * 10 + [["10100"], ["EQ-OBE"]],
+    }
+    df = query_result_to_dataframe(result)
+    assert list(df["code"]) == ["2000"] * 10 + ["10100", "EQ-OBE"]
+
+  def test_a_mostly_dated_column_loses_no_value(self):
+    result = {
+      "columns": ["when"],
+      "data": [["2026-03-31"]] * 10 + [["not recorded"]],
+    }
+    df = query_result_to_dataframe(result)
+    assert df["when"].iloc[-1] == "not recorded"
+
+  def test_iso_dates_and_datetimes_parse(self):
+    result = {
+      "columns": ["day", "at"],
+      "data": [
+        ["2026-03-31", "2026-03-31T12:00:00Z"],
+        ["2026-04-30", "2026-04-30T08:30:00Z"],
+      ],
+    }
+    df = query_result_to_dataframe(result)
+    assert pd.api.types.is_datetime64_any_dtype(df["day"])
+    assert pd.api.types.is_datetime64_any_dtype(df["at"])

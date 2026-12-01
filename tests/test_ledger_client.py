@@ -393,6 +393,8 @@ class TestLedgerReads:
         "unreconciledAccountSample": [],
         "heldBankLineCount": 0,
         "heldBankLineSample": [],
+        "unmappedAccountCount": 0,
+        "unmappedAccountSample": [],
         "groupOpenEntities": [],
         "groupPendingAdjustments": [],
         "groupUnexplained": [],
@@ -454,6 +456,8 @@ class TestLedgerReads:
         "unreconciledAccountSample": ["Equipment Loan (statement): unreconciled"],
         "heldBankLineCount": 0,
         "heldBankLineSample": [],
+        "unmappedAccountCount": 0,
+        "unmappedAccountSample": [],
         "groupOpenEntities": [],
         "groupPendingAdjustments": [],
         "groupUnexplained": [],
@@ -2062,7 +2066,7 @@ class TestLedgerReadsAdditional:
           "factSet": None,
           "verificationResults": [],
           "verificationSummary": None,
-          "view": {"rendering": None},
+          "view": {"rendering": None, "chart": None},
         }
       ]
     }
@@ -4890,3 +4894,141 @@ class TestEntityScope:
     assert entity["parent_entity_id"] == "ent_1"
     assert entity["ownership_pct"] == 100
     assert entity["is_parent"] is False
+
+
+# ── Request fields the server accepts ─────────────────────────────────
+
+
+def _sent_body(op_name: str, call):
+  """Run ``call`` with the op and envelope handling stubbed; return the body."""
+  with (
+    patch(f"robosystems_client.clients.ledger_client.{op_name}") as op,
+    patch.object(LedgerClient, "_call_op", return_value=Mock()),
+    patch.object(LedgerClient, "_typed_result", return_value=Mock()),
+  ):
+    call()
+  return op.call_args.kwargs["body"]
+
+
+@pytest.mark.unit
+class TestRequestFieldsReachTheServer:
+  def test_evaluate_rules_names_its_entity(self, mock_config, graph_id):
+    client = LedgerClient(mock_config)
+    body = _sent_body(
+      "op_evaluate_rules",
+      lambda: client.evaluate_rules(graph_id, "str_1", entity_id="ent_sub"),
+    )
+    assert body.entity_id == "ent_sub"
+
+  def test_link_entity_taxonomy_names_its_entity(self, mock_config, graph_id):
+    client = LedgerClient(mock_config)
+    body = _sent_body(
+      "op_link_entity_taxonomy",
+      lambda: client.link_entity_taxonomy(graph_id, "tax_1", entity_id="ent_sub"),
+    )
+    assert body.entity_id == "ent_sub"
+
+  def test_a_remap_names_the_arc_it_replaces(self, mock_config, graph_id):
+    client = LedgerClient(mock_config)
+    body = _sent_body(
+      "op_create_mapping_association",
+      lambda: client.create_mapping_association(
+        graph_id,
+        "map_1",
+        "el_from",
+        "el_to",
+        replaces_association_id="assoc_old",
+        reason="Reclassified to current",
+      ),
+    )
+    assert body.replaces_association_id == "assoc_old"
+    assert body.reason == "Reclassified to current"
+
+  def test_a_schedule_takes_its_own_watermark(self, mock_config, graph_id):
+    client = LedgerClient(mock_config)
+    body = _sent_body(
+      "op_create_information_block",
+      lambda: client.create_schedule(
+        graph_id,
+        name="Prepaid insurance",
+        element_ids=["el_1"],
+        period_start="2026-01-01",
+        period_end="2026-12-31",
+        monthly_amount=1000,
+        debit_element_id="el_exp",
+        credit_element_id="el_prepaid",
+        closed_through="2026-06-30",
+      ),
+    )
+    assert str(body.payload.closed_through) == "2026-06-30"
+
+  def test_a_journal_entry_carries_write_back_and_settlements(
+    self, mock_config, graph_id
+  ):
+    client = LedgerClient(mock_config)
+    body = _sent_body(
+      "op_create_event_block",
+      lambda: client.create_journal_entry(
+        graph_id,
+        posting_date="2026-03-31",
+        memo="Align to QuickBooks",
+        line_items=[
+          {"element_id": "a", "debit_amount": 100, "credit_amount": 0},
+          {"element_id": "b", "debit_amount": 0, "credit_amount": 100},
+        ],
+        publish_to_source=False,
+        resolves_reconciling_items=["evt_1", {"event_id": "evt_2"}],
+      ),
+    )
+    metadata = body.metadata.to_dict()
+    assert metadata["publish_to_source"] is False
+    assert metadata["resolves_reconciling_items"] == ["evt_1", {"event_id": "evt_2"}]
+
+
+@pytest.mark.unit
+class TestReadsTheTSClientReads:
+  @patch("robosystems_client.graphql.client.GraphQLClient.execute")
+  def test_get_event_handler(self, mock_execute, mock_config, graph_id):
+    mock_execute.return_value = {"eventHandler": None}
+    client = LedgerClient(mock_config)
+    assert client.get_event_handler(graph_id, "eh_1") is None
+    assert "eventHandler(id: $id)" in mock_execute.call_args[0][1]
+    assert mock_execute.call_args[0][2] == {"id": "eh_1"}
+
+  @patch("robosystems_client.graphql.client.GraphQLClient.execute")
+  def test_list_agents_none_means_all(self, mock_execute, mock_config, graph_id):
+    mock_execute.return_value = {"agents": []}
+    client = LedgerClient(mock_config)
+    client.list_agents(graph_id, is_active=None)
+    assert mock_execute.call_args[0][2]["isActive"] is None
+    client.list_agents(graph_id)
+    assert mock_execute.call_args[0][2]["isActive"] is True
+
+  @patch("robosystems_client.graphql.client.GraphQLClient.execute")
+  def test_the_calendar_reads_unmapped_accounts(
+    self, mock_execute, mock_config, graph_id
+  ):
+    mock_execute.return_value = {"fiscalCalendar": None}
+    LedgerClient(mock_config).get_fiscal_calendar(graph_id)
+    sent = mock_execute.call_args[0][1]
+    assert "unmappedAccountCount" in sent and "unmappedAccountSample" in sent
+
+  @patch("robosystems_client.graphql.client.GraphQLClient.execute")
+  def test_block_lists_carry_chart_forecast_and_scenario(
+    self, mock_execute, mock_config, graph_id
+  ):
+    mock_execute.return_value = {"informationBlocks": []}
+    LedgerClient(mock_config).list_information_blocks(graph_id)
+    sent = mock_execute.call_args[0][1]
+    for field in ("chart", "forecast", "itemType", "scenarioId"):
+      assert field in sent, field
+
+  @patch("robosystems_client.graphql.client.GraphQLClient.execute")
+  def test_report_packages_carry_chart_forecast_and_scenario(
+    self, mock_execute, mock_config, graph_id
+  ):
+    mock_execute.return_value = {"reportPackage": None}
+    LedgerClient(mock_config).get_report_package(graph_id, "rpt_1")
+    sent = mock_execute.call_args[0][1]
+    for field in ("chart", "forecast", "itemType", "scenarioId"):
+      assert field in sent, field

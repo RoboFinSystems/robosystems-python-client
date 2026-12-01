@@ -21,6 +21,7 @@ from .get_ledger_allocation_share import GetLedgerAllocationShare
 from .get_ledger_closing_book_structures import GetLedgerClosingBookStructures
 from .get_ledger_entity import GetLedgerEntity
 from .get_ledger_event_block import GetLedgerEventBlock
+from .get_ledger_event_handler import GetLedgerEventHandler
 from .get_ledger_fiscal_calendar import GetLedgerFiscalCalendar
 from .get_ledger_mapped_trial_balance import GetLedgerMappedTrialBalance
 from .get_ledger_mapping import GetLedgerMapping
@@ -93,6 +94,7 @@ from .operations import (
   GET_LEDGER_CLOSING_BOOK_STRUCTURES_GQL,
   GET_LEDGER_ENTITY_GQL,
   GET_LEDGER_EVENT_BLOCK_GQL,
+  GET_LEDGER_EVENT_HANDLER_GQL,
   GET_LEDGER_FISCAL_CALENDAR_GQL,
   GET_LEDGER_MAPPED_TRIAL_BALANCE_GQL,
   GET_LEDGER_MAPPING_COVERAGE_GQL,
@@ -508,6 +510,17 @@ class Client(BaseClient):
     )
     data = self.get_data(response)
     return GetLedgerEventBlock.model_validate(data)
+
+  def get_ledger_event_handler(self, id: str, **kwargs: Any) -> GetLedgerEventHandler:
+    variables: dict[str, object] = {"id": id}
+    response = self.execute(
+      query=GET_LEDGER_EVENT_HANDLER_GQL,
+      operation_name="GetLedgerEventHandler",
+      variables=variables,
+      **kwargs,
+    )
+    data = self.get_data(response)
+    return GetLedgerEventHandler.model_validate(data)
 
   def get_ledger_fiscal_calendar(
     self, entity_id: Union[Optional[str], UnsetType] = UNSET, **kwargs: Any

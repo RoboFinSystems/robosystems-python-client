@@ -38,7 +38,7 @@ query ListInformationBlocks(
     }
     factSet {
       id structureId periodStart periodEnd
-      factsetType entityId reportId provenance
+      factsetType entityId reportId scenarioId provenance
     }
     verificationResults {
       id ruleId structureId factSetId status message
@@ -52,11 +52,17 @@ query ListInformationBlocks(
       rendering {
         rows {
           elementId elementQname elementName classification
-          balanceType values textValue isSubtotal depth
+          balanceType itemType values textValue isSubtotal depth
         }
-        periods { start end label }
+        periods { start end label forecast }
         validation { passed checks failures warnings }
         unmappedCount
+      }
+      chart {
+        panels {
+          label itemType kind
+          series { key elementId label }
+        }
       }
     }
   }

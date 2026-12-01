@@ -52,6 +52,7 @@ class GetLedgerReportPackageReportPackageItemsBlock(BaseModel):
   category: str
   taxonomy_id: Optional[str] = Field(alias="taxonomyId")
   taxonomy_name: Optional[str] = Field(alias="taxonomyName")
+  entity_id: Optional[str] = Field(alias="entityId")
   information_model: "GetLedgerReportPackageReportPackageItemsBlockInformationModel" = (
     Field(alias="informationModel")
   )
@@ -158,6 +159,7 @@ class GetLedgerReportPackageReportPackageItemsBlockFactSet(BaseModel):
   factset_type: str = Field(alias="factsetType")
   entity_id: str = Field(alias="entityId")
   report_id: Optional[str] = Field(alias="reportId")
+  scenario_id: Optional[str] = Field(alias="scenarioId")
   provenance: Optional[Any]
 
 
@@ -197,6 +199,7 @@ class GetLedgerReportPackageReportPackageItemsBlockVerificationSummaryByCategory
 
 class GetLedgerReportPackageReportPackageItemsBlockView(BaseModel):
   rendering: Optional["GetLedgerReportPackageReportPackageItemsBlockViewRendering"]
+  chart: Optional["GetLedgerReportPackageReportPackageItemsBlockViewChart"]
 
 
 class GetLedgerReportPackageReportPackageItemsBlockViewRendering(BaseModel):
@@ -214,6 +217,7 @@ class GetLedgerReportPackageReportPackageItemsBlockViewRenderingRows(BaseModel):
   element_name: str = Field(alias="elementName")
   classification: Optional[str]
   balance_type: Optional[str] = Field(alias="balanceType")
+  item_type: Optional[str] = Field(alias="itemType")
   values: list[Optional[float]]
   text_value: Optional[str] = Field(alias="textValue")
   is_subtotal: bool = Field(alias="isSubtotal")
@@ -224,6 +228,7 @@ class GetLedgerReportPackageReportPackageItemsBlockViewRenderingPeriods(BaseMode
   start: str
   end: str
   label: Optional[str]
+  forecast: Optional[bool]
 
 
 class GetLedgerReportPackageReportPackageItemsBlockViewRenderingValidation(BaseModel):
@@ -231,6 +236,23 @@ class GetLedgerReportPackageReportPackageItemsBlockViewRenderingValidation(BaseM
   checks: list[str]
   failures: list[str]
   warnings: list[str]
+
+
+class GetLedgerReportPackageReportPackageItemsBlockViewChart(BaseModel):
+  panels: list["GetLedgerReportPackageReportPackageItemsBlockViewChartPanels"]
+
+
+class GetLedgerReportPackageReportPackageItemsBlockViewChartPanels(BaseModel):
+  label: Optional[str]
+  item_type: Optional[str] = Field(alias="itemType")
+  kind: str
+  series: list["GetLedgerReportPackageReportPackageItemsBlockViewChartPanelsSeries"]
+
+
+class GetLedgerReportPackageReportPackageItemsBlockViewChartPanelsSeries(BaseModel):
+  key: str
+  element_id: str = Field(alias="elementId")
+  label: str
 
 
 GetLedgerReportPackage.model_rebuild()
@@ -241,3 +263,5 @@ GetLedgerReportPackageReportPackageItemsBlockRules.model_rebuild()
 GetLedgerReportPackageReportPackageItemsBlockVerificationSummary.model_rebuild()
 GetLedgerReportPackageReportPackageItemsBlockView.model_rebuild()
 GetLedgerReportPackageReportPackageItemsBlockViewRendering.model_rebuild()
+GetLedgerReportPackageReportPackageItemsBlockViewChart.model_rebuild()
+GetLedgerReportPackageReportPackageItemsBlockViewChartPanels.model_rebuild()

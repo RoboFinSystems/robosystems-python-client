@@ -11,6 +11,7 @@ query GetLedgerFiscalCalendar($entityId: String) {
     unpostedSourceEventCount unpostedSourceEventSample
     unreconciledAccountCount unreconciledAccountSample
     heldBankLineCount heldBankLineSample
+    unmappedAccountCount unmappedAccountSample
     groupOpenEntities groupPendingAdjustments groupUnexplained groupNotFooting
     syncStaleDays
     lastCloseAt initializedAt lastSyncAt

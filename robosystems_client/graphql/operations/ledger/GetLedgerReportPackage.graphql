@@ -11,7 +11,7 @@ query GetLedgerReportPackage($reportId: String!) {
       factSetId structureId displayOrder
       block {
         id blockType name displayName category
-        taxonomyId taxonomyName
+        taxonomyId taxonomyName entityId
         informationModel { conceptArrangement memberArrangement }
         artifact { topic rendererNote template mechanics }
         elements {
@@ -34,7 +34,7 @@ query GetLedgerReportPackage($reportId: String!) {
         }
         factSet {
           id structureId periodStart periodEnd
-          factsetType entityId reportId provenance
+          factsetType entityId reportId scenarioId provenance
         }
         verificationResults {
           id ruleId structureId factSetId status message
@@ -48,11 +48,17 @@ query GetLedgerReportPackage($reportId: String!) {
           rendering {
             rows {
               elementId elementQname elementName classification
-              balanceType values textValue isSubtotal depth
+              balanceType itemType values textValue isSubtotal depth
             }
-            periods { start end label }
+            periods { start end label forecast }
             validation { passed checks failures warnings }
             unmappedCount
+          }
+          chart {
+            panels {
+              label itemType kind
+              series { key elementId label }
+            }
           }
         }
       }
