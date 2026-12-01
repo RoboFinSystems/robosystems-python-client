@@ -9,8 +9,9 @@ import asyncio
 from datetime import datetime
 from enum import Enum
 from typing import Dict, Any, Optional, Callable, Set, TYPE_CHECKING
-from dataclasses import dataclass
-from urllib.parse import urljoin
+from dataclasses import dataclass, field
+
+from .paths import path_segment
 
 try:
   import sseclient
@@ -38,7 +39,7 @@ class SSEConfig:
   """Configuration for SSE client"""
 
   base_url: str
-  headers: Optional[Dict[str, str]] = None
+  headers: Optional[Dict[str, str]] = field(default=None, repr=False)
   max_retries: int = 5
   retry_delay: int = 1000  # milliseconds
   heartbeat_interval: int = 30000  # milliseconds
@@ -85,6 +86,11 @@ class _StreamInterrupted(Exception):
   """The stream ended or failed before the server said it was finished."""
 
 
+def _stream_url(base_url: str, operation_id: str) -> str:
+  segment = path_segment(operation_id, "operation_id")
+  return f"{base_url.rstrip('/')}/v1/operations/{segment}/stream"
+
+
 def _is_retryable_status(status: int) -> bool:
   return status == 429 or status >= 500
 
@@ -128,7 +134,9 @@ class SSEClient:
 
     Reads until the stream ends. A dropped or interrupted stream reconnects
     with backoff, resuming after the last sequence number the server sent.
+    An operation id that is not a single path segment raises ``ValueError``.
     """
+    _stream_url(self.config.base_url, operation_id)
     while True:
       try:
         self._connect_once(operation_id, from_sequence)
@@ -139,7 +147,7 @@ class SSEClient:
         from_sequence = self._resume_from(from_sequence)
 
   def _connect_once(self, operation_id: str, from_sequence: int) -> None:
-    url = urljoin(self.config.base_url, f"/v1/operations/{operation_id}/stream")
+    url = _stream_url(self.config.base_url, operation_id)
     params = {"from_sequence": from_sequence}
 
     headers = {
@@ -414,7 +422,9 @@ class AsyncSSEClient:
 
     Reads until the stream ends. A dropped or interrupted stream reconnects
     with backoff, resuming after the last sequence number the server sent.
+    An operation id that is not a single path segment raises ``ValueError``.
     """
+    _stream_url(self.config.base_url, operation_id)
     while True:
       try:
         await self._connect_once(operation_id, from_sequence)
@@ -425,7 +435,7 @@ class AsyncSSEClient:
         from_sequence = self._resume_from(from_sequence)
 
   async def _connect_once(self, operation_id: str, from_sequence: int) -> None:
-    url = urljoin(self.config.base_url, f"/v1/operations/{operation_id}/stream")
+    url = _stream_url(self.config.base_url, operation_id)
     params = {"from_sequence": from_sequence}
 
     headers = {

@@ -26,6 +26,7 @@ import httpx
 
 from ..types import Unset
 from .operation_client import OperationClient, OperationProgress, MonitorOptions
+from .paths import path_segment
 from .token_utils import apply_auth_header, current_token
 
 logger = logging.getLogger(__name__)
@@ -552,7 +553,8 @@ class GraphClient:
     on_progress: Optional[Callable[[str], None]],
   ) -> str:
     """Wait for operation completion using SSE stream."""
-    stream_url = f"{self.base_url}/v1/operations/{operation_id}/stream"
+    segment = path_segment(operation_id, "operation_id")
+    stream_url = f"{self.base_url}/v1/operations/{segment}/stream"
     headers = {"Accept": "text/event-stream"}
     token = current_token(self.config, self.token)
     if token:
