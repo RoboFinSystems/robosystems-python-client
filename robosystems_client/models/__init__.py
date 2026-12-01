@@ -81,6 +81,7 @@ from .compute_forecast_response import ComputeForecastResponse
 from .compute_metrics_request import ComputeMetricsRequest
 from .compute_metrics_response import ComputeMetricsResponse
 from .computed_metric_lite import ComputedMetricLite
+from .confirm_mapping_association_operation import ConfirmMappingAssociationOperation
 from .connection_lite import ConnectionLite
 from .connection_options_response import ConnectionOptionsResponse
 from .connection_provider_info import ConnectionProviderInfo
@@ -1363,6 +1364,7 @@ __all__ = (
   "ComputeForecastResponse",
   "ComputeMetricsRequest",
   "ComputeMetricsResponse",
+  "ConfirmMappingAssociationOperation",
   "ConnectionLite",
   "ConnectionOptionsResponse",
   "ConnectionProviderInfo",

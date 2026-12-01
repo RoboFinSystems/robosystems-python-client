@@ -2285,6 +2285,23 @@ class TestAssociationOps:
     assert body.mapping_id == "map_1"
     assert body.association_id == "assoc_1"
 
+  @patch("robosystems_client.clients.ledger_client.op_confirm_mapping_association")
+  def test_confirm_mapping_association_stamps_the_reviewer(
+    self, mock_op, mock_config, graph_id
+  ):
+    envelope = _envelope(
+      "confirm-mapping-association",
+      {"id": "assoc_1", "approved_by": "user_1", "confidence": 0.72},
+    )
+    mock_op.return_value = _mock_response(envelope)
+    client = LedgerClient(mock_config)
+    result = client.confirm_mapping_association(graph_id, "map_1", "assoc_1")
+    assert result["approved_by"] == "user_1"
+    body = mock_op.call_args.kwargs["body"]
+    assert body.mapping_id == "map_1"
+    assert body.association_id == "assoc_1"
+    assert mock_op.call_args.kwargs["graph_id"] == graph_id
+
 
 # ── Schedule additional ops ─────────────────────────────────────────────
 
