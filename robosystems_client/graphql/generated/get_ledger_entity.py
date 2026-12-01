@@ -37,6 +37,7 @@ class GetLedgerEntityEntity(BaseModel):
   entity_role: str = Field(alias="entityRole")
   joined_on: Optional[str] = Field(alias="joinedOn")
   left_on: Optional[str] = Field(alias="leftOn")
+  is_former: bool = Field(alias="isFormer")
   source: str
   source_id: Optional[str] = Field(alias="sourceId")
   source_graph_id: Optional[str] = Field(alias="sourceGraphId")

@@ -361,6 +361,7 @@ query AgedPayables($asOf: Date, $entityId: String, $scope: String! = "entity") {
       }
       controlBalanceCents
       openItemsCents
+      pendingCloseCents
       differenceCents
     }
   }
@@ -432,6 +433,7 @@ query AgedReceivables($asOf: Date, $entityId: String, $scope: String! = "entity"
       }
       controlBalanceCents
       openItemsCents
+      pendingCloseCents
       differenceCents
     }
   }
@@ -956,6 +958,7 @@ query GetLedgerEntity($entityId: String) {
     entityRole
     joinedOn
     leftOn
+    isFormer
     source
     sourceId
     sourceGraphId
@@ -2021,6 +2024,7 @@ query ListLedgerEntities($source: String) {
     entityRole
     joinedOn
     leftOn
+    isFormer
     source
     sourceGraphId
     connectionId

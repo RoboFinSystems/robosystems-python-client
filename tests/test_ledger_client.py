@@ -110,7 +110,8 @@ class TestLedgerReads:
         "consolidationMethod": "none",
         "entityRole": "operating",
         "joinedOn": None,
-        "leftOn": None,
+        "leftOn": "2026-09-30",
+        "isFormer": True,
         "source": "qb",
         "sourceId": None,
         "sourceGraphId": None,
@@ -130,6 +131,8 @@ class TestLedgerReads:
     assert entity.id == "ent_1"
     assert entity.legal_name == "ACME Corporation Inc."
     assert entity.entity_type == "corporation"
+    assert entity.left_on is not None
+    assert entity.is_former is True
     # graph_id passed through as first positional arg
     assert mock_execute.call_args[0][0] == graph_id
 
@@ -161,6 +164,7 @@ class TestLedgerReads:
           "entityRole": "operating",
           "joinedOn": None,
           "leftOn": None,
+          "isFormer": False,
           "source": "qb",
           "sourceGraphId": None,
           "connectionId": None,
@@ -174,6 +178,7 @@ class TestLedgerReads:
     assert len(entities) == 1
     assert entities[0].id == "ent_1"
     assert entities[0].is_parent is True
+    assert entities[0].is_former is False
 
   @patch("robosystems_client.graphql.client.GraphQLClient.execute")
   def test_list_accounts_with_pagination(self, mock_execute, mock_config, graph_id):
@@ -3725,6 +3730,7 @@ def _aged(kind: str) -> dict:
         "accounts": [{"elementId": "el_ar", "code": "1100", "name": "A/R"}],
         "controlBalanceCents": 10000,
         "openItemsCents": 10000,
+        "pendingCloseCents": 2500,
         "differenceCents": 0,
       }
     ],
@@ -3745,6 +3751,8 @@ class TestReceivablesAndPayables:
     assert aged.buckets.thirty_one_to_sixty_cents == 10000
     assert aged.agents[0].agent_name == "Acme"
     assert aged.tie_outs[0].difference_cents == 0
+    assert aged.tie_outs[0].pending_close_cents == 2500
+    assert "pendingCloseCents" in mock_execute.call_args[0][1]
     assert "agedReceivables" in mock_execute.call_args[0][1]
     assert mock_execute.call_args[0][2] == {"asOf": "2026-09-30", "scope": "group"}
 

@@ -81,6 +81,7 @@ class AgedReceivablesAgedReceivablesTieOuts(BaseModel):
   accounts: list["AgedReceivablesAgedReceivablesTieOutsAccounts"]
   control_balance_cents: Optional[int] = Field(alias="controlBalanceCents")
   open_items_cents: int = Field(alias="openItemsCents")
+  pending_close_cents: int = Field(alias="pendingCloseCents")
   difference_cents: Optional[int] = Field(alias="differenceCents")
 
 
