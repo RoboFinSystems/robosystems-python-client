@@ -9,6 +9,7 @@ This script handles the complete SDK generation workflow:
 4. Format and lint the generated code
 """
 
+import re
 import sys
 import subprocess
 import shutil
@@ -77,16 +78,25 @@ def patch_ndjson_handling() -> bool:
   return True
 
 
+# (pattern, replacement, already patched), matched per line at any
+# indentation: the patch runs on the generator's own output, before ruff
+# reformats it.
 CLIENT_REPR_PATCHES = (
   (
-    'field(factory=dict, kw_only=True, alias="cookies")',
-    'field(factory=dict, kw_only=True, alias="cookies", repr=False)',
+    r'^(\s+_cookies: .*= field\(factory=dict, kw_only=True, alias="cookies")\)$',
+    r"\1, repr=False)",
+    r'alias="cookies", repr=False',
   ),
   (
-    'field(factory=dict, kw_only=True, alias="headers")',
-    'field(factory=dict, kw_only=True, alias="headers", repr=False)',
+    r'^(\s+_headers: .*= field\(factory=dict, kw_only=True, alias="headers")\)$',
+    r"\1, repr=False)",
+    r'alias="headers", repr=False',
   ),
-  ("\n  token: str\n", "\n  token: str = field(repr=False)\n"),
+  (
+    r"^(\s+)token: str$",
+    r"\1token: str = field(repr=False)",
+    r"^\s+token: str = field\(repr=False\)$",
+  ),
 )
 
 
@@ -97,13 +107,11 @@ def patch_client_repr() -> bool:
     print(f"❌ File not found: {file_path}")
     return False
   content = file_path.read_text()
-  for old, new in CLIENT_REPR_PATCHES:
-    if new in content:
-      continue
-    if old not in content:
-      print(f"❌ client.py no longer contains: {old.strip()}")
+  for pattern, replacement, patched in CLIENT_REPR_PATCHES:
+    content, count = re.subn(pattern, replacement, content, flags=re.MULTILINE)
+    if count == 0 and not re.search(patched, content, flags=re.MULTILINE):
+      print(f"❌ client.py no longer matches: {pattern}")
       return False
-    content = content.replace(old, new)
   file_path.write_text(content)
   print("✅ Client repr patch applied")
   return True

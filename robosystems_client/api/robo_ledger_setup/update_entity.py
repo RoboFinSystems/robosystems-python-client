@@ -113,13 +113,14 @@ def sync_detailed(
 ) -> Response[ErrorResponse | OperationEnvelopeLedgerEntityResponse]:
   """Update Entity
 
-   Update an entity of the graph's reporting group. Only provided (non-null) fields are updated. Omit
-  `entity_id` to target the group parent; name a subsidiary's id to edit it. `ownership_pct` is
-  refused on the group parent (422), and `ticker` must stay unique in the graph (409).
-  `consolidation_method` overrides the treatment the share implies (a new share re-derives it unless
-  both are given), `entity_role: consolidation` marks the group's entity for consolidating entries,
-  and `joined_on` / `left_on` bound its membership by month — set `left_on` when a subsidiary leaves
-  the group and its history stays readable under it. `industry` is an id from the industry
+   Update an entity of the graph's reporting group. Only provided fields are updated; an explicit null
+  clears a descriptive field (legal name, identifiers, legal form, contact, address, industry) or a
+  membership date. Omit `entity_id` to target the group parent; name a subsidiary's id to edit it.
+  `ownership_pct` is refused on the group parent (422), and `ticker` must stay unique in the graph
+  (409). `consolidation_method` overrides the treatment the share implies (a new share re-derives it
+  unless both are given), `entity_role: consolidation` marks the group's entity for consolidating
+  entries, and `joined_on` / `left_on` bound its membership by month — set `left_on` when a subsidiary
+  leaves the group and its history stays readable under it. `industry` is an id from the industry
   classification, refused (422) with the closest ids when unknown; an explicit null clears it.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
@@ -166,13 +167,14 @@ def sync(
 ) -> ErrorResponse | OperationEnvelopeLedgerEntityResponse | None:
   """Update Entity
 
-   Update an entity of the graph's reporting group. Only provided (non-null) fields are updated. Omit
-  `entity_id` to target the group parent; name a subsidiary's id to edit it. `ownership_pct` is
-  refused on the group parent (422), and `ticker` must stay unique in the graph (409).
-  `consolidation_method` overrides the treatment the share implies (a new share re-derives it unless
-  both are given), `entity_role: consolidation` marks the group's entity for consolidating entries,
-  and `joined_on` / `left_on` bound its membership by month — set `left_on` when a subsidiary leaves
-  the group and its history stays readable under it. `industry` is an id from the industry
+   Update an entity of the graph's reporting group. Only provided fields are updated; an explicit null
+  clears a descriptive field (legal name, identifiers, legal form, contact, address, industry) or a
+  membership date. Omit `entity_id` to target the group parent; name a subsidiary's id to edit it.
+  `ownership_pct` is refused on the group parent (422), and `ticker` must stay unique in the graph
+  (409). `consolidation_method` overrides the treatment the share implies (a new share re-derives it
+  unless both are given), `entity_role: consolidation` marks the group's entity for consolidating
+  entries, and `joined_on` / `left_on` bound its membership by month — set `left_on` when a subsidiary
+  leaves the group and its history stays readable under it. `industry` is an id from the industry
   classification, refused (422) with the closest ids when unknown; an explicit null clears it.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
@@ -214,13 +216,14 @@ async def asyncio_detailed(
 ) -> Response[ErrorResponse | OperationEnvelopeLedgerEntityResponse]:
   """Update Entity
 
-   Update an entity of the graph's reporting group. Only provided (non-null) fields are updated. Omit
-  `entity_id` to target the group parent; name a subsidiary's id to edit it. `ownership_pct` is
-  refused on the group parent (422), and `ticker` must stay unique in the graph (409).
-  `consolidation_method` overrides the treatment the share implies (a new share re-derives it unless
-  both are given), `entity_role: consolidation` marks the group's entity for consolidating entries,
-  and `joined_on` / `left_on` bound its membership by month — set `left_on` when a subsidiary leaves
-  the group and its history stays readable under it. `industry` is an id from the industry
+   Update an entity of the graph's reporting group. Only provided fields are updated; an explicit null
+  clears a descriptive field (legal name, identifiers, legal form, contact, address, industry) or a
+  membership date. Omit `entity_id` to target the group parent; name a subsidiary's id to edit it.
+  `ownership_pct` is refused on the group parent (422), and `ticker` must stay unique in the graph
+  (409). `consolidation_method` overrides the treatment the share implies (a new share re-derives it
+  unless both are given), `entity_role: consolidation` marks the group's entity for consolidating
+  entries, and `joined_on` / `left_on` bound its membership by month — set `left_on` when a subsidiary
+  leaves the group and its history stays readable under it. `industry` is an id from the industry
   classification, refused (422) with the closest ids when unknown; an explicit null clears it.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
@@ -265,13 +268,14 @@ async def asyncio(
 ) -> ErrorResponse | OperationEnvelopeLedgerEntityResponse | None:
   """Update Entity
 
-   Update an entity of the graph's reporting group. Only provided (non-null) fields are updated. Omit
-  `entity_id` to target the group parent; name a subsidiary's id to edit it. `ownership_pct` is
-  refused on the group parent (422), and `ticker` must stay unique in the graph (409).
-  `consolidation_method` overrides the treatment the share implies (a new share re-derives it unless
-  both are given), `entity_role: consolidation` marks the group's entity for consolidating entries,
-  and `joined_on` / `left_on` bound its membership by month — set `left_on` when a subsidiary leaves
-  the group and its history stays readable under it. `industry` is an id from the industry
+   Update an entity of the graph's reporting group. Only provided fields are updated; an explicit null
+  clears a descriptive field (legal name, identifiers, legal form, contact, address, industry) or a
+  membership date. Omit `entity_id` to target the group parent; name a subsidiary's id to edit it.
+  `ownership_pct` is refused on the group parent (422), and `ticker` must stay unique in the graph
+  (409). `consolidation_method` overrides the treatment the share implies (a new share re-derives it
+  unless both are given), `entity_role: consolidation` marks the group's entity for consolidating
+  entries, and `joined_on` / `left_on` bound its membership by month — set `left_on` when a subsidiary
+  leaves the group and its history stays readable under it. `industry` is an id from the industry
   classification, refused (422) with the closest ids when unknown; an explicit null clears it.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
