@@ -143,6 +143,9 @@ from ..api.robo_ledger_information_blocks.create_information_block import (
 from ..api.robo_ledger_taxonomy_mapping.delete_mapping_association import (
   sync_detailed as op_delete_mapping_association,
 )
+from ..api.robo_ledger_taxonomy_mapping.confirm_mapping_association import (
+  sync_detailed as op_confirm_mapping_association,
+)
 from ..api.robo_ledger_setup.initialize_chart_of_accounts import (
   sync_detailed as op_initialize_chart_of_accounts,
 )
@@ -722,6 +725,9 @@ from ..models.create_schedule_arm import CreateScheduleArm
 from ..models.create_schedule_request import CreateScheduleRequest
 from ..models.delete_mapping_association_operation import (
   DeleteMappingAssociationOperation,
+)
+from ..models.confirm_mapping_association_operation import (
+  ConfirmMappingAssociationOperation,
 )
 from ..models.initialize_chart_of_accounts_request import (
   InitializeChartOfAccountsRequest,
@@ -1760,6 +1766,25 @@ class LedgerClient:
     envelope = self._call_op("Create mapping association", response)
     return self._typed_result(
       "Create mapping association", envelope, AssociationResponse
+    )
+
+  def confirm_mapping_association(
+    self, graph_id: str, mapping_id: str, association_id: str
+  ) -> AssociationResponse:
+    """Confirm a mapping association: a person has reviewed it and it is right.
+
+    Stamps ``approved_by`` on the association and returns it; a confirmed
+    association no longer reads as awaiting review. Not available over MCP.
+    """
+    body = ConfirmMappingAssociationOperation(
+      mapping_id=mapping_id, association_id=association_id
+    )
+    response = op_confirm_mapping_association(
+      graph_id=graph_id, body=body, client=self._get_client()
+    )
+    envelope = self._call_op("Confirm mapping association", response)
+    return self._typed_result(
+      "Confirm mapping association", envelope, AssociationResponse
     )
 
   def delete_mapping_association(
