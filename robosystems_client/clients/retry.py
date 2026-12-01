@@ -34,6 +34,18 @@ RETRY_STATUS_CODES = frozenset({429})
 DEFAULT_MAX_RETRIES = 5
 DEFAULT_RETRY_DELAY_MS = 1000
 MAX_BACKOFF_SECONDS = 30.0
+DEFAULT_TIMEOUT_SECONDS = 60.0
+
+
+def request_timeout(config: dict[str, Any] | None = None) -> httpx.Timeout:
+  """The facades' per-request timeout: ``config["timeout"]`` seconds, else 60.
+
+  Every REST call carries it, so a server that accepts the connection and
+  then stalls raises ``httpx.TimeoutException`` instead of blocking forever.
+  It bounds each connect, read and write, not the whole call.
+  """
+  seconds = (config or {}).get("timeout") or DEFAULT_TIMEOUT_SECONDS
+  return httpx.Timeout(float(seconds))
 
 
 def retry_after_seconds(response: httpx.Response) -> float | None:
@@ -130,16 +142,16 @@ def build_httpx_client(
 ) -> RetryingClient:
   """Build a :class:`RetryingClient` honoring a facade's config dict.
 
-  ``max_retries`` / ``retry_delay`` come from
+  ``max_retries`` / ``retry_delay`` / ``timeout`` come from
   :class:`~.facade.RoboSystemsClientConfig`; facades built from a bare
   dict (the demo scripts, the integration template) fall back to the
-  defaults.
+  defaults. An explicit ``timeout`` wins over the config's.
   """
   config = config or {}
   return RetryingClient(
     base_url=base_url,
     headers=headers or {},
-    timeout=timeout,
+    timeout=timeout if timeout is not None else request_timeout(config),
     max_retries=config.get("max_retries", DEFAULT_MAX_RETRIES),
     retry_delay_ms=config.get("retry_delay", DEFAULT_RETRY_DELAY_MS),
   )
@@ -167,8 +179,7 @@ def retrying_authenticated_client(
   ``Authorization: Bearer …``. Any credential header already in
   ``headers`` is dropped first, so exactly one is sent.
 
-  ``timeout`` is left unset to match the generated client's own
-  default; callers that need one set it on the facade.
+  The timeout is the config's (:func:`request_timeout`).
   """
   base_headers = dict(headers or {})
   if auth_header_name is None:
@@ -192,11 +203,10 @@ def retrying_authenticated_client(
     prefix=prefix,
     auth_header_name=auth_header_name,
     headers=base_headers,
+    timeout=request_timeout(config),
   )
   return client.set_httpx_client(
-    build_httpx_client(
-      base_url=base_url, headers=request_headers, timeout=None, config=config
-    )
+    build_httpx_client(base_url=base_url, headers=request_headers, config=config)
   )
 
 
@@ -218,8 +228,7 @@ def retrying_client(
   return Client(
     base_url=base_url,
     headers=dict(headers or {}),
+    timeout=request_timeout(config),
   ).set_httpx_client(
-    build_httpx_client(
-      base_url=base_url, headers=headers or {}, timeout=None, config=config
-    )
+    build_httpx_client(base_url=base_url, headers=headers or {}, config=config)
   )

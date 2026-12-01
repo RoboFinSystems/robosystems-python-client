@@ -287,7 +287,7 @@ class TestCompletionAutoClose:
 
 @pytest.mark.unit
 class TestReconnection:
-  """Test _handle_error retry logic."""
+  """Test the reconnect loop: backoff, resume point, give-up."""
 
   @patch("robosystems_client.clients.sse_client.time.sleep")
   @patch("robosystems_client.clients.sse_client.httpx")
@@ -303,7 +303,7 @@ class TestReconnection:
     client.on("reconnecting", lambda d: reconnect_events.append(d))
     client.on("max_retries_exceeded", lambda d: exceeded_events.append(d))
 
-    # connect → fail → _handle_error → retry connect → fail → ... → max retries
+    # connect → fail → backoff → retry connect → fail → ... → max retries
     client.connect("op-1")
 
     # Should have attempted max_retries reconnections
@@ -325,41 +325,94 @@ class TestReconnection:
     exceeded_events = []
     client.on("max_retries_exceeded", lambda d: exceeded_events.append(d))
 
-    client._handle_error(Exception("fail"), "op-1", 0)
+    assert client._backoff(Exception("fail")) is False
 
     assert len(exceeded_events) == 1
     assert client.closed is True
 
-  @patch("robosystems_client.clients.sse_client.time.sleep")
-  def test_resume_from_last_event_id(self, mock_sleep, sse_config):
+  def test_resume_after_last_sequence_number(self, sse_config):
+    """The server sends no `id:`; the sequence travels in the event data."""
+    client = SSEClient(sse_config)
+    client._dispatch_event(
+      {"event": "operation_progress", "data": ['{"sequence_number": 7}'], "id": None}
+    )
+    client._dispatch_event(
+      {"event": "operation_progress", "data": ['{"sequence_number": 4}'], "id": None}
+    )
+
+    assert client._resume_from(0) == 8
+
+  def test_resume_from_last_event_id(self, sse_config):
     """Test reconnection resumes from last_event_id."""
-    sse_config.max_retries = 1
     client = SSEClient(sse_config)
     client.last_event_id = "10"
 
-    connect_calls = []
-    # Make connect succeed (no-op) to stop recursion
-    with patch.object(
-      client, "connect", side_effect=lambda op, seq: connect_calls.append((op, seq))
-    ):
-      client._handle_error(Exception("lost"), "op-1", 0)
+    assert client._resume_from(0) == 11  # last_event_id + 1
 
-    assert connect_calls == [("op-1", 11)]  # last_event_id + 1
-
-  @patch("robosystems_client.clients.sse_client.time.sleep")
-  def test_resume_with_non_numeric_event_id(self, mock_sleep, sse_config):
+  def test_resume_with_non_numeric_event_id(self, sse_config):
     """Test reconnection falls back to from_sequence for non-numeric IDs."""
-    sse_config.max_retries = 1
     client = SSEClient(sse_config)
     client.last_event_id = "not-a-number"
 
-    connect_calls = []
-    with patch.object(
-      client, "connect", side_effect=lambda op, seq: connect_calls.append((op, seq))
-    ):
-      client._handle_error(Exception("lost"), "op-1", 5)
+    assert client._resume_from(5) == 5  # Falls back to from_sequence
 
-    assert connect_calls == [("op-1", 5)]  # Falls back to from_sequence
+  @patch("robosystems_client.clients.sse_client.time.sleep")
+  def test_reconnect_resumes_after_the_last_sequence(self, mock_sleep, sse_config):
+    """A dropped stream reconnects asking for the events after the last seen."""
+    sse_config.max_retries = 1
+    client = SSEClient(sse_config)
+    calls = []
+
+    def attempt(op, seq):
+      calls.append(seq)
+      if len(calls) == 1:
+        client.last_sequence = 12
+        raise RuntimeError("dropped")
+
+    with patch.object(client, "_connect_once", side_effect=attempt):
+      client.connect("op-1")
+
+    assert calls == [0, 13]
+
+  def test_connection_closed_error_is_not_the_operations_verdict(self, sse_config):
+    """The server dropping a slow connection reconnects; it is not a failure."""
+    client = SSEClient(sse_config)
+    seen = []
+    client.on("operation_error", seen.append)
+
+    with pytest.raises(Exception, match="Queue overflow"):
+      client._dispatch_event(
+        {
+          "event": "operation_error",
+          "data": ['{"error": "Queue overflow", "connection_closed": true}'],
+          "id": None,
+        }
+      )
+
+    assert seen == []
+    assert client.closed is False
+
+  @patch("robosystems_client.clients.sse_client.time.sleep")
+  def test_many_reconnects_do_not_grow_the_stack(self, mock_sleep, sse_config):
+    """Progress resets the retry budget; reconnects must stay a loop."""
+    import sys
+
+    sse_config.max_retries = 1
+    client = SSEClient(sse_config)
+    attempts = 0
+
+    def attempt(op, seq):
+      nonlocal attempts
+      attempts += 1
+      if attempts > sys.getrecursionlimit():
+        return
+      client.reconnect_attempts = 0  # what a progress event does
+      raise RuntimeError("dropped")
+
+    with patch.object(client, "_connect_once", side_effect=attempt):
+      client.connect("op-1")
+
+    assert attempts > sys.getrecursionlimit()
 
   def test_no_retry_when_closed(self, sse_config):
     """Test no retry when client is already closed."""
@@ -369,7 +422,7 @@ class TestReconnection:
     reconnect_events = []
     client.on("reconnecting", lambda d: reconnect_events.append(d))
 
-    client._handle_error(Exception("fail"), "op-1", 0)
+    assert client._backoff(Exception("fail")) is False
 
     assert len(reconnect_events) == 0
 

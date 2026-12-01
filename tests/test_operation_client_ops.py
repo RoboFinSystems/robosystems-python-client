@@ -328,10 +328,7 @@ class TestSSEReconnect:
     sse = SSEClient(SSEConfig(base_url="http://localhost:8000", max_retries=3))
     mock_sleep.side_effect = lambda _s: setattr(sse, "closed", True)
 
-    with patch.object(sse, "connect") as mock_connect:
-      sse._handle_error(RuntimeError("dropped"), "op-1", 0)
-
-    mock_connect.assert_not_called()
+    assert sse._backoff(RuntimeError("dropped")) is False
 
 
 # ── get_operation_status ─────────────────────────────────────────────

@@ -67,7 +67,7 @@ The package reads no environment variables on its own. `extract_token_from_envir
 | `headers` | `None` | Sent on API calls; may carry a static `X-API-Key` or `Authorization: Bearer` |
 | `max_retries` | `5` | Replays of a `429` response; reconnect attempts for `create_sse_client()` |
 | `retry_delay` | `1000` | Base backoff in milliseconds for both of the above |
-| `timeout` | `30` | Seconds, for ledger, investor and library GraphQL reads and `create_sse_client()`. Other REST calls set no client timeout |
+| `timeout` | `60` | Seconds, per connect, read and write, on every REST and GraphQL call and on `create_sse_client()` |
 | `s3_endpoint_url` | `None` | Where the client connects for file uploads when it reaches S3 by a different name than the API signed for (a container reaching a dev stack through `host.docker.internal`). The signed `Host` header is kept, as SigV4 requires |
 | `token_provider` | `None` | Callable returning the current credential |
 
@@ -107,14 +107,14 @@ result = clients.execute_query("sec", query, params)
 
 ## Long-running operations
 
-`monitor_operation` follows `GET /v1/operations/{id}/stream`, replayed from the start, and returns an `OperationResult`. A failed or cancelled operation comes back as a `status`, not an exception. Without a timeout, it raises only if the stream ends with no terminal event. The optional callback receives an `OperationProgress`, with `message` and `percentage`.
+`monitor_operation` follows `GET /v1/operations/{id}/stream`, replayed from the start, and returns an `OperationResult`. A failed or cancelled operation comes back as a `status`, not an exception. When the stream ends without a terminal event (dropped past its reconnects, or ended by the server), it asks `GET /v1/operations/{id}/status` for the verdict, and raises only if that check keeps failing or the operation is awaiting input. The optional callback receives an `OperationProgress`, with `message` and `percentage`.
 
 ```python
 result = clients.monitor_operation(operation_id, on_progress)
 print(result.status.value, result.result, result.error)
 ```
 
-`status` is an `OperationStatus`. A dropped stream reconnects, so a brief outage doesn't change the result. `FAILED` can still mean the reconnects ran out while the operation was running, with the transport error in `error`. `get_operation_status(operation_id)` returns the server's view as a dict, and `cancel_operation(operation_id)` returns a bool. To set a limit, call `clients.operations.monitor_operation(operation_id, MonitorOptions(timeout=600))`, which raises `TimeoutError`.
+`status` is an `OperationStatus`. A dropped stream reconnects and resumes after the last event it received, so an outage doesn't change the result: `FAILED` means the operation failed. `get_operation_status(operation_id)` returns the server's view as a dict, and `cancel_operation(operation_id)` returns a bool. To set a limit, call `clients.operations.monitor_operation(operation_id, MonitorOptions(timeout=600))`, which raises `TimeoutError`.
 
 For custom event handling, use `create_sse_client()`, which copies the configured headers. An `SSEConfig` you build yourself needs credentials in `headers`, because the stream endpoint returns 401 without them. `connect` reports problems through events rather than raising. A dropped stream, a clean close before the operation finishes, or a `429` or `5xx` response reconnects with backoff at the original `from_sequence`, so a running operation's events during the gap are lost and a finished one replays. The attempts reset only when a real event arrives, and `max_retries_exceeded` fires when they run out. Any other non-200 response emits `error` and returns. `stream_end` ends the connection without a reconnect.
 

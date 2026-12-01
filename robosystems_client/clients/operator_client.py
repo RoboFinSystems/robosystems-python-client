@@ -56,6 +56,9 @@ class OperatorOptions:
   """Options for operator execution"""
 
   mode: Optional[str] = "auto"  # 'auto', 'sync', 'async'
+  # Seconds to wait for a queued run before raising `TimeoutError` (the run
+  # carries on; follow it by operation id). 0 raises `QueuedOperatorError`
+  # at once; None waits for the result.
   max_wait: Optional[int] = None
   on_progress: Optional[Callable[[str, Optional[int]], None]] = None
   # Seconds between `/v1/operations/{id}/status` polls while the client
@@ -384,6 +387,7 @@ class OperatorClient:
     self, operation_id: str, options: OperatorOptions
   ) -> OperatorResult:
     """Follow a queued run to its result: over the stream, else over `/status`."""
+    deadline = time.monotonic() + options.max_wait if options.max_wait else None
     result: Optional[OperatorResult] = None
     error: Optional[Exception] = None
     completed = False
@@ -473,13 +477,14 @@ class OperatorClient:
     # No verdict from the stream: it never opened, its reconnects ran out, or
     # it ended before a terminal event. The run is already queued and
     # finishes regardless, so follow it over `/status` instead of losing it.
-    return self._poll_for_completion(operation_id, options, transport_error)
+    return self._poll_for_completion(operation_id, options, transport_error, deadline)
 
   def _poll_for_completion(
     self,
     operation_id: str,
     options: OperatorOptions,
     stream_error: Optional[Exception],
+    deadline: Optional[float] = None,
   ) -> OperatorResult:
     """Follow a queued run over `/v1/operations/{id}/status` until it settles.
 
@@ -531,7 +536,7 @@ class OperatorClient:
             f"Operator stream failed ({stream_detail}); "
             f"status polling failed ({poll_error})"
           ) from poll_error
-        time.sleep(interval)
+        time.sleep(self._poll_delay(operation_id, options, interval, deadline))
         continue
 
       state = status.get("status")
@@ -553,7 +558,24 @@ class OperatorClient:
         )
       if options.on_progress and status.get("message"):
         options.on_progress(status["message"], None)
-      time.sleep(interval)
+      time.sleep(self._poll_delay(operation_id, options, interval, deadline))
+
+  @staticmethod
+  def _poll_delay(
+    operation_id: str,
+    options: OperatorOptions,
+    interval: float,
+    deadline: Optional[float],
+  ) -> float:
+    """The wait before the next poll, raising once `max_wait` has run out."""
+    if deadline is None:
+      return interval
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+      raise TimeoutError(
+        f"Operator run {operation_id} still running after {options.max_wait}s"
+      )
+    return min(interval, remaining)
 
   def query(
     self, graph_id: str, message: str, context: Dict[str, Any] = None
