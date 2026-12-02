@@ -11,6 +11,11 @@ from .add_graph_member_request import AddGraphMemberRequest
 from .add_publish_list_members_operation import AddPublishListMembersOperation
 from .agent_classification import AgentClassification
 from .allocation_override_response import AllocationOverrideResponse
+from .alter_subgraph_table_op import AlterSubgraphTableOp
+from .alter_subgraph_table_op_action import AlterSubgraphTableOpAction
+from .alter_subgraph_table_op_property_type_type_0 import (
+  AlterSubgraphTableOpPropertyTypeType0,
+)
 from .analytical_statement_fact_row import AnalyticalStatementFactRow
 from .api_key_info import APIKeyInfo
 from .api_keys_response import APIKeysResponse
@@ -158,6 +163,8 @@ from .create_schedule_request import CreateScheduleRequest
 from .create_security_request import CreateSecurityRequest
 from .create_security_request_terms import CreateSecurityRequestTerms
 from .create_subgraph_import_op import CreateSubgraphImportOp
+from .create_subgraph_node_table_op import CreateSubgraphNodeTableOp
+from .create_subgraph_relationship_table_op import CreateSubgraphRelationshipTableOp
 from .create_subgraph_request import CreateSubgraphRequest
 from .create_subgraph_request_metadata_type_0 import CreateSubgraphRequestMetadataType0
 from .create_taxonomy_block_request import CreateTaxonomyBlockRequest
@@ -244,6 +251,7 @@ from .document_list_item import DocumentListItem
 from .document_list_response import DocumentListResponse
 from .document_section import DocumentSection
 from .download_quota import DownloadQuota
+from .drop_subgraph_table_op import DropSubgraphTableOp
 from .element_lite import ElementLite
 from .element_summary import ElementSummary
 from .element_update_patch import ElementUpdatePatch
@@ -1146,6 +1154,10 @@ from .structure_update_patch_concept_arrangement_type_0 import (
 )
 from .structure_update_patch_metadata_type_0 import StructureUpdatePatchMetadataType0
 from .subgraph_limits import SubgraphLimits
+from .subgraph_node_property import SubgraphNodeProperty
+from .subgraph_node_property_type import SubgraphNodePropertyType
+from .subgraph_relationship_property import SubgraphRelationshipProperty
+from .subgraph_relationship_property_type import SubgraphRelationshipPropertyType
 from .subgraph_response import SubgraphResponse
 from .subgraph_response_metadata_type_0 import SubgraphResponseMetadataType0
 from .subgraph_summary import SubgraphSummary
@@ -1303,6 +1315,9 @@ __all__ = (
   "AddPublishListMembersOperation",
   "AgentClassification",
   "AllocationOverrideResponse",
+  "AlterSubgraphTableOp",
+  "AlterSubgraphTableOpAction",
+  "AlterSubgraphTableOpPropertyTypeType0",
   "AnalyticalStatementFactRow",
   "APIKeyInfo",
   "APIKeysResponse",
@@ -1428,6 +1443,8 @@ __all__ = (
   "CreateSecurityRequest",
   "CreateSecurityRequestTerms",
   "CreateSubgraphImportOp",
+  "CreateSubgraphNodeTableOp",
+  "CreateSubgraphRelationshipTableOp",
   "CreateSubgraphRequest",
   "CreateSubgraphRequestMetadataType0",
   "CreateTaxonomyBlockRequest",
@@ -1500,6 +1517,7 @@ __all__ = (
   "DocumentListResponse",
   "DocumentSection",
   "DownloadQuota",
+  "DropSubgraphTableOp",
   "ElementLite",
   "ElementSummary",
   "ElementUpdatePatch",
@@ -2062,6 +2080,10 @@ __all__ = (
   "StructureUpdatePatchConceptArrangementType0",
   "StructureUpdatePatchMetadataType0",
   "SubgraphLimits",
+  "SubgraphNodeProperty",
+  "SubgraphNodePropertyType",
+  "SubgraphRelationshipProperty",
+  "SubgraphRelationshipPropertyType",
   "SubgraphResponse",
   "SubgraphResponseMetadataType0",
   "SubgraphSummary",
