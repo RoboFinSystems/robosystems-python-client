@@ -157,6 +157,7 @@ from .create_schedule_arm import CreateScheduleArm
 from .create_schedule_request import CreateScheduleRequest
 from .create_security_request import CreateSecurityRequest
 from .create_security_request_terms import CreateSecurityRequestTerms
+from .create_subgraph_import_op import CreateSubgraphImportOp
 from .create_subgraph_request import CreateSubgraphRequest
 from .create_subgraph_request_metadata_type_0 import CreateSubgraphRequestMetadataType0
 from .create_taxonomy_block_request import CreateTaxonomyBlockRequest
@@ -1059,6 +1060,7 @@ from .revoke_report_share_response import RevokeReportShareResponse
 from .rule_lite import RuleLite
 from .rule_target_lite import RuleTargetLite
 from .rule_variable_lite import RuleVariableLite
+from .run_subgraph_import_op import RunSubgraphImportOp
 from .schedule_created_response import ScheduleCreatedResponse
 from .schedule_created_response_rule_summary_type_0 import (
   ScheduleCreatedResponseRuleSummaryType0,
@@ -1425,6 +1427,7 @@ __all__ = (
   "CreateScheduleRequest",
   "CreateSecurityRequest",
   "CreateSecurityRequestTerms",
+  "CreateSubgraphImportOp",
   "CreateSubgraphRequest",
   "CreateSubgraphRequestMetadataType0",
   "CreateTaxonomyBlockRequest",
@@ -1989,6 +1992,7 @@ __all__ = (
   "RuleLite",
   "RuleTargetLite",
   "RuleVariableLite",
+  "RunSubgraphImportOp",
   "ScheduleCreatedResponse",
   "ScheduleCreatedResponseRuleSummaryType0",
   "ScheduleLegRequest",
