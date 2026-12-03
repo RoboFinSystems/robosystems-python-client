@@ -44,9 +44,9 @@ class UpdateEntityRequest:
           state_of_incorporation (None | str | Unset):
           tax_id (None | str | Unset):
           lei (None | str | Unset): Legal Entity Identifier (ISO 17442): 20 letters and digits.
-          industry (None | str | Unset): Industry, as an id from the industry classification (the `industries` GraphQL
-              field), at any level: `technology`, `health-care/biotechnology`, `technology/software/application/payroll-and-
-              hcm`. An unknown value is refused with the closest ids.
+          industry (None | str | Unset): Industry, as an id from the industry classification (`list-industries` over MCP,
+              the `industries` GraphQL field), at any level: `technology`, `health-care/biotechnology`,
+              `technology/software/application/payroll-and-hcm`. An unknown value is refused with the closest ids.
           entity_type (None | Unset | UpdateEntityRequestEntityTypeType0): Legal form: `corporation`, `llc`,
               `partnership`, `sole_proprietorship` or `non_profit`. Changing it leaves the Reporting Style as it is.
           phone (None | str | Unset):
