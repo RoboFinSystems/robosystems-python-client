@@ -113,9 +113,9 @@ def sync_detailed(
 
    Subgraphs only: refused with 403 on a main graph. Appends each file uploaded for a `create-subgraph-
   import` to its table in the subgraph, node tables before relationship tables. Rows are added, never
-  replaced: a node whose `identifier` is already present is skipped, and so is a relationship between
-  two nodes that already have one in that table, so repeating a table is safe. Each table's result has
-  a `status` (`imported`, `not_uploaded`, `no_such_table` or `failed`) and `rows_ingested`, plus
+  replaced: a node whose key is already present is skipped, and so is a relationship between two nodes
+  that already have one in that table, so repeating a table is safe. Each table's result has a
+  `status` (`imported`, `not_uploaded`, `no_such_table` or `failed`) and `rows_ingested`, plus
   `values_nulled` and a `warning` when values could not be read as their column's type and were stored
   as empty. The call stops between tables after about 20 seconds; while `done` is false, call again
   with `tables` set to `remaining`. Returns 409 while another import or materialization of the
@@ -162,9 +162,9 @@ def sync(
 
    Subgraphs only: refused with 403 on a main graph. Appends each file uploaded for a `create-subgraph-
   import` to its table in the subgraph, node tables before relationship tables. Rows are added, never
-  replaced: a node whose `identifier` is already present is skipped, and so is a relationship between
-  two nodes that already have one in that table, so repeating a table is safe. Each table's result has
-  a `status` (`imported`, `not_uploaded`, `no_such_table` or `failed`) and `rows_ingested`, plus
+  replaced: a node whose key is already present is skipped, and so is a relationship between two nodes
+  that already have one in that table, so repeating a table is safe. Each table's result has a
+  `status` (`imported`, `not_uploaded`, `no_such_table` or `failed`) and `rows_ingested`, plus
   `values_nulled` and a `warning` when values could not be read as their column's type and were stored
   as empty. The call stops between tables after about 20 seconds; while `done` is false, call again
   with `tables` set to `remaining`. Returns 409 while another import or materialization of the
@@ -206,9 +206,9 @@ async def asyncio_detailed(
 
    Subgraphs only: refused with 403 on a main graph. Appends each file uploaded for a `create-subgraph-
   import` to its table in the subgraph, node tables before relationship tables. Rows are added, never
-  replaced: a node whose `identifier` is already present is skipped, and so is a relationship between
-  two nodes that already have one in that table, so repeating a table is safe. Each table's result has
-  a `status` (`imported`, `not_uploaded`, `no_such_table` or `failed`) and `rows_ingested`, plus
+  replaced: a node whose key is already present is skipped, and so is a relationship between two nodes
+  that already have one in that table, so repeating a table is safe. Each table's result has a
+  `status` (`imported`, `not_uploaded`, `no_such_table` or `failed`) and `rows_ingested`, plus
   `values_nulled` and a `warning` when values could not be read as their column's type and were stored
   as empty. The call stops between tables after about 20 seconds; while `done` is false, call again
   with `tables` set to `remaining`. Returns 409 while another import or materialization of the
@@ -253,9 +253,9 @@ async def asyncio(
 
    Subgraphs only: refused with 403 on a main graph. Appends each file uploaded for a `create-subgraph-
   import` to its table in the subgraph, node tables before relationship tables. Rows are added, never
-  replaced: a node whose `identifier` is already present is skipped, and so is a relationship between
-  two nodes that already have one in that table, so repeating a table is safe. Each table's result has
-  a `status` (`imported`, `not_uploaded`, `no_such_table` or `failed`) and `rows_ingested`, plus
+  replaced: a node whose key is already present is skipped, and so is a relationship between two nodes
+  that already have one in that table, so repeating a table is safe. Each table's result has a
+  `status` (`imported`, `not_uploaded`, `no_such_table` or `failed`) and `rows_ingested`, plus
   `values_nulled` and a `warning` when values could not be read as their column's type and were stored
   as empty. The call stops between tables after about 20 seconds; while `done` is false, call again
   with `tables` set to `remaining`. Returns 409 while another import or materialization of the
