@@ -11,6 +11,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
   from ..models.report_line_row import ReportLineRow
+  from ..models.report_sum_row import ReportSumRow
 
 
 T = TypeVar("T", bound="ReportSectionRow")
@@ -34,6 +35,8 @@ class ReportSectionRow:
           library cannot place, or places differently than the document: a concept of the firm's own, each with the
           `parent` it sits under (a line of the statement that has a value) and its `weight`. A line given here replaces
           the library's placement of that concept.
+      sums (list[ReportSumRow] | Unset): Totals to check that the lines do not nest, one row per term: a total whose
+          terms sit elsewhere on the page.
   """
 
   name: str
@@ -41,6 +44,7 @@ class ReportSectionRow:
   head: None | str | Unset = UNSET
   layout: None | ReportSectionRowLayoutType0 | Unset = UNSET
   lines: list[ReportLineRow] | Unset = UNSET
+  sums: list[ReportSumRow] | Unset = UNSET
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
@@ -73,6 +77,13 @@ class ReportSectionRow:
         lines_item = lines_item_data.to_dict()
         lines.append(lines_item)
 
+    sums: list[dict[str, Any]] | Unset = UNSET
+    if not isinstance(self.sums, Unset):
+      sums = []
+      for sums_item_data in self.sums:
+        sums_item = sums_item_data.to_dict()
+        sums.append(sums_item)
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -88,12 +99,15 @@ class ReportSectionRow:
       field_dict["layout"] = layout
     if lines is not UNSET:
       field_dict["lines"] = lines
+    if sums is not UNSET:
+      field_dict["sums"] = sums
 
     return field_dict
 
   @classmethod
   def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
     from ..models.report_line_row import ReportLineRow
+    from ..models.report_sum_row import ReportSumRow
 
     d = dict(src_dict)
     name = d.pop("name")
@@ -142,12 +156,22 @@ class ReportSectionRow:
 
         lines.append(lines_item)
 
+    _sums = d.pop("sums", UNSET)
+    sums: list[ReportSumRow] | Unset = UNSET
+    if _sums is not UNSET:
+      sums = []
+      for sums_item_data in _sums:
+        sums_item = ReportSumRow.from_dict(sums_item_data)
+
+        sums.append(sums_item)
+
     report_section_row = cls(
       name=name,
       block_type=block_type,
       head=head,
       layout=layout,
       lines=lines,
+      sums=sums,
     )
 
     report_section_row.additional_properties = d

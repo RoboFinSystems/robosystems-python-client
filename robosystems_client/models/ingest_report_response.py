@@ -30,9 +30,14 @@ class IngestReportResponse:
       calculations_checked (int): Totals that were compared with their terms; all agreed.
       balance_checked (bool): Whether total assets were compared with liabilities and equity.
       report_id (None | str | Unset): The report's ID in this graph; null on a dry run.
+      members_checked (int | Unset): Members compared with the members beneath them, when `sum_member_axes` asked for
+          it; all agreed. Default: 0.
       concepts_added (list[str] | Unset): Concepts the graph did not have, added to its received-reports vocabulary.
-      dimensional_facts_not_loaded (int | Unset): Values broken out by a dimension. They stay in the stored file; the
-          graph holds the report's totals. Default: 0.
+      breakdown_fact_count (int | Unset): Of `fact_count`, the values that belong to a breakdown: a member of an axis
+          (a fund, a segment, governmental activities) or a name on a typed one. In the graph each is a fact with
+          `has_dimensions` true and its `Dimension` nodes; the totals are the facts with it false. Default: 0.
+      dimensional_facts_not_loaded (int | Unset): Breakdown values left in the stored file and not loaded: one
+          reported as nil, or a second statement of a value already loaded. Default: 0.
       replaced_report_ids (list[str] | Unset): Earlier ingests for the same entity, period end and kind, now replaced.
       unplaced_concepts (list[str] | Unset): Library concepts with a value that no section places, for a report sent
           as rows. Their values load, but appear on no statement or table.
@@ -52,7 +57,9 @@ class IngestReportResponse:
   calculations_checked: int
   balance_checked: bool
   report_id: None | str | Unset = UNSET
+  members_checked: int | Unset = 0
   concepts_added: list[str] | Unset = UNSET
+  breakdown_fact_count: int | Unset = 0
   dimensional_facts_not_loaded: int | Unset = 0
   replaced_report_ids: list[str] | Unset = UNSET
   unplaced_concepts: list[str] | Unset = UNSET
@@ -83,9 +90,13 @@ class IngestReportResponse:
     else:
       report_id = self.report_id
 
+    members_checked = self.members_checked
+
     concepts_added: list[str] | Unset = UNSET
     if not isinstance(self.concepts_added, Unset):
       concepts_added = self.concepts_added
+
+    breakdown_fact_count = self.breakdown_fact_count
 
     dimensional_facts_not_loaded = self.dimensional_facts_not_loaded
 
@@ -126,8 +137,12 @@ class IngestReportResponse:
     )
     if report_id is not UNSET:
       field_dict["report_id"] = report_id
+    if members_checked is not UNSET:
+      field_dict["members_checked"] = members_checked
     if concepts_added is not UNSET:
       field_dict["concepts_added"] = concepts_added
+    if breakdown_fact_count is not UNSET:
+      field_dict["breakdown_fact_count"] = breakdown_fact_count
     if dimensional_facts_not_loaded is not UNSET:
       field_dict["dimensional_facts_not_loaded"] = dimensional_facts_not_loaded
     if replaced_report_ids is not UNSET:
@@ -171,7 +186,11 @@ class IngestReportResponse:
 
     report_id = _parse_report_id(d.pop("report_id", UNSET))
 
+    members_checked = d.pop("members_checked", UNSET)
+
     concepts_added = cast(list[str], d.pop("concepts_added", UNSET))
+
+    breakdown_fact_count = d.pop("breakdown_fact_count", UNSET)
 
     dimensional_facts_not_loaded = d.pop("dimensional_facts_not_loaded", UNSET)
 
@@ -209,7 +228,9 @@ class IngestReportResponse:
       calculations_checked=calculations_checked,
       balance_checked=balance_checked,
       report_id=report_id,
+      members_checked=members_checked,
       concepts_added=concepts_added,
+      breakdown_fact_count=breakdown_fact_count,
       dimensional_facts_not_loaded=dimensional_facts_not_loaded,
       replaced_report_ids=replaced_report_ids,
       unplaced_concepts=unplaced_concepts,
