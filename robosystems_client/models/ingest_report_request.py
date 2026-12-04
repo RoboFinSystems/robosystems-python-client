@@ -33,6 +33,12 @@ class IngestReportRequest:
           report (None | ReportRowsInput | Unset): The report as rows.
           name (None | str | Unset): A display name for the report.
           require_source (bool | Unset): Refuse the report unless every value names its source. Default: False.
+          check_breakdowns (bool | Unset): Also check every total against its terms within each breakdown, column by
+              column. For a report stated in columns, such as a government's statements. A filing's breakdowns often carry a
+              total whose terms are elsewhere, so leave it off for one. Default: False.
+          sum_member_axes (list[str] | Unset): Axis qnames whose members add up: each member is checked against the
+              members beneath it (a total column against its parts), and a value with no name on a typed axis against the
+              values that have one.
           dry_run (bool | Unset): Check the report and say what would load, without writing anything. Default: False.
   """
 
@@ -42,6 +48,8 @@ class IngestReportRequest:
   report: None | ReportRowsInput | Unset = UNSET
   name: None | str | Unset = UNSET
   require_source: bool | Unset = False
+  check_breakdowns: bool | Unset = False
+  sum_member_axes: list[str] | Unset = UNSET
   dry_run: bool | Unset = False
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -78,6 +86,12 @@ class IngestReportRequest:
 
     require_source = self.require_source
 
+    check_breakdowns = self.check_breakdowns
+
+    sum_member_axes: list[str] | Unset = UNSET
+    if not isinstance(self.sum_member_axes, Unset):
+      sum_member_axes = self.sum_member_axes
+
     dry_run = self.dry_run
 
     field_dict: dict[str, Any] = {}
@@ -97,6 +111,10 @@ class IngestReportRequest:
       field_dict["name"] = name
     if require_source is not UNSET:
       field_dict["require_source"] = require_source
+    if check_breakdowns is not UNSET:
+      field_dict["check_breakdowns"] = check_breakdowns
+    if sum_member_axes is not UNSET:
+      field_dict["sum_member_axes"] = sum_member_axes
     if dry_run is not UNSET:
       field_dict["dry_run"] = dry_run
 
@@ -155,6 +173,10 @@ class IngestReportRequest:
 
     require_source = d.pop("require_source", UNSET)
 
+    check_breakdowns = d.pop("check_breakdowns", UNSET)
+
+    sum_member_axes = cast(list[str], d.pop("sum_member_axes", UNSET))
+
     dry_run = d.pop("dry_run", UNSET)
 
     ingest_report_request = cls(
@@ -164,6 +186,8 @@ class IngestReportRequest:
       report=report,
       name=name,
       require_source=require_source,
+      check_breakdowns=check_breakdowns,
+      sum_member_axes=sum_member_axes,
       dry_run=dry_run,
     )
 

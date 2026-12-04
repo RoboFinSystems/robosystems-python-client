@@ -123,7 +123,9 @@ def sync_detailed(
   and nothing is loaded. One that passes is stored as the record of what was received, and its facts
   become queryable from every holding in the company. A second ingest for the same entity, period end
   and kind replaces the first. Set `dry_run` to run the checks and see what would load without
-  writing.
+  writing. A value that belongs to a column or a breakdown (a fund, a segment) loads as a fact tied to
+  the axis and member it names, beside the totals, so a report stated wholly in columns, such as a
+  government's statements, loads whole. `check_breakdowns` foots each column as well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -179,7 +181,9 @@ def sync(
   and nothing is loaded. One that passes is stored as the record of what was received, and its facts
   become queryable from every holding in the company. A second ingest for the same entity, period end
   and kind replaces the first. Set `dry_run` to run the checks and see what would load without
-  writing.
+  writing. A value that belongs to a column or a breakdown (a fund, a segment) loads as a fact tied to
+  the axis and member it names, beside the totals, so a report stated wholly in columns, such as a
+  government's statements, loads whole. `check_breakdowns` foots each column as well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -230,7 +234,9 @@ async def asyncio_detailed(
   and nothing is loaded. One that passes is stored as the record of what was received, and its facts
   become queryable from every holding in the company. A second ingest for the same entity, period end
   and kind replaces the first. Set `dry_run` to run the checks and see what would load without
-  writing.
+  writing. A value that belongs to a column or a breakdown (a fund, a segment) loads as a fact tied to
+  the axis and member it names, beside the totals, so a report stated wholly in columns, such as a
+  government's statements, loads whole. `check_breakdowns` foots each column as well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -284,7 +290,9 @@ async def asyncio(
   and nothing is loaded. One that passes is stored as the record of what was received, and its facts
   become queryable from every holding in the company. A second ingest for the same entity, period end
   and kind replaces the first. Set `dry_run` to run the checks and see what would load without
-  writing.
+  writing. A value that belongs to a column or a breakdown (a fund, a segment) loads as a fact tied to
+  the axis and member it names, beside the totals, so a report stated wholly in columns, such as a
+  government's statements, loads whole. `check_breakdowns` foots each column as well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.

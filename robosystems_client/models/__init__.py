@@ -1031,6 +1031,8 @@ from .report_concept_row import ReportConceptRow
 from .report_departure import ReportDeparture
 from .report_departure_kind import ReportDepartureKind
 from .report_fact_row import ReportFactRow
+from .report_fact_row_dims import ReportFactRowDims
+from .report_fact_row_typed_dims import ReportFactRowTypedDims
 from .report_line_row import ReportLineRow
 from .report_response import ReportResponse
 from .report_response_rule_summary_type_0 import ReportResponseRuleSummaryType0
@@ -1039,6 +1041,7 @@ from .report_rows_input_labels import ReportRowsInputLabels
 from .report_rows_input_namespaces import ReportRowsInputNamespaces
 from .report_section_row import ReportSectionRow
 from .report_section_row_layout_type_0 import ReportSectionRowLayoutType0
+from .report_sum_row import ReportSumRow
 from .report_sync_request import ReportSyncRequest
 from .report_sync_request_counts import ReportSyncRequestCounts
 from .report_sync_request_status import ReportSyncRequestStatus
@@ -1981,6 +1984,8 @@ __all__ = (
   "ReportDeparture",
   "ReportDepartureKind",
   "ReportFactRow",
+  "ReportFactRowDims",
+  "ReportFactRowTypedDims",
   "ReportLineRow",
   "ReportResponse",
   "ReportResponseRuleSummaryType0",
@@ -1989,6 +1994,7 @@ __all__ = (
   "ReportRowsInputNamespaces",
   "ReportSectionRow",
   "ReportSectionRowLayoutType0",
+  "ReportSumRow",
   "ReportSyncRequest",
   "ReportSyncRequestCounts",
   "ReportSyncRequestStatus",
