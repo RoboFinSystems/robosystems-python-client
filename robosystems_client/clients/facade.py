@@ -57,7 +57,7 @@ def _header_credential(headers: Dict[str, str]) -> Optional[str]:
 class RoboSystemsClients:
   """Main extensions class providing enhanced RoboSystems API functionality"""
 
-  def __init__(self, config: RoboSystemsClientConfig = None):
+  def __init__(self, config: Optional[RoboSystemsClientConfig] = None):
     if config is None:
       config = RoboSystemsClientConfig()
 
@@ -123,16 +123,16 @@ class RoboSystemsClients:
     self.query.close()
     self.operator.close()
     self.operations.close_all()
-    if hasattr(self.files, "close"):
-      self.files.close()
-    if hasattr(self.tables, "close"):
-      self.tables.close()
-    if hasattr(self.documents, "close"):
-      self.documents.close()
+    for facade in (self.files, self.tables, self.documents):
+      close = getattr(facade, "close", None)
+      if close is not None:
+        close()
     self.graphs.close()
 
   # Convenience methods that delegate to the appropriate clients
-  def execute_query(self, graph_id: str, query: str, parameters: Dict[str, Any] = None):
+  def execute_query(
+    self, graph_id: str, query: str, parameters: Optional[Dict[str, Any]] = None
+  ):
     """Execute a query using the query client"""
     return self.query.query(graph_id, query, parameters)
 
@@ -140,7 +140,7 @@ class RoboSystemsClients:
     self,
     graph_id: str,
     query: str,
-    parameters: Dict[str, Any] = None,
+    parameters: Optional[Dict[str, Any]] = None,
     chunk_size: int = 1000,
   ):
     """Stream a query using the query client"""
@@ -158,7 +158,7 @@ class RoboSystemsClients:
 class AsyncRoboSystemsClients:
   """Async version of the extensions class"""
 
-  def __init__(self, config: RoboSystemsClientConfig = None):
+  def __init__(self, config: Optional[RoboSystemsClientConfig] = None):
     if config is None:
       config = RoboSystemsClientConfig()
 
@@ -208,7 +208,7 @@ class AsyncRoboSystemsClients:
     await self.operations.close_all()
 
   async def execute_query(
-    self, graph_id: str, query: str, parameters: Dict[str, Any] = None
+    self, graph_id: str, query: str, parameters: Optional[Dict[str, Any]] = None
   ):
     """Execute a query using the async query client"""
     return await self.query.query(graph_id, query, parameters)
@@ -217,7 +217,7 @@ class AsyncRoboSystemsClients:
     self,
     graph_id: str,
     query: str,
-    parameters: Dict[str, Any] = None,
+    parameters: Optional[Dict[str, Any]] = None,
     chunk_size: int = 1000,
   ):
     """Stream a query using the async query client"""

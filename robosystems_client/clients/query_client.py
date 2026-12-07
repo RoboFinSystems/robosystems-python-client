@@ -31,6 +31,9 @@ from .sse_client import (
   event_error_message,
 )
 from .token_utils import has_auth_header, resolve_auth_headers, resolve_config_token
+from ..models.cypher_statement_request_parameters_type_0 import (
+  CypherStatementRequestParametersType0,
+)
 from ..types import UNSET
 
 
@@ -347,7 +350,7 @@ class QueryClient:
     return SSEConfig(base_url=self.base_url, headers=resolve_auth_headers(self.config))
 
   def execute_query(
-    self, graph_id: str, request: QueryRequest, options: QueryOptions = None
+    self, graph_id: str, request: QueryRequest, options: Optional[QueryOptions] = None
   ) -> Union[QueryResult, Iterator[Any]]:
     """Execute a query with intelligent strategy selection"""
     if options is None:
@@ -355,7 +358,10 @@ class QueryClient:
 
     # Build request data
     query_request = CypherStatementRequest(
-      query=request.query, parameters=request.parameters or {}
+      query=request.query,
+      parameters=CypherStatementRequestParametersType0.from_dict(
+        request.parameters or {}
+      ),
     )
 
     # Execute the query through the generated client, with the credential
@@ -549,7 +555,7 @@ class QueryClient:
     return result
 
   def query(
-    self, graph_id: str, cypher: str, parameters: Dict[str, Any] = None
+    self, graph_id: str, cypher: str, parameters: Optional[Dict[str, Any]] = None
   ) -> QueryResult:
     """Convenience method for simple queries"""
     request = QueryRequest(query=cypher, parameters=parameters)
@@ -572,9 +578,9 @@ class QueryClient:
     self,
     graph_id: str,
     cypher: str,
-    parameters: Dict[str, Any] = None,
+    parameters: Optional[Dict[str, Any]] = None,
     chunk_size: int = 1000,
-    on_progress: Optional[Callable[[int, int], None]] = None,
+    on_progress: Optional[Callable[[int, Optional[int]], None]] = None,
   ) -> Generator[Any, None, None]:
     """Iterate a query's rows, with progress tracking.
 
@@ -697,7 +703,7 @@ class AsyncQueryClient:
     return SSEConfig(base_url=self.base_url, headers=resolve_auth_headers(self.config))
 
   async def execute_query(
-    self, graph_id: str, request: QueryRequest, options: QueryOptions = None
+    self, graph_id: str, request: QueryRequest, options: Optional[QueryOptions] = None
   ) -> Union[QueryResult, AsyncIterator[Any]]:
     """Execute a query asynchronously.
 
@@ -709,7 +715,10 @@ class AsyncQueryClient:
       options = QueryOptions()
 
     query_request = CypherStatementRequest(
-      query=request.query, parameters=request.parameters or {}
+      query=request.query,
+      parameters=CypherStatementRequestParametersType0.from_dict(
+        request.parameters or {}
+      ),
     )
 
     try:
@@ -815,7 +824,7 @@ class AsyncQueryClient:
       yield item
 
   async def query(
-    self, graph_id: str, cypher: str, parameters: Dict[str, Any] = None
+    self, graph_id: str, cypher: str, parameters: Optional[Dict[str, Any]] = None
   ) -> QueryResult:
     """Async convenience method for simple queries"""
     request = QueryRequest(query=cypher, parameters=parameters)
@@ -836,7 +845,7 @@ class AsyncQueryClient:
     self,
     graph_id: str,
     cypher: str,
-    parameters: Dict[str, Any] = None,
+    parameters: Optional[Dict[str, Any]] = None,
     chunk_size: int = 1000,
   ) -> AsyncIterator[Any]:
     """Async streaming query for large results.

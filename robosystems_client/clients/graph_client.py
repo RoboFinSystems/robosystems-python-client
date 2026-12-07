@@ -17,13 +17,14 @@ else is downloading the archive.
 """
 
 from dataclasses import dataclass
-from typing import Dict, Any, Optional, Callable
+from typing import Dict, Any, Optional, Callable, cast
 import time
 import json
 import logging
 
 import httpx
 
+from ..models.initial_entity_data import InitialEntityData as InitialEntityDataModel
 from ..types import Unset
 from .operation_client import OperationClient, OperationProgress, MonitorOptions
 from .paths import path_segment
@@ -203,7 +204,8 @@ class GraphClient:
 
     graph_create = CreateGraphRequest(
       metadata=api_metadata,
-      initial_entity=initial_entity_dict,
+      # The generated model serializes a plain dict as is.
+      initial_entity=cast(Optional[InitialEntityDataModel], initial_entity_dict),
       create_entity=create_entity,
     )
 
@@ -273,9 +275,9 @@ class GraphClient:
     if isinstance(data, dict):
       graphs = data.get("graphs", [])
     elif hasattr(data, "graphs"):
-      graphs = data.graphs
+      graphs = getattr(data, "graphs")
     elif hasattr(data, "additional_properties"):
-      graphs = data.additional_properties.get("graphs", [])
+      graphs = getattr(data, "additional_properties").get("graphs", [])
     else:
       raise RuntimeError("Unexpected response format from get_graphs")
 
@@ -393,6 +395,19 @@ class GraphClient:
       # Get the operation_id from the envelope
       result_data = response.parsed
       operation_id = getattr(result_data, "operation_id", None)
+      if not operation_id:
+        error_msg = "Materialization response carried no operation_id"
+        return MaterializationResult(
+          status="failed",
+          was_stale=False,
+          stale_reason=None,
+          tables_materialized=[],
+          total_rows=0,
+          execution_time_ms=0,
+          message=error_msg,
+          success=False,
+          error=error_msg,
+        )
 
       if options.on_progress:
         options.on_progress(f"Materialization queued (operation: {operation_id})")
@@ -768,7 +783,7 @@ class GraphClient:
     if isinstance(result, dict):
       result_dict = result
     elif hasattr(result, "additional_properties"):
-      result_dict = dict(result.additional_properties)
+      result_dict = dict(getattr(result, "additional_properties"))
     else:
       result_dict = {}
 

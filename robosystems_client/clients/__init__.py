@@ -246,7 +246,10 @@ def execute_query(graph_id: str, query: str, parameters=None):
 
 def stream_query(graph_id: str, query: str, parameters=None, chunk_size=None):
   """Stream a query using the default clients instance"""
-  return get_clients().query.stream_query(graph_id, query, parameters, chunk_size)
+  query_client = get_clients().query
+  if chunk_size is None:
+    return query_client.stream_query(graph_id, query, parameters)
+  return query_client.stream_query(graph_id, query, parameters, chunk_size)
 
 
 def operator_query(graph_id: str, message: str, context=None):

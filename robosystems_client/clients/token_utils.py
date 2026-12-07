@@ -314,7 +314,7 @@ class TokenManager:
   def __init__(
     self,
     token: Optional[str] = None,
-    refresh_callback: Optional[callable] = None,
+    refresh_callback: Optional[Callable[..., Any]] = None,
     auto_refresh: bool = True,
     refresh_buffer: int = 300,
   ):

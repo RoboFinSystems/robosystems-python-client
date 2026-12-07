@@ -16,9 +16,11 @@ from ..api.operator.execute_specific_operator import (
 from ..api.operations.get_operation_status import (
   sync_detailed as get_operation_status,
 )
-from ..client import Client
-from .retry import retrying_client
+from ..client import AuthenticatedClient
+from .retry import as_authenticated, retrying_client
+from ..models.operator_mode import OperatorMode
 from ..models.operator_request import OperatorRequest
+from ..models.operator_request_context_type_0 import OperatorRequestContextType0
 from ..models.operator_message import OperatorMessage
 from ..models.response_mode import ResponseMode
 from ..types import UNSET, Unset
@@ -233,7 +235,7 @@ class OperatorClient:
     self.token = config.get("token")
     self.sse_client: Optional[SSEClient] = None
 
-  def _rest_client(self) -> Client:
+  def _rest_client(self) -> AuthenticatedClient:
     """A REST client for one call, carrying the credential current now.
 
     Resolved per call — `token_provider` wins over the static token — so a
@@ -242,10 +244,12 @@ class OperatorClient:
     """
     if not resolve_config_token(self.config):
       raise Exception("No API key provided. Set X-API-Key in headers.")
-    return retrying_client(
-      base_url=self.base_url,
-      headers=resolve_auth_headers(self.config),
-      config=self.config,
+    return as_authenticated(
+      retrying_client(
+        base_url=self.base_url,
+        headers=resolve_auth_headers(self.config),
+        config=self.config,
+      )
     )
 
   def _sse_config(self) -> SSEConfig:
@@ -262,7 +266,7 @@ class OperatorClient:
     self,
     graph_id: str,
     request: OperatorQueryRequest,
-    options: OperatorOptions = None,
+    options: Optional[OperatorOptions] = None,
   ) -> OperatorResult:
     """Execute operator query with automatic operator selection"""
     if options is None:
@@ -275,8 +279,14 @@ class OperatorClient:
         OperatorMessage(role=msg["role"], content=msg["content"])
         for msg in (request.history or [])
       ],
-      context=request.context,
-      mode=request.mode,
+      context=(
+        OperatorRequestContextType0.from_dict(request.context)
+        if request.context is not None
+        else None
+      ),
+      # A raw string serializes as is, so a mode this client does not know
+      # yet still reaches the server.
+      mode=cast(Optional[OperatorMode], request.mode),
       enable_rag=request.enable_rag if request.enable_rag is not None else UNSET,
       force_extended_analysis=(
         request.force_extended_analysis
@@ -306,7 +316,7 @@ class OperatorClient:
     graph_id: str,
     operator_type: str,
     request: OperatorQueryRequest,
-    options: OperatorOptions = None,
+    options: Optional[OperatorOptions] = None,
   ) -> OperatorResult:
     """Execute specific operator type"""
     if options is None:
@@ -319,8 +329,14 @@ class OperatorClient:
         OperatorMessage(role=msg["role"], content=msg["content"])
         for msg in (request.history or [])
       ],
-      context=request.context,
-      mode=request.mode,
+      context=(
+        OperatorRequestContextType0.from_dict(request.context)
+        if request.context is not None
+        else None
+      ),
+      # A raw string serializes as is, so a mode this client does not know
+      # yet still reaches the server.
+      mode=cast(Optional[OperatorMode], request.mode),
       enable_rag=request.enable_rag if request.enable_rag is not None else UNSET,
       force_extended_analysis=(
         request.force_extended_analysis
@@ -578,7 +594,7 @@ class OperatorClient:
     return min(interval, remaining)
 
   def query(
-    self, graph_id: str, message: str, context: Dict[str, Any] = None
+    self, graph_id: str, message: str, context: Optional[Dict[str, Any]] = None
   ) -> OperatorResult:
     """Convenience method for simple operator queries with auto-selection"""
     request = OperatorQueryRequest(message=message, context=context)

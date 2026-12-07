@@ -7,7 +7,7 @@ Files are independent entities with their own lifecycle (S3 → DuckDB → Graph
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
-from typing import Dict, Any, Optional, Callable, Union, BinaryIO
+from typing import Dict, Any, Optional, Callable, Union, BinaryIO, cast
 import logging
 import httpx
 
@@ -27,6 +27,7 @@ from ..api.content_operations.delete_file import (
   sync_detailed as delete_file,
 )
 from ..models.file_upload_request import FileUploadRequest
+from ..models.get_file_info_response import GetFileInfoResponse
 from ..models.ingest_file_op import IngestFileOp
 from ..models.delete_file_op import DeleteFileOp
 from ..types import Unset
@@ -183,6 +184,16 @@ class FileClient:
 
       upload_url = upload_data.get("upload_url")
       file_id = upload_data.get("file_id")
+      if not upload_url or not file_id:
+        return FileUploadResult(
+          file_id="",
+          file_size=0,
+          row_count=0,
+          table_name=table_name,
+          file_name=file_name,
+          success=False,
+          error="Upload response carried no upload_url or file_id",
+        )
 
       # The client may reach S3 by a different name than the API signed for
       # (a container reaching a dev stack through host.docker.internal). SigV4
@@ -191,7 +202,7 @@ class FileClient:
       if self.s3_endpoint_url:
         from urllib.parse import urlparse, urlunparse
 
-        parsed_url = urlparse(upload_url)
+        parsed_url = urlparse(str(upload_url))
         override_parsed = urlparse(self.s3_endpoint_url)
         upload_url = urlunparse(
           (
@@ -395,7 +406,7 @@ class FileClient:
         logger.error(f"Failed to get file {file_id}: {response.status_code}")
         return None
 
-      file_data = response.parsed
+      file_data = cast(GetFileInfoResponse, response.parsed)
 
       return FileInfo(
         file_id=file_data.file_id,

@@ -181,7 +181,7 @@ class CacheManager:
     self.cache: Dict[str, Dict[str, Any]] = {}
 
   def _generate_key(
-    self, graph_id: str, query: str, parameters: Dict[str, Any] = None
+    self, graph_id: str, query: str, parameters: Optional[Dict[str, Any]] = None
   ) -> str:
     """Generate cache key from query components"""
     key_data = {
@@ -193,7 +193,7 @@ class CacheManager:
     return hashlib.sha256(key_str.encode()).hexdigest()[:16]
 
   def get(
-    self, graph_id: str, query: str, parameters: Dict[str, Any] = None
+    self, graph_id: str, query: str, parameters: Optional[Dict[str, Any]] = None
   ) -> Optional[Any]:
     """Get cached result if available and not expired"""
     key = self._generate_key(graph_id, query, parameters)
@@ -210,7 +210,11 @@ class CacheManager:
     return None
 
   def set(
-    self, graph_id: str, query: str, result: Any, parameters: Dict[str, Any] = None
+    self,
+    graph_id: str,
+    query: str,
+    result: Any,
+    parameters: Optional[Dict[str, Any]] = None,
   ) -> None:
     """Cache a result"""
     key = self._generate_key(graph_id, query, parameters)
@@ -382,7 +386,7 @@ class DataBatcher:
 
 
 def estimate_query_cost(
-  query: str, parameters: Dict[str, Any] = None
+  query: str, parameters: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any]:
   """Estimate the cost/complexity of a query"""
   query_lower = query.lower()

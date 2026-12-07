@@ -7,7 +7,7 @@ and searchable alongside structured graph data.
 
 from http import HTTPStatus
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union, cast
 
 from ..api.content_operations.delete_document import (
   sync_detailed as delete_document,
@@ -29,7 +29,7 @@ from ..models.index_document_op import IndexDocumentOp
 from ..models.operation_envelope import OperationEnvelope
 from ..models.search_request import SearchRequest
 from ..models.search_response import SearchResponse
-from ..types import UNSET
+from ..types import UNSET, Unset
 from .token_utils import current_token
 
 
@@ -93,7 +93,7 @@ class DocumentClient:
       raise Exception(
         f"Document upload failed ({response.status_code}): {response.content.decode()}"
       )
-    return response.parsed
+    return cast(OperationEnvelope, response.parsed)
 
   def get(
     self,
@@ -119,7 +119,7 @@ class DocumentClient:
       raise Exception(
         f"Get document failed ({response.status_code}): {response.content.decode()}"
       )
-    return response.parsed
+    return cast(Optional[DocumentDetailResponse], response.parsed)
 
   def update(
     self,
@@ -127,8 +127,8 @@ class DocumentClient:
     document_id: str,
     title: Optional[str] = None,
     content: Optional[str] = None,
-    tags: Optional[List[str]] = UNSET,
-    folder: Optional[str] = UNSET,
+    tags: Union[List[str], None, Unset] = UNSET,
+    folder: Union[str, None, Unset] = UNSET,
   ) -> OperationEnvelope:
     """Update a document's content and/or metadata.
 
@@ -160,7 +160,7 @@ class DocumentClient:
       raise Exception(
         f"Update document failed ({response.status_code}): {response.content.decode()}"
       )
-    return response.parsed
+    return cast(OperationEnvelope, response.parsed)
 
   def upload_file(
     self,
@@ -287,7 +287,7 @@ class DocumentClient:
       raise Exception(
         f"Document search failed ({response.status_code}): {response.content.decode()}"
       )
-    return response.parsed
+    return cast(SearchResponse, response.parsed)
 
   def get_section(self, graph_id: str, document_id: str) -> Optional[DocumentSection]:
     """Retrieve the full text of a document section by ID.
@@ -309,7 +309,7 @@ class DocumentClient:
       raise Exception(
         f"Get section failed ({response.status_code}): {response.content.decode()}"
       )
-    return response.parsed
+    return cast(Optional[DocumentSection], response.parsed)
 
   def list(
     self, graph_id: str, source_type: Optional[str] = None
@@ -333,7 +333,7 @@ class DocumentClient:
       raise Exception(
         f"List documents failed ({response.status_code}): {response.content.decode()}"
       )
-    return response.parsed
+    return cast(DocumentListResponse, response.parsed)
 
   def delete(self, graph_id: str, document_id: str) -> bool:
     """Delete a document and all its sections.

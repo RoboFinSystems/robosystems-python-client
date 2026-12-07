@@ -31,7 +31,7 @@ import re
 from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 import httpx
 
@@ -731,6 +731,9 @@ from ..models.confirm_mapping_association_operation import (
 )
 from ..models.initialize_chart_of_accounts_request import (
   InitializeChartOfAccountsRequest,
+)
+from ..models.initialize_chart_of_accounts_request_entity_type_type_0 import (
+  InitializeChartOfAccountsRequestEntityTypeType0,
 )
 from ..models.initialize_chart_of_accounts_request_template import (
   InitializeChartOfAccountsRequestTemplate,
@@ -3372,7 +3375,13 @@ class LedgerClient:
     body = InitializeChartOfAccountsRequest(
       template=InitializeChartOfAccountsRequestTemplate(template),
       entity_id=entity_id if entity_id is not None else UNSET,
-      entity_type=entity_type if entity_type is not None else UNSET,
+      # A raw string serializes as is, so a legal form this client does not
+      # know yet still reaches the server.
+      entity_type=(
+        cast(InitializeChartOfAccountsRequestEntityTypeType0, entity_type)
+        if entity_type is not None
+        else UNSET
+      ),
       name=name if name is not None else UNSET,
     )
     response = op_initialize_chart_of_accounts(

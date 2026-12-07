@@ -5,7 +5,7 @@ Tables provide SQL-queryable staging layer before graph materialization.
 """
 
 from dataclasses import dataclass
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, cast
 import logging
 
 from ..api.tables.list_tables import (
@@ -15,6 +15,7 @@ from ..api.query.execute_sql import (
   sync_detailed as query_tables,
 )
 from ..models.sql_statement_request import SqlStatementRequest
+from ..models.sql_statement_response import SqlStatementResponse
 from .token_utils import current_token
 
 logger = logging.getLogger(__name__)
@@ -171,7 +172,7 @@ class TableClient:
           error=error_msg,
         )
 
-      result_data = response.parsed
+      result_data = cast(SqlStatementResponse, response.parsed)
 
       return QueryResult(
         columns=result_data.columns,
