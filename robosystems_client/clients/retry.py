@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import random
 import time
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -208,6 +208,17 @@ def retrying_authenticated_client(
   return client.set_httpx_client(
     build_httpx_client(base_url=base_url, headers=request_headers, config=config)
   )
+
+
+def as_authenticated(client: Client) -> AuthenticatedClient:
+  """A plain :class:`Client`, typed for a generated operation.
+
+  The generated operations that need a credential annotate their client as
+  ``AuthenticatedClient``, but only ever ask it for its httpx client. The
+  facades that resolve the credential themselves carry it in ``headers`` on a
+  plain ``Client``, which serves those operations the same.
+  """
+  return cast(AuthenticatedClient, client)
 
 
 def retrying_client(

@@ -63,7 +63,10 @@ class AuthenticatedClients(RoboSystemsClients):
   """Extensions with proper authentication integration"""
 
   def __init__(
-    self, api_key: str, config: RoboSystemsClientConfig = None, base_url: str = None
+    self,
+    api_key: str,
+    config: Optional[RoboSystemsClientConfig] = None,
+    base_url: Optional[str] = None,
   ):
     """Initialize extensions with API key authentication
 
@@ -77,7 +80,7 @@ class AuthenticatedClients(RoboSystemsClients):
     # Add the authentication header, routed by credential shape —
     # rfs… API keys go in X-API-Key, JWTs in Authorization: Bearer.
     # Never both: the copy in the wrong header is guaranteed-invalid.
-    assert config.headers is not None
+    assert config.headers is not None and config.base_url is not None
     _apply_auth_header(config.headers, api_key)
 
     # Store the token for later use by child clients
@@ -96,7 +99,7 @@ class AuthenticatedClients(RoboSystemsClients):
     return self._authenticated_client
 
   def execute_cypher_query(
-    self, graph_id: str, query: str, parameters: Dict[str, Any] = None
+    self, graph_id: str, query: str, parameters: Optional[Dict[str, Any]] = None
   ):
     """Execute Cypher query using authenticated SDK client.
 
@@ -105,9 +108,15 @@ class AuthenticatedClients(RoboSystemsClients):
     """
     from ..api.query.execute_cypher import sync_detailed
     from ..models.cypher_statement_request import CypherStatementRequest
+    from ..models.cypher_statement_request_parameters_type_0 import (
+      CypherStatementRequestParametersType0,
+    )
     from .query_client import QueryOptions, QueryResult, _interpret_response
 
-    request = CypherStatementRequest(query=query, parameters=parameters or {})
+    request = CypherStatementRequest(
+      query=query,
+      parameters=CypherStatementRequestParametersType0.from_dict(parameters or {}),
+    )
 
     # Execute the query
     response = sync_detailed(
@@ -135,8 +144,8 @@ class CookieAuthClients(RoboSystemsClients):
   def __init__(
     self,
     cookies: Dict[str, str],
-    config: RoboSystemsClientConfig = None,
-    base_url: str = None,
+    config: Optional[RoboSystemsClientConfig] = None,
+    base_url: Optional[str] = None,
   ):
     """Initialize extensions with cookie authentication
 
@@ -150,6 +159,7 @@ class CookieAuthClients(RoboSystemsClients):
     # The session cookie's token is a JWT: the facades send it as a bearer
     # credential, since they make their own requests without the cookies.
     self._token = cookies.get("auth-token")
+    assert config.base_url is not None
     if self._token:
       assert config.headers is not None
       _apply_auth_header(config.headers, self._token)
@@ -177,7 +187,10 @@ class TokenClients(RoboSystemsClients):
   """Extensions with JWT/Bearer token authentication"""
 
   def __init__(
-    self, token: str, config: RoboSystemsClientConfig = None, base_url: str = None
+    self,
+    token: str,
+    config: Optional[RoboSystemsClientConfig] = None,
+    base_url: Optional[str] = None,
   ):
     """Initialize extensions with JWT token
 
@@ -192,7 +205,7 @@ class TokenClients(RoboSystemsClients):
     # JWTs (the expected input here) ride in Authorization: Bearer;
     # if a caller hands this class an rfs… API key anyway, route it
     # to X-API-Key instead of sending a guaranteed-invalid Bearer.
-    assert config.headers is not None
+    assert config.headers is not None and config.base_url is not None
     _apply_auth_header(config.headers, token)
 
     # Store the token for later use by child clients

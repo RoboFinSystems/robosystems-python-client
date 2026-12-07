@@ -18,18 +18,14 @@ try:
 except ImportError:
   sseclient = None
 
-try:
-  import httpx
-except ImportError:
-  httpx = None
-
 if TYPE_CHECKING:
-  if httpx:
-    from httpx import Client, AsyncClient
-  else:
-    Client = Any
-    AsyncClient = Any
+  import httpx
+  from httpx import AsyncClient, Client
 else:
+  try:
+    import httpx
+  except ImportError:
+    httpx = None
   Client = Any
   AsyncClient = Any
 

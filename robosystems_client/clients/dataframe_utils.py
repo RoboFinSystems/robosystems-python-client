@@ -3,7 +3,7 @@
 Provides seamless integration between query results and Pandas DataFrames.
 """
 
-from typing import Dict, Any, Optional, List, Union, TYPE_CHECKING
+from typing import Dict, Any, Callable, Optional, List, Union, TYPE_CHECKING
 import logging
 import re
 
@@ -11,13 +11,18 @@ if TYPE_CHECKING:
   from .query_client import QueryResult
 
 # Make pandas optional to avoid forcing dependency
-try:
+if TYPE_CHECKING:
   import pandas as pd
 
   HAS_PANDAS = True
-except ImportError:
-  HAS_PANDAS = False
-  pd = None
+else:
+  try:
+    import pandas as pd
+
+    HAS_PANDAS = True
+  except ImportError:
+    HAS_PANDAS = False
+    pd = None
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +58,11 @@ def query_result_to_dataframe(
   require_pandas()
 
   # Handle QueryResult object
-  if hasattr(result, "data") and hasattr(result, "columns"):
+  if (
+    not isinstance(result, dict)
+    and hasattr(result, "data")
+    and hasattr(result, "columns")
+  ):
     data = result.data
     columns = result.columns
   # Handle dict result
@@ -132,7 +141,7 @@ def stream_to_dataframe(
   stream_iterator,
   chunk_size: int = 10000,
   columns: Optional[List[str]] = None,
-  on_chunk: Optional[callable] = None,
+  on_chunk: Optional[Callable[..., Any]] = None,
 ) -> "pd.DataFrame":
   """Convert streaming query results to DataFrame
 

@@ -7,13 +7,13 @@ import asyncio
 import logging
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, Any, Optional, Callable, List, cast
 from datetime import datetime
 from enum import Enum
 
-from ..client import Client
-from .retry import request_timeout
+from ..client import AuthenticatedClient, Client
+from .retry import as_authenticated, request_timeout
 from .sse_client import SSEClient, AsyncSSEClient, SSEConfig, EventType
 from .token_utils import resolve_auth_headers
 
@@ -54,7 +54,7 @@ class OperationResult:
   status: OperationStatus
   result: Optional[Any] = None
   error: Optional[str] = None
-  progress: Optional[List[OperationProgress]] = None
+  progress: List[OperationProgress] = field(default_factory=list)
   started_at: Optional[datetime] = None
   completed_at: Optional[datetime] = None
   execution_time_ms: Optional[int] = None
@@ -198,7 +198,7 @@ class OperationClient:
     self._lock = threading.Lock()
 
   def monitor_operation(
-    self, operation_id: str, options: MonitorOptions = None
+    self, operation_id: str, options: Optional[MonitorOptions] = None
   ) -> OperationResult:
     """Monitor a single operation until completion
 
@@ -355,7 +355,7 @@ class OperationClient:
     from ..api.operations.get_operation_status import (
       sync_detailed as get_operation_status,
     )
-    from .retry import retrying_client
+    from .retry import as_authenticated, retrying_client
 
     # Plain Client with the headers current now (`token_provider` wins).
     client = retrying_client(
@@ -373,7 +373,9 @@ class OperationClient:
       # that same bug was `response.parsed.status` raising AttributeError on
       # an additional-properties model, laundered into the same fake result
       # for *every* response — including successful ones.
-      response = get_operation_status(operation_id=operation_id, client=client)
+      response = get_operation_status(
+        operation_id=operation_id, client=as_authenticated(client)
+      )
       payload = _parsed_dict(response.parsed)
       if payload is not None:
         return _status_result(operation_id, payload)
@@ -389,7 +391,7 @@ class OperationClient:
     """Cancel an operation"""
     # This would use the generated SDK to call /v1/operations/{operation_id}/cancel
     from ..api.operations.cancel_operation import sync_detailed as cancel_operation
-    from .retry import retrying_client
+    from .retry import as_authenticated, retrying_client
 
     # Plain Client with the headers current now (`token_provider` wins).
     client = retrying_client(
@@ -400,7 +402,9 @@ class OperationClient:
     try:
       # See get_operation_status: no `token` kwarg, and the body is read
       # through `to_dict()` because attribute access always raises.
-      response = cancel_operation(operation_id=operation_id, client=client)
+      response = cancel_operation(
+        operation_id=operation_id, client=as_authenticated(client)
+      )
       payload = _parsed_dict(response.parsed)
       cancelled = _is_cancelled(response, payload)
     except Exception as e:
@@ -451,7 +455,7 @@ class AsyncOperationClient:
     self.active_operations: Dict[str, AsyncSSEClient] = {}
 
   async def monitor_operation(
-    self, operation_id: str, options: MonitorOptions = None
+    self, operation_id: str, options: Optional[MonitorOptions] = None
   ) -> OperationResult:
     """Monitor a single operation until completion (async)"""
     if options is None:
@@ -554,12 +558,14 @@ class AsyncOperationClient:
 
     return result
 
-  def _rest_client(self) -> Client:
+  def _rest_client(self) -> AuthenticatedClient:
     """A REST client for one call, carrying the credential current now."""
-    return Client(
-      base_url=self.base_url,
-      headers=resolve_auth_headers(self.config),
-      timeout=request_timeout(self.config),
+    return as_authenticated(
+      Client(
+        base_url=self.base_url,
+        headers=resolve_auth_headers(self.config),
+        timeout=request_timeout(self.config),
+      )
     )
 
   async def _follow_status(
