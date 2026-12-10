@@ -42,6 +42,10 @@ class ClosePeriodOperation:
               account's ledger balance differs from what its schedules say (schedule_mismatches). The books are then closed
               without that check. Prefer refresh-reconciliations and clearing what it reports first. The override, with each
               schedule difference, is recorded in the close audit note. Default: False.
+          allow_schedule_mismatches (bool | Unset): Override the schedule gate only: close even though an account's ledger
+              balance differs from what its schedules say (schedule_mismatches), as when a balance predates its schedules.
+              Every reconciliation the close waits on is still required, which allow_unreconciled_accounts would lift as well.
+              Each difference is recorded in the close audit note. Default: False.
           allow_held_bank_lines (bool | Unset): Override the held-bank-line gate — close even though bank lines a sync
               held out of an earlier, closed month (dated there, arriving after it closed) are still undecided. Each is
               recorded as decided by this close and stops blocking; none posts. Prefer reopening the month they are dated in,
@@ -60,6 +64,7 @@ class ClosePeriodOperation:
   allow_reconciling_items: bool | Unset = False
   allow_unposted_source_events: bool | Unset = False
   allow_unreconciled_accounts: bool | Unset = False
+  allow_schedule_mismatches: bool | Unset = False
   allow_held_bank_lines: bool | Unset = False
   allow_unexplained_residuals: bool | Unset = False
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -89,6 +94,8 @@ class ClosePeriodOperation:
 
     allow_unreconciled_accounts = self.allow_unreconciled_accounts
 
+    allow_schedule_mismatches = self.allow_schedule_mismatches
+
     allow_held_bank_lines = self.allow_held_bank_lines
 
     allow_unexplained_residuals = self.allow_unexplained_residuals
@@ -114,6 +121,8 @@ class ClosePeriodOperation:
       field_dict["allow_unposted_source_events"] = allow_unposted_source_events
     if allow_unreconciled_accounts is not UNSET:
       field_dict["allow_unreconciled_accounts"] = allow_unreconciled_accounts
+    if allow_schedule_mismatches is not UNSET:
+      field_dict["allow_schedule_mismatches"] = allow_schedule_mismatches
     if allow_held_bank_lines is not UNSET:
       field_dict["allow_held_bank_lines"] = allow_held_bank_lines
     if allow_unexplained_residuals is not UNSET:
@@ -154,6 +163,8 @@ class ClosePeriodOperation:
 
     allow_unreconciled_accounts = d.pop("allow_unreconciled_accounts", UNSET)
 
+    allow_schedule_mismatches = d.pop("allow_schedule_mismatches", UNSET)
+
     allow_held_bank_lines = d.pop("allow_held_bank_lines", UNSET)
 
     allow_unexplained_residuals = d.pop("allow_unexplained_residuals", UNSET)
@@ -167,6 +178,7 @@ class ClosePeriodOperation:
       allow_reconciling_items=allow_reconciling_items,
       allow_unposted_source_events=allow_unposted_source_events,
       allow_unreconciled_accounts=allow_unreconciled_accounts,
+      allow_schedule_mismatches=allow_schedule_mismatches,
       allow_held_bank_lines=allow_held_bank_lines,
       allow_unexplained_residuals=allow_unexplained_residuals,
     )

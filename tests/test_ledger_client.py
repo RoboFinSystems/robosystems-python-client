@@ -391,6 +391,8 @@ class TestLedgerReads:
         "unpostedSourceEventSample": [],
         "unreconciledAccountCount": 0,
         "unreconciledAccountSample": [],
+        "scheduleMismatchCount": 0,
+        "scheduleMismatchSample": [],
         "heldBankLineCount": 0,
         "heldBankLineSample": [],
         "unmappedAccountCount": 0,
@@ -454,6 +456,8 @@ class TestLedgerReads:
         "unpostedSourceEventSample": ["evt_3", "INV-1042"],
         "unreconciledAccountCount": 1,
         "unreconciledAccountSample": ["Equipment Loan (statement): unreconciled"],
+        "scheduleMismatchCount": 1,
+        "scheduleMismatchSample": ["1500 Equipment: ledger 100.00, schedules 90.00"],
         "heldBankLineCount": 0,
         "heldBankLineSample": [],
         "unmappedAccountCount": 0,
@@ -571,6 +575,11 @@ class TestLedgerWrites:
     client.close_period(graph_id, "2026-03", allow_unreconciled_accounts=True)
     body = mock_op.call_args.kwargs["body"]
     assert body.to_dict()["allow_unreconciled_accounts"] is True
+    assert "allow_schedule_mismatches" not in body.to_dict()
+    client.close_period(graph_id, "2026-03", allow_schedule_mismatches=True)
+    sent = mock_op.call_args.kwargs["body"].to_dict()
+    assert sent["allow_schedule_mismatches"] is True
+    assert "allow_unreconciled_accounts" not in sent
 
   @patch("robosystems_client.clients.ledger_client.op_close_period")
   def test_the_group_close_can_override_the_residual_gate(

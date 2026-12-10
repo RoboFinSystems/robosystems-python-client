@@ -14,6 +14,7 @@ class GetInvestorStandardizationStandardization(BaseModel):
   entity_id: Optional[str] = Field(alias="entityId")
   period_end: Optional[str] = Field(alias="periodEnd")
   source_report_id: Optional[str] = Field(alias="sourceReportId")
+  source_missing: bool = Field(alias="sourceMissing")
   mapping_id: Optional[str] = Field(alias="mappingId")
   mapping_version: Optional[int] = Field(alias="mappingVersion")
   mapping_status: Optional[str] = Field(alias="mappingStatus")

@@ -23,49 +23,49 @@ from __future__ import annotations
 from http import HTTPStatus
 from typing import Any
 
-from ..api.robo_investor.adjust_report import (
+from ..api.robo_investor_standardization.adjust_report import (
   sync_detailed as op_adjust_report,
 )
-from ..api.robo_investor.create_report_upload import (
+from ..api.robo_investor_received_reports.create_report_upload import (
   sync_detailed as op_create_report_upload,
 )
-from ..api.robo_investor.dispose_check import (
+from ..api.robo_investor_received_reports.dispose_check import (
   sync_detailed as op_dispose_check,
 )
-from ..api.robo_investor.preview_report_mapping import (
+from ..api.robo_investor_standardization.preview_report_mapping import (
   sync_detailed as op_preview_report_mapping,
 )
-from ..api.robo_investor.review_report_mapping import (
+from ..api.robo_investor_standardization.review_report_mapping import (
   sync_detailed as op_review_report_mapping,
 )
-from ..api.robo_investor.set_report_mapping import (
+from ..api.robo_investor_standardization.set_report_mapping import (
   sync_detailed as op_set_report_mapping,
 )
-from ..api.robo_investor.standardize_report import (
+from ..api.robo_investor_standardization.standardize_report import (
   sync_detailed as op_standardize_report,
 )
-from ..api.robo_investor.create_issuer import (
+from ..api.robo_investor_received_reports.create_issuer import (
   sync_detailed as op_create_issuer,
 )
-from ..api.robo_investor.create_portfolio_block import (
+from ..api.robo_investor_portfolios.create_portfolio_block import (
   sync_detailed as op_create_portfolio_block,
 )
-from ..api.robo_investor.create_security import (
+from ..api.robo_investor_portfolios.create_security import (
   sync_detailed as op_create_security,
 )
-from ..api.robo_investor.delete_portfolio_block import (
+from ..api.robo_investor_portfolios.delete_portfolio_block import (
   sync_detailed as op_delete_portfolio_block,
 )
-from ..api.robo_investor.delete_security import (
+from ..api.robo_investor_portfolios.delete_security import (
   sync_detailed as op_delete_security,
 )
-from ..api.robo_investor.ingest_report import (
+from ..api.robo_investor_received_reports.ingest_report import (
   sync_detailed as op_ingest_report,
 )
-from ..api.robo_investor.update_portfolio_block import (
+from ..api.robo_investor_portfolios.update_portfolio_block import (
   sync_detailed as op_update_portfolio_block,
 )
-from ..api.robo_investor.update_security import (
+from ..api.robo_investor_portfolios.update_security import (
   sync_detailed as op_update_security,
 )
 from ..client import AuthenticatedClient

@@ -79,9 +79,9 @@ class FiscalCalendarResponse:
       schedule_mismatch_count (int | Unset): Accounts a schedule carries a balance on (a prepaid, accumulated
           depreciation, an asset's cost, a loan) whose ledger balance at the period end, as the close will leave it,
           differs to the cent from what the schedules say. Correct the books or the schedule (preview-reconciliations with
-          method 'schedule_register' shows each side), or close over them knowingly with allow_unreconciled_accounts. An
-          account with a schedule reconciliation the close already waits on, or one released with set-reconciliation-
-          policy, is left to that reconciliation. Default: 0.
+          method 'schedule_register' shows each side), give the account a schedule reconciliation the close waits on, or
+          close over them knowingly with allow_schedule_mismatches. An account with a schedule reconciliation the close
+          already waits on, or one released with set-reconciliation-policy, is left to that reconciliation. Default: 0.
       schedule_mismatch_sample (list[str] | Unset): Up to 5 of those accounts, largest difference first, as 'account:
           ledger X, schedules Y, difference Z (schedule names)', so the blocker names what is holding the close.
       unmapped_account_count (int | Unset): Accounts in this entity's chart with postings through the period that its

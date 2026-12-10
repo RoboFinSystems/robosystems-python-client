@@ -4,6 +4,7 @@ query GetInvestorStandardization($reportId: String!) {
     entityId
     periodEnd
     sourceReportId
+    sourceMissing
     mappingId
     mappingVersion
     mappingStatus

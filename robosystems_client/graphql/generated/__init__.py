@@ -340,6 +340,7 @@ from .list_investor_report_mappings import (
   ListInvestorReportMappings,
   ListInvestorReportMappingsReportMappings,
   ListInvestorReportMappingsReportMappingsMappings,
+  ListInvestorReportMappingsReportMappingsMappingsStandardizedReports,
 )
 from .list_investor_securities import (
   ListInvestorSecurities,
@@ -908,6 +909,7 @@ __all__ = [
   "ListInvestorReportMappings",
   "ListInvestorReportMappingsReportMappings",
   "ListInvestorReportMappingsReportMappingsMappings",
+  "ListInvestorReportMappingsReportMappingsMappingsStandardizedReports",
   "ListInvestorSecurities",
   "ListInvestorSecuritiesSecurities",
   "ListInvestorSecuritiesSecuritiesPagination",

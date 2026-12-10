@@ -152,7 +152,8 @@ type Query {
   A received report's totals that do not foot.
   
   Each with its differences by period, the disposition standing on it and
-  whether that still holds.
+  whether that still holds. Null for a report that is on no company in this
+  graph, such as one shared in from another graph.
   """
   checkDispositions(
     """The received report."""
@@ -1914,6 +1915,26 @@ type ReportMappingSummary {
 
   """Framework lines it has a rule for."""
   ruleCount: Int!
+
+  """
+  The standardized reports made with this mapping, newest period first. Empty until a report is standardized and stored.
+  """
+  standardizedReports: [StandardizedReportRef!]!
+}
+
+"""A standardized report made with a mapping."""
+type StandardizedReportRef {
+  """The standardized report."""
+  reportId: String!
+
+  """The received report it was made from."""
+  sourceReportId: String
+
+  """The newest period it states."""
+  periodEnd: Date
+
+  """The mapping version it was made with."""
+  mappingVersion: Int
 }
 
 """A company's mapping as a reviewer reads it."""
@@ -2113,6 +2134,11 @@ type StandardizationRecord {
 
   """The received report it was made from."""
   sourceReportId: String
+
+  """
+  True when that report is no longer in the graph: it was replaced by a later ingest or deleted, and this report still holds its values.
+  """
+  sourceMissing: Boolean!
 
   """The mapping used."""
   mappingId: String
@@ -4358,7 +4384,7 @@ type FiscalCalendar {
   unreconciledAccountSample: [String!]!
 
   """
-  Accounts a schedule carries a balance on (a prepaid, accumulated depreciation, an asset's cost, a loan) whose ledger balance at the period end, as the close will leave it, differs to the cent from what the schedules say. Correct the books or the schedule (preview-reconciliations with method 'schedule_register' shows each side), or close over them knowingly with allow_unreconciled_accounts. An account with a schedule reconciliation the close already waits on, or one released with set-reconciliation-policy, is left to that reconciliation.
+  Accounts a schedule carries a balance on (a prepaid, accumulated depreciation, an asset's cost, a loan) whose ledger balance at the period end, as the close will leave it, differs to the cent from what the schedules say. Correct the books or the schedule (preview-reconciliations with method 'schedule_register' shows each side), give the account a schedule reconciliation the close waits on, or close over them knowingly with allow_schedule_mismatches. An account with a schedule reconciliation the close already waits on, or one released with set-reconciliation-policy, is left to that reconciliation.
   """
   scheduleMismatchCount: Int!
 

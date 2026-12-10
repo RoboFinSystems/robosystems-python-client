@@ -530,6 +530,14 @@ class TestStandardizationReads:
             "reviewedBy": None,
             "reviewedAt": None,
             "ruleCount": 6,
+            "standardizedReports": [
+              {
+                "reportId": "rpt_s",
+                "sourceReportId": "rpt_r",
+                "periodEnd": "2026-12-31",
+                "mappingVersion": 2,
+              }
+            ],
           }
         ]
       }
@@ -539,6 +547,12 @@ class TestStandardizationReads:
     )
     assert listed is not None
     assert listed.mappings[0].rule_count == 6
+    (made,) = listed.mappings[0].standardized_reports
+    assert (made.report_id, made.source_report_id, made.mapping_version) == (
+      "rpt_s",
+      "rpt_r",
+      2,
+    )
     assert mock_execute.call_args.args[2] == {"entityId": "ent_1"}
 
   @patch("robosystems_client.graphql.client.GraphQLClient.execute")
@@ -609,6 +623,7 @@ class TestStandardizationReads:
         "entityId": "ent_1",
         "periodEnd": "2026-12-31",
         "sourceReportId": "rpt_1",
+        "sourceMissing": False,
         "mappingId": "str_1",
         "mappingVersion": 2,
         "mappingStatus": "reviewed",
