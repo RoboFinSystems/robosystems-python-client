@@ -54,7 +54,8 @@ class TaxonomyBlockRuleRequest:
           expression (str): XPath-flavored predicate body (the rule expression).
           description (None | str | Unset):
           variables (list[TaxonomyBlockRuleRequestVariablesItem] | Unset): `$Variable` → qname bindings. Each entry is
-              `{'variable_name': str, 'variable_qname': str}`.
+              `{'variable_name': str, 'variable_qname': str}`, plus an optional numeric `fallback_value` a Derive rule uses
+              when no fact binds the variable (e.g. 0 for an inventory the entity does not report).
           severity (TaxonomyBlockRuleRequestSeverity | Unset):  Default: TaxonomyBlockRuleRequestSeverity.ERROR.
           target_structure_ref (None | str | Unset): Envelope-local structure name this rule targets (for structure-scoped
               rules). Mutually exclusive with the other target_* fields.

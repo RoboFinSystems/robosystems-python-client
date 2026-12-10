@@ -1,7 +1,8 @@
 """Investor Client for RoboSystems API.
 
 High-level facade for the RoboInvestor domain: portfolios, securities,
-positions, and portfolio holdings aggregation. Same hybrid transport
+positions, portfolio holdings aggregation, and the reports a fund receives:
+loaded, standardized into a framework of its own, and adjusted. Same hybrid transport
 pattern as `LedgerClient`:
 
 - **Reads** go through GraphQL at `/extensions/{graph_id}/graphql`.
@@ -22,6 +23,27 @@ from __future__ import annotations
 from http import HTTPStatus
 from typing import Any
 
+from ..api.robo_investor.adjust_report import (
+  sync_detailed as op_adjust_report,
+)
+from ..api.robo_investor.create_report_upload import (
+  sync_detailed as op_create_report_upload,
+)
+from ..api.robo_investor.dispose_check import (
+  sync_detailed as op_dispose_check,
+)
+from ..api.robo_investor.preview_report_mapping import (
+  sync_detailed as op_preview_report_mapping,
+)
+from ..api.robo_investor.review_report_mapping import (
+  sync_detailed as op_review_report_mapping,
+)
+from ..api.robo_investor.set_report_mapping import (
+  sync_detailed as op_set_report_mapping,
+)
+from ..api.robo_investor.standardize_report import (
+  sync_detailed as op_standardize_report,
+)
 from ..api.robo_investor.create_issuer import (
   sync_detailed as op_create_issuer,
 )
@@ -54,6 +76,42 @@ from .retry import (
 )
 from ..graphql.client import GraphQLClient, strip_none_vars
 from .token_utils import resolve_config_token
+from ..graphql.generated.get_investor_adjusted_report import (
+  GetInvestorAdjustedReport,
+)
+from ..graphql.generated.get_investor_adjusted_report import (
+  GetInvestorAdjustedReportAdjustedReport as AdjustedReport,
+)
+from ..graphql.generated.get_investor_check_dispositions import (
+  GetInvestorCheckDispositions,
+)
+from ..graphql.generated.get_investor_check_dispositions import (
+  GetInvestorCheckDispositionsCheckDispositions as CheckDispositions,
+)
+from ..graphql.generated.get_investor_report_mapping import (
+  GetInvestorReportMapping,
+)
+from ..graphql.generated.get_investor_report_mapping import (
+  GetInvestorReportMappingReportMapping as ReportMapping,
+)
+from ..graphql.generated.get_investor_standardization import (
+  GetInvestorStandardization,
+)
+from ..graphql.generated.get_investor_standardization import (
+  GetInvestorStandardizationStandardization as StandardizationRecord,
+)
+from ..graphql.generated.list_investor_frameworks import (
+  ListInvestorFrameworks,
+)
+from ..graphql.generated.list_investor_frameworks import (
+  ListInvestorFrameworksFrameworks as FrameworkList,
+)
+from ..graphql.generated.list_investor_report_mappings import (
+  ListInvestorReportMappings,
+)
+from ..graphql.generated.list_investor_report_mappings import (
+  ListInvestorReportMappingsReportMappings as ReportMappingList,
+)
 from ..graphql.generated.get_investor_holdings import (
   GetInvestorHoldings,
 )
@@ -97,6 +155,12 @@ from ..graphql.generated.list_investor_securities import (
   ListInvestorSecuritiesSecurities as SecuritiesPage,
 )
 from ..graphql.generated.operations import (
+  GET_INVESTOR_ADJUSTED_REPORT_GQL,
+  GET_INVESTOR_CHECK_DISPOSITIONS_GQL,
+  GET_INVESTOR_REPORT_MAPPING_GQL,
+  GET_INVESTOR_STANDARDIZATION_GQL,
+  LIST_INVESTOR_FRAMEWORKS_GQL,
+  LIST_INVESTOR_REPORT_MAPPINGS_GQL,
   GET_INVESTOR_HOLDINGS_GQL,
   GET_INVESTOR_PORTFOLIO_BLOCK_GQL,
   GET_INVESTOR_POSITION_GQL,
@@ -105,6 +169,20 @@ from ..graphql.generated.operations import (
   LIST_INVESTOR_POSITIONS_GQL,
   LIST_INVESTOR_SECURITIES_GQL,
 )
+from ..models.adjust_report_request import AdjustReportRequest
+from ..models.adjust_report_response import AdjustReportResponse
+from ..models.create_report_upload_request import CreateReportUploadRequest
+from ..models.create_report_upload_response import CreateReportUploadResponse
+from ..models.dispose_check_request import DisposeCheckRequest
+from ..models.dispose_check_response import DisposeCheckResponse
+from ..models.preview_report_mapping_request import PreviewReportMappingRequest
+from ..models.preview_report_mapping_response import PreviewReportMappingResponse
+from ..models.report_mapping_response import ReportMappingResponse
+from ..models.review_report_mapping_request import ReviewReportMappingRequest
+from ..models.review_report_mapping_response import ReviewReportMappingResponse
+from ..models.set_report_mapping_request import SetReportMappingRequest
+from ..models.standardize_report_request import StandardizeReportRequest
+from ..models.standardize_report_response import StandardizeReportResponse
 from ..models.create_issuer_request import CreateIssuerRequest
 from ..models.create_portfolio_block_request import CreatePortfolioBlockRequest
 from ..models.create_security_request import CreateSecurityRequest
@@ -358,16 +436,208 @@ class InvestorClient:
 
   def ingest_report(self, graph_id: str, body: dict[str, Any]) -> IngestReportResponse:
     """Load a report a company sent onto its entity. ``body`` names the
-    ``entity_id`` and gives the report as exactly one of ``holon``, ``tavi``
-    or ``report`` (rows read from a PDF or a workbook). Set ``dry_run`` to
-    check it and write nothing. A report that does not check is refused with
-    each reason."""
+    ``entity_id`` and gives the report as exactly one of ``holon``, ``tavi``,
+    ``report`` (rows read from a PDF or a workbook), ``upload_id`` (a file
+    sent with ``create_report_upload``) or ``filing`` (a published filing
+    named by ticker, with an optional fiscal year or accession). Set
+    ``dry_run`` to check it and write nothing. A report that does not check
+    is refused with each reason."""
     request = IngestReportRequest.from_dict(body)
     response = op_ingest_report(
       graph_id=graph_id, body=request, client=self._get_client()
     )
     envelope = self._call_op("Ingest report", response)
     return self._typed_result("Ingest report", envelope, IngestReportResponse)
+
+  def create_report_upload(
+    self, graph_id: str, body: dict[str, Any]
+  ) -> CreateReportUploadResponse:
+    """Get an address to send a report file to, for a holon or Tavi file too
+    large to pass as text. ``body`` gives the ``file_name`` (``.holon.jsonld``,
+    ``.jsonld`` or ``.tavi.json``, optionally gzipped). PUT the file to the
+    returned address, then pass the returned ``upload_id`` to
+    ``ingest_report``. An upload that is never loaded expires."""
+    request = CreateReportUploadRequest.from_dict(body)
+    response = op_create_report_upload(
+      graph_id=graph_id, body=request, client=self._get_client()
+    )
+    envelope = self._call_op("Create report upload", response)
+    return self._typed_result(
+      "Create report upload", envelope, CreateReportUploadResponse
+    )
+
+  # ── Standardization: a received report in the fund's own framework ───
+  #
+  # The framework itself is a taxonomy block of type ``custom_ontology``,
+  # created with the ``create_taxonomy_block`` operation on this graph.
+
+  def set_report_mapping(
+    self, graph_id: str, body: dict[str, Any]
+  ) -> ReportMappingResponse:
+    """Store how one company's reported lines fill a framework's lines.
+    ``body`` names the ``entity_id``, the ``target_taxonomy_id`` and the
+    ``rules``; a total is computed by the framework and can only be tied
+    (``ties``) to the one the company reported. One mapping per company and
+    framework: storing it again makes a new version, which is a draft until
+    a person reviews it."""
+    request = SetReportMappingRequest.from_dict(body)
+    response = op_set_report_mapping(
+      graph_id=graph_id, body=request, client=self._get_client()
+    )
+    envelope = self._call_op("Set report mapping", response)
+    return self._typed_result("Set report mapping", envelope, ReportMappingResponse)
+
+  def preview_report_mapping(
+    self, graph_id: str, body: dict[str, Any]
+  ) -> PreviewReportMappingResponse:
+    """Read a mapping as a reviewer needs it and store nothing: each
+    framework line with the reported lines that fill it and, given a
+    ``report_id``, each value in every period the report states with the
+    checks of a dry run."""
+    request = PreviewReportMappingRequest.from_dict(body)
+    response = op_preview_report_mapping(
+      graph_id=graph_id, body=request, client=self._get_client()
+    )
+    envelope = self._call_op("Preview report mapping", response)
+    return self._typed_result(
+      "Preview report mapping", envelope, PreviewReportMappingResponse
+    )
+
+  def review_report_mapping(
+    self, graph_id: str, body: dict[str, Any]
+  ) -> ReviewReportMappingResponse:
+    """Record that a person has read a mapping (``status`` ``reviewed``,
+    with who and when), or take it back to ``draft``."""
+    request = ReviewReportMappingRequest.from_dict(body)
+    response = op_review_report_mapping(
+      graph_id=graph_id, body=request, client=self._get_client()
+    )
+    envelope = self._call_op("Review report mapping", response)
+    return self._typed_result(
+      "Review report mapping", envelope, ReviewReportMappingResponse
+    )
+
+  def standardize_report(
+    self, graph_id: str, body: dict[str, Any]
+  ) -> StandardizeReportResponse:
+    """Project a received report (``report_id``) through a mapping
+    (``mapping_id``) into the framework. Returns the lines, the checks, what
+    the mapping left out and the framework's metrics. A result that passes
+    is stored as a second report on the company in the framework's names;
+    ``dry_run`` stores nothing, and a failing result is stored only with
+    ``store_with_failures``. ``all_periods`` also standardizes each earlier
+    period the report states."""
+    request = StandardizeReportRequest.from_dict(body)
+    response = op_standardize_report(
+      graph_id=graph_id, body=request, client=self._get_client()
+    )
+    envelope = self._call_op("Standardize report", response)
+    return self._typed_result("Standardize report", envelope, StandardizeReportResponse)
+
+  def adjust_report(self, graph_id: str, body: dict[str, Any]) -> AdjustReportResponse:
+    """Record an analyst's adjustment on one line of a standardized report
+    (``element``, ``amount``, ``reason``), replace or withdraw one, or accept
+    one that was proposed. Returns the register, each line and total moved
+    and each metric reported and adjusted. What was reported is never
+    changed. With only a ``report_id`` it reads what stands and writes
+    nothing; ``get_adjusted_report`` is the same read."""
+    request = AdjustReportRequest.from_dict(body)
+    response = op_adjust_report(
+      graph_id=graph_id, body=request, client=self._get_client()
+    )
+    envelope = self._call_op("Adjust report", response)
+    return self._typed_result("Adjust report", envelope, AdjustReportResponse)
+
+  def dispose_check(self, graph_id: str, body: dict[str, Any]) -> DisposeCheckResponse:
+    """Record a category and reason on a total of a received report that
+    does not foot, or accept one that was proposed. The check still fails;
+    the disposition says why that is understood. With only a ``report_id`` it
+    reads what stands and writes nothing; ``get_check_dispositions`` is the
+    same read."""
+    request = DisposeCheckRequest.from_dict(body)
+    response = op_dispose_check(
+      graph_id=graph_id, body=request, client=self._get_client()
+    )
+    envelope = self._call_op("Dispose check", response)
+    return self._typed_result("Dispose check", envelope, DisposeCheckResponse)
+
+  def list_frameworks(self, graph_id: str) -> FrameworkList | None:
+    """The graph's own frameworks, each with its statements, metric blocks
+    and how many companies are mapped into it."""
+    data = self._query(graph_id, LIST_INVESTOR_FRAMEWORKS_GQL)
+    return ListInvestorFrameworks.model_validate(data).frameworks
+
+  def list_report_mappings(
+    self,
+    graph_id: str,
+    entity_id: str | None = None,
+    taxonomy_id: str | None = None,
+  ) -> ReportMappingList | None:
+    """Each company's mapping into a framework, without its rules. Filter
+    by company or by framework."""
+    data = self._query(
+      graph_id,
+      LIST_INVESTOR_REPORT_MAPPINGS_GQL,
+      {"entityId": entity_id, "taxonomyId": taxonomy_id},
+    )
+    return ListInvestorReportMappings.model_validate(data).report_mappings
+
+  def get_report_mapping(
+    self,
+    graph_id: str,
+    mapping_id: str,
+    report_id: str | None = None,
+    face_sections: list[str] | None = None,
+  ) -> ReportMapping | None:
+    """One mapping with its rules. With ``report_id``, a received report of
+    the same company, each line carries its value in every period and
+    ``by_period`` gives the checks of a dry run. ``face_sections`` names that
+    report's primary statements when its sections do not say which they
+    are. Returns None if the mapping does not exist."""
+    data = self._query(
+      graph_id,
+      GET_INVESTOR_REPORT_MAPPING_GQL,
+      {
+        "mappingId": mapping_id,
+        "reportId": report_id,
+        "faceSections": face_sections,
+      },
+    )
+    return GetInvestorReportMapping.model_validate(data).report_mapping
+
+  def get_standardization(
+    self, graph_id: str, report_id: str
+  ) -> StandardizationRecord | None:
+    """How a standardized report was made: its source report, mapping and
+    version, framework, checks and what was left out. None for a report that
+    was not made by standardization."""
+    data = self._query(
+      graph_id, GET_INVESTOR_STANDARDIZATION_GQL, {"reportId": report_id}
+    )
+    return GetInvestorStandardization.model_validate(data).standardization
+
+  def get_adjusted_report(
+    self, graph_id: str, report_id: str, period_end: str | None = None
+  ) -> AdjustedReport | None:
+    """A standardized report's adjustments for a period and what they move:
+    the register, each line and total reported and adjusted, and each metric
+    both ways. ``period_end`` is an ISO date; omitted, the report's own."""
+    data = self._query(
+      graph_id,
+      GET_INVESTOR_ADJUSTED_REPORT_GQL,
+      {"reportId": report_id, "periodEnd": period_end},
+    )
+    return GetInvestorAdjustedReport.model_validate(data).adjusted_report
+
+  def get_check_dispositions(
+    self, graph_id: str, report_id: str
+  ) -> CheckDispositions | None:
+    """A received report's totals that do not foot, with the disposition
+    standing on each and whether it still holds."""
+    data = self._query(
+      graph_id, GET_INVESTOR_CHECK_DISPOSITIONS_GQL, {"reportId": report_id}
+    )
+    return GetInvestorCheckDispositions.model_validate(data).check_dispositions
 
   def update_security(
     self,

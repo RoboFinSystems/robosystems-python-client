@@ -1,0 +1,55 @@
+query GetInvestorCheckDispositions($reportId: String!) {
+  checkDispositions(reportId: $reportId) {
+    reportId
+    entityId
+    dispositionId
+    failing
+    disposed
+    accepted
+    checks {
+      total
+      calcGroup
+      section
+      message
+      tolerance
+      differences
+      holds
+      disposition {
+        id
+        total
+        calcGroup
+        section
+        differences
+        category
+        reason
+        createdBy
+        createdAt
+        suggestedBy
+        supersedes
+        supersededBy
+        withdrawnAt
+        withdrawnBy
+        acceptedBy
+        acceptedAt
+      }
+    }
+    dispositions {
+      id
+      total
+      calcGroup
+      section
+      differences
+      category
+      reason
+      createdBy
+      createdAt
+      suggestedBy
+      supersedes
+      supersededBy
+      withdrawnAt
+      withdrawnBy
+      acceptedBy
+      acceptedAt
+    }
+  }
+}

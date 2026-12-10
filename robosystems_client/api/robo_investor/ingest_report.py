@@ -114,18 +114,21 @@ def sync_detailed(
   """Ingest Report
 
    Load a report a company sent onto its entity. Give the report as `holon` (the text of a
-  `.holon.jsonld` file), as `tavi` (the text of a `.tavi.json` compiled model) or as `report` (rows
-  read from a PDF or a workbook: each value with the page or cell it came from). Rows and a Tavi model
-  are turned into a holon here. For rows, a balance sheet or an income statement named without its
-  lines is laid out from the library, so only the values need sending. The holon is checked before
-  anything is written: every value resolves, duplicate values agree, every total foots to its terms,
-  and total assets equal total liabilities and equity. A report that fails is refused with each reason
-  and nothing is loaded. One that passes is stored as the record of what was received, and its facts
-  become queryable from every holding in the company. A second ingest for the same entity, period end
-  and kind replaces the first. Set `dry_run` to run the checks and see what would load without
-  writing. A value that belongs to a column or a breakdown (a fund, a segment) loads as a fact tied to
-  the axis and member it names, beside the totals, so a report stated wholly in columns, such as a
-  government's statements, loads whole. `check_breakdowns` foots each column as well as the totals.
+  `.holon.jsonld` file), as `tavi` (the text of a `.tavi.json` file) or as `report` (rows read from a
+  PDF or a workbook: each value with the page or cell it came from). A file too large to pass as text
+  goes by reference: `upload_id`, for a holon or Tavi file uploaded with `create-report-upload`, or
+  `filing`, for a listed company's annual or quarterly filing by ticker, read from its published
+  holon. Rows and Tavi JSON are turned into a holon here. For rows, a balance sheet or an income
+  statement named without its lines is laid out from the library, so only the values need sending. The
+  holon is checked before anything is written: every value resolves, duplicate values agree, every
+  total foots to its terms, and total assets equal total liabilities and equity. A report that fails
+  is refused with each reason and nothing is loaded. One that passes is stored as the record of what
+  was received, and its facts become queryable from every holding in the company. A second ingest for
+  the same entity, period end and kind replaces the first. Set `dry_run` to run the checks and see
+  what would load without writing. A value that belongs to a column or a breakdown (a fund, a segment)
+  loads as a fact tied to the axis and member it names, beside the totals, so a report stated wholly
+  in columns, such as a government's statements, loads whole. `check_breakdowns` foots each column as
+  well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -135,9 +138,12 @@ def sync_detailed(
       idempotency_key (None | str | Unset):
       body (IngestReportRequest): CQRS body for `POST /operations/ingest-report`.
 
-          Give exactly one of `holon` (a report file already in the holon format),
-          `tavi` (a Tavi compiled model) or `report` (rows read from a PDF or a
-          workbook, which the server assembles into a holon). Every route ends in a
+          Give exactly one source. In the call: `holon` (a report file already in
+          the holon format), `tavi` (a Tavi JSON file) or `report` (rows read from a
+          PDF or a workbook, which the server assembles into a holon). By reference,
+          for a file too large to pass as text: `upload_id` (a holon or Tavi file
+          uploaded with `create-report-upload`) or `filing` (a listed company's
+          filing, read from the platform's published copy). Every route ends in a
           holon that is checked, stored as the record of what was received, and
           loaded onto the entity.
 
@@ -172,18 +178,21 @@ def sync(
   """Ingest Report
 
    Load a report a company sent onto its entity. Give the report as `holon` (the text of a
-  `.holon.jsonld` file), as `tavi` (the text of a `.tavi.json` compiled model) or as `report` (rows
-  read from a PDF or a workbook: each value with the page or cell it came from). Rows and a Tavi model
-  are turned into a holon here. For rows, a balance sheet or an income statement named without its
-  lines is laid out from the library, so only the values need sending. The holon is checked before
-  anything is written: every value resolves, duplicate values agree, every total foots to its terms,
-  and total assets equal total liabilities and equity. A report that fails is refused with each reason
-  and nothing is loaded. One that passes is stored as the record of what was received, and its facts
-  become queryable from every holding in the company. A second ingest for the same entity, period end
-  and kind replaces the first. Set `dry_run` to run the checks and see what would load without
-  writing. A value that belongs to a column or a breakdown (a fund, a segment) loads as a fact tied to
-  the axis and member it names, beside the totals, so a report stated wholly in columns, such as a
-  government's statements, loads whole. `check_breakdowns` foots each column as well as the totals.
+  `.holon.jsonld` file), as `tavi` (the text of a `.tavi.json` file) or as `report` (rows read from a
+  PDF or a workbook: each value with the page or cell it came from). A file too large to pass as text
+  goes by reference: `upload_id`, for a holon or Tavi file uploaded with `create-report-upload`, or
+  `filing`, for a listed company's annual or quarterly filing by ticker, read from its published
+  holon. Rows and Tavi JSON are turned into a holon here. For rows, a balance sheet or an income
+  statement named without its lines is laid out from the library, so only the values need sending. The
+  holon is checked before anything is written: every value resolves, duplicate values agree, every
+  total foots to its terms, and total assets equal total liabilities and equity. A report that fails
+  is refused with each reason and nothing is loaded. One that passes is stored as the record of what
+  was received, and its facts become queryable from every holding in the company. A second ingest for
+  the same entity, period end and kind replaces the first. Set `dry_run` to run the checks and see
+  what would load without writing. A value that belongs to a column or a breakdown (a fund, a segment)
+  loads as a fact tied to the axis and member it names, beside the totals, so a report stated wholly
+  in columns, such as a government's statements, loads whole. `check_breakdowns` foots each column as
+  well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -193,9 +202,12 @@ def sync(
       idempotency_key (None | str | Unset):
       body (IngestReportRequest): CQRS body for `POST /operations/ingest-report`.
 
-          Give exactly one of `holon` (a report file already in the holon format),
-          `tavi` (a Tavi compiled model) or `report` (rows read from a PDF or a
-          workbook, which the server assembles into a holon). Every route ends in a
+          Give exactly one source. In the call: `holon` (a report file already in
+          the holon format), `tavi` (a Tavi JSON file) or `report` (rows read from a
+          PDF or a workbook, which the server assembles into a holon). By reference,
+          for a file too large to pass as text: `upload_id` (a holon or Tavi file
+          uploaded with `create-report-upload`) or `filing` (a listed company's
+          filing, read from the platform's published copy). Every route ends in a
           holon that is checked, stored as the record of what was received, and
           loaded onto the entity.
 
@@ -225,18 +237,21 @@ async def asyncio_detailed(
   """Ingest Report
 
    Load a report a company sent onto its entity. Give the report as `holon` (the text of a
-  `.holon.jsonld` file), as `tavi` (the text of a `.tavi.json` compiled model) or as `report` (rows
-  read from a PDF or a workbook: each value with the page or cell it came from). Rows and a Tavi model
-  are turned into a holon here. For rows, a balance sheet or an income statement named without its
-  lines is laid out from the library, so only the values need sending. The holon is checked before
-  anything is written: every value resolves, duplicate values agree, every total foots to its terms,
-  and total assets equal total liabilities and equity. A report that fails is refused with each reason
-  and nothing is loaded. One that passes is stored as the record of what was received, and its facts
-  become queryable from every holding in the company. A second ingest for the same entity, period end
-  and kind replaces the first. Set `dry_run` to run the checks and see what would load without
-  writing. A value that belongs to a column or a breakdown (a fund, a segment) loads as a fact tied to
-  the axis and member it names, beside the totals, so a report stated wholly in columns, such as a
-  government's statements, loads whole. `check_breakdowns` foots each column as well as the totals.
+  `.holon.jsonld` file), as `tavi` (the text of a `.tavi.json` file) or as `report` (rows read from a
+  PDF or a workbook: each value with the page or cell it came from). A file too large to pass as text
+  goes by reference: `upload_id`, for a holon or Tavi file uploaded with `create-report-upload`, or
+  `filing`, for a listed company's annual or quarterly filing by ticker, read from its published
+  holon. Rows and Tavi JSON are turned into a holon here. For rows, a balance sheet or an income
+  statement named without its lines is laid out from the library, so only the values need sending. The
+  holon is checked before anything is written: every value resolves, duplicate values agree, every
+  total foots to its terms, and total assets equal total liabilities and equity. A report that fails
+  is refused with each reason and nothing is loaded. One that passes is stored as the record of what
+  was received, and its facts become queryable from every holding in the company. A second ingest for
+  the same entity, period end and kind replaces the first. Set `dry_run` to run the checks and see
+  what would load without writing. A value that belongs to a column or a breakdown (a fund, a segment)
+  loads as a fact tied to the axis and member it names, beside the totals, so a report stated wholly
+  in columns, such as a government's statements, loads whole. `check_breakdowns` foots each column as
+  well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -246,9 +261,12 @@ async def asyncio_detailed(
       idempotency_key (None | str | Unset):
       body (IngestReportRequest): CQRS body for `POST /operations/ingest-report`.
 
-          Give exactly one of `holon` (a report file already in the holon format),
-          `tavi` (a Tavi compiled model) or `report` (rows read from a PDF or a
-          workbook, which the server assembles into a holon). Every route ends in a
+          Give exactly one source. In the call: `holon` (a report file already in
+          the holon format), `tavi` (a Tavi JSON file) or `report` (rows read from a
+          PDF or a workbook, which the server assembles into a holon). By reference,
+          for a file too large to pass as text: `upload_id` (a holon or Tavi file
+          uploaded with `create-report-upload`) or `filing` (a listed company's
+          filing, read from the platform's published copy). Every route ends in a
           holon that is checked, stored as the record of what was received, and
           loaded onto the entity.
 
@@ -281,18 +299,21 @@ async def asyncio(
   """Ingest Report
 
    Load a report a company sent onto its entity. Give the report as `holon` (the text of a
-  `.holon.jsonld` file), as `tavi` (the text of a `.tavi.json` compiled model) or as `report` (rows
-  read from a PDF or a workbook: each value with the page or cell it came from). Rows and a Tavi model
-  are turned into a holon here. For rows, a balance sheet or an income statement named without its
-  lines is laid out from the library, so only the values need sending. The holon is checked before
-  anything is written: every value resolves, duplicate values agree, every total foots to its terms,
-  and total assets equal total liabilities and equity. A report that fails is refused with each reason
-  and nothing is loaded. One that passes is stored as the record of what was received, and its facts
-  become queryable from every holding in the company. A second ingest for the same entity, period end
-  and kind replaces the first. Set `dry_run` to run the checks and see what would load without
-  writing. A value that belongs to a column or a breakdown (a fund, a segment) loads as a fact tied to
-  the axis and member it names, beside the totals, so a report stated wholly in columns, such as a
-  government's statements, loads whole. `check_breakdowns` foots each column as well as the totals.
+  `.holon.jsonld` file), as `tavi` (the text of a `.tavi.json` file) or as `report` (rows read from a
+  PDF or a workbook: each value with the page or cell it came from). A file too large to pass as text
+  goes by reference: `upload_id`, for a holon or Tavi file uploaded with `create-report-upload`, or
+  `filing`, for a listed company's annual or quarterly filing by ticker, read from its published
+  holon. Rows and Tavi JSON are turned into a holon here. For rows, a balance sheet or an income
+  statement named without its lines is laid out from the library, so only the values need sending. The
+  holon is checked before anything is written: every value resolves, duplicate values agree, every
+  total foots to its terms, and total assets equal total liabilities and equity. A report that fails
+  is refused with each reason and nothing is loaded. One that passes is stored as the record of what
+  was received, and its facts become queryable from every holding in the company. A second ingest for
+  the same entity, period end and kind replaces the first. Set `dry_run` to run the checks and see
+  what would load without writing. A value that belongs to a column or a breakdown (a fund, a segment)
+  loads as a fact tied to the axis and member it names, beside the totals, so a report stated wholly
+  in columns, such as a government's statements, loads whole. `check_breakdowns` foots each column as
+  well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -302,9 +323,12 @@ async def asyncio(
       idempotency_key (None | str | Unset):
       body (IngestReportRequest): CQRS body for `POST /operations/ingest-report`.
 
-          Give exactly one of `holon` (a report file already in the holon format),
-          `tavi` (a Tavi compiled model) or `report` (rows read from a PDF or a
-          workbook, which the server assembles into a holon). Every route ends in a
+          Give exactly one source. In the call: `holon` (a report file already in
+          the holon format), `tavi` (a Tavi JSON file) or `report` (rows read from a
+          PDF or a workbook, which the server assembles into a holon). By reference,
+          for a file too large to pass as text: `upload_id` (a holon or Tavi file
+          uploaded with `create-report-upload`) or `filing` (a listed company's
+          filing, read from the platform's published copy). Every route ends in a
           holon that is checked, stored as the record of what was received, and
           loaded onto the entity.
 

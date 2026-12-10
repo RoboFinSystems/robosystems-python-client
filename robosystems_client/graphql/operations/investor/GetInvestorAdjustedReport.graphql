@@ -1,0 +1,49 @@
+query GetInvestorAdjustedReport($reportId: String!, $periodEnd: Date) {
+  adjustedReport(reportId: $reportId, periodEnd: $periodEnd) {
+    reportId
+    entityId
+    periodEnd
+    scenarioId
+    adjustmentId
+    adjustments {
+      id
+      element
+      amount
+      reason
+      category
+      periodStart
+      createdBy
+      createdAt
+      suggestedBy
+      supersedes
+      supersededBy
+      withdrawnAt
+      withdrawnBy
+      acceptedBy
+      acceptedAt
+    }
+    lines {
+      element
+      name
+      kind
+      reported
+      adjustment
+      adjusted
+      factId
+      reportedFactId
+      adjustmentIds
+      weights
+    }
+    notApplied
+    metrics {
+      element
+      name
+      reported
+      adjusted
+      factId
+      reportedFactId
+      formula
+      sourceFactIds
+    }
+  }
+}

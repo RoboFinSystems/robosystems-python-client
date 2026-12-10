@@ -83,11 +83,89 @@ type Query {
   ): PortfolioBlock
 
   """
-  One entity of the graph's reporting group: the named one, else the
-  group parent. Null on a graph with no entity yet.
+  The graph's own frameworks, which received reports are standardized into.
+  
+  Each with its statements, its metric blocks, how many lines a mapping
+  fills and totals it computes, and how many companies are mapped into it.
+  """
+  frameworks: FrameworkList
+
+  """Each company's mapping into a framework, without its rules."""
+  reportMappings(
+    """Only this company's mappings."""
+    entityId: String = null
+
+    """Only mappings into this framework."""
+    taxonomyId: String = null
+  ): ReportMappingList
+
+  """
+  One mapping as a reviewer reads it.
+  
+  Each framework line in statement order with the reported lines that fill
+  it. With a received report of the same company, each line and each
+  reported term carries its value in every period the report states, and
+  `byPeriod` gives the checks of a dry run. Nothing is stored.
+  """
+  reportMapping(
+    """The mapping to read."""
+    mappingId: String!
+
+    """A received report of the mapping's company to read it against."""
+    reportId: String = null
+
+    """
+    Names of that report's primary statements, when its sections do not say which they are. Without them such a report shows no unaccounted values.
+    """
+    faceSections: [String!] = null
+  ): ReportMapping
+
+  """
+  How a standardized report was made.
+  
+  Its source report, the mapping and its version, the framework and the
+  checks. Null for a report that was not made by standardization.
+  """
+  standardization(
+    """The standardized report."""
+    reportId: String!
+  ): StandardizationRecord
+
+  """
+  A standardized report's adjustments for a period, and what they move.
+  
+  Every adjustment in the period's register, the lines and totals the
+  standing ones move, and each metric reported and adjusted. Nothing is
+  written.
+  """
+  adjustedReport(
+    """The standardized report."""
+    reportId: String!
+
+    """
+    The period, for a report that states several. Omitted, the report's own.
+    """
+    periodEnd: Date = null
+  ): AdjustedReport
+
+  """
+  A received report's totals that do not foot.
+  
+  Each with its differences by period, the disposition standing on it and
+  whether that still holds.
+  """
+  checkDispositions(
+    """The received report."""
+    reportId: String!
+  ): CheckDispositions
+
+  """
+  One entity of the graph: the named one, any row `entities` lists (a
+  company received with a shared report included), else the group parent.
+  Null on a graph with no entity yet.
   """
   entity(
-    """A subsidiary's id. Omit for the group parent."""
+    """The entity's id. Omit for the group parent."""
     entityId: String = null
   ): LedgerEntity
 
@@ -1752,6 +1830,595 @@ type SecurityLite {
   sourceGraphId: String
 }
 
+"""The graph's own frameworks."""
+type FrameworkList {
+  """Each framework, by name."""
+  frameworks: [FrameworkSummary!]!
+}
+
+"""A framework of the graph's own that reports are standardized into."""
+type FrameworkSummary {
+  """The taxonomy's id, the `target_taxonomy_id`."""
+  id: String!
+
+  """The framework's name."""
+  name: String!
+
+  """Its version."""
+  version: String
+
+  """Its statements, in order."""
+  statements: [FrameworkStatement!]!
+
+  """Its metric blocks."""
+  metricBlocks: [FrameworkStatement!]!
+
+  """Lines a mapping fills."""
+  lineCount: Int!
+
+  """Totals the framework computes."""
+  totalCount: Int!
+
+  """Companies mapped into it."""
+  mappingCount: Int!
+}
+
+"""One statement or metric block of a framework."""
+type FrameworkStatement {
+  """The structure's id."""
+  id: String!
+
+  """Its name."""
+  name: String!
+
+  """
+  `income_statement`, `balance_sheet`, `cash_flow_statement` or `metric`.
+  """
+  blockType: String!
+
+  """Lines, totals or metrics it lists."""
+  elementCount: Int!
+}
+
+"""The graph's report mappings."""
+type ReportMappingList {
+  """Each mapping, by company."""
+  mappings: [ReportMappingSummary!]!
+}
+
+"""One company's mapping into a framework, without its rules."""
+type ReportMappingSummary {
+  """The mapping's id."""
+  mappingId: String!
+
+  """The company it is for."""
+  entityId: String!
+
+  """The company's name."""
+  entityName: String
+
+  """The framework it maps into."""
+  targetTaxonomyId: String!
+
+  """Counts up each time the mapping is set."""
+  version: Int!
+
+  """`draft` or `reviewed`."""
+  status: String!
+
+  """Who reviewed this version."""
+  reviewedBy: String
+
+  """When it was reviewed."""
+  reviewedAt: String
+
+  """Framework lines it has a rule for."""
+  ruleCount: Int!
+}
+
+"""A company's mapping as a reviewer reads it."""
+type ReportMapping {
+  """The mapping read."""
+  mappingId: String!
+
+  """The company it is for."""
+  entityId: String!
+
+  """The framework it maps into."""
+  targetTaxonomyId: String!
+
+  """Counts up each time the mapping is set."""
+  version: Int!
+
+  """`draft` or `reviewed`."""
+  status: String!
+
+  """What drafted the mapping, when it said (e.g. `ai`)."""
+  suggestedBy: String
+
+  """Who reviewed this version."""
+  reviewedBy: String
+
+  """When it was reviewed."""
+  reviewedAt: String
+
+  """What the reviewer wanted on record."""
+  reviewNote: String
+
+  """The period ends shown, latest first."""
+  periods: [String!]!
+
+  """
+  Each framework line and total in statement order: its value by period; for a line, the reported terms that fill it, each with its sign and its own value by period, and any note; for a total, what the framework computes it from.
+  """
+  rules: [MappingRuleView!]!
+
+  """Totals the company reported that the framework also computes."""
+  ties: [MappingTie!]!
+
+  """
+  With a report: for each period shown, the checks of a dry run and the face values the mapping does not account for.
+  """
+  byPeriod: [MappingPeriod!]!
+
+  """What stops the latest period being relied on."""
+  problems: [String!]!
+}
+
+"""One framework line or total in a mapping read for review."""
+type MappingRuleView {
+  """The framework element's qname."""
+  target: String!
+
+  """Its label."""
+  name: String
+
+  """`line` or `total`."""
+  kind: String!
+
+  """Its value by period end."""
+  values: JSON!
+
+  """The reported lines summed into it."""
+  terms: [MappingTermValues!]!
+
+  """For a line with no terms: `none` or `elsewhere` (see `MappingRule`)."""
+  absent: String
+
+  """Why, where the rule is a judgement."""
+  note: String
+
+  """Set when the line is a remainder of a reported total."""
+  remainder: MappingRemainder
+
+  """For a total: the terms the framework sums."""
+  computedFrom: [FrameworkTerm!]
+}
+
+"""A reported line that fills a framework line, as a reviewer reads it."""
+type MappingTermValues {
+  """The reported element's qname."""
+  element: String!
+
+  """Its label in the report."""
+  name: String
+
+  """1 adds, -1 subtracts."""
+  weight: Float!
+
+  """Its own value by period end."""
+  values: JSON!
+}
+
+"""
+A line taken as what a reported total leaves once the other lines under
+the same framework total are taken out. A plug, and marked as one.
+"""
+type MappingRemainder {
+  """The total the company reported, by qname."""
+  reported: String!
+
+  """The framework total it is the remainder of."""
+  of: String!
+}
+
+"""A term of a framework total."""
+type FrameworkTerm {
+  """The term's qname."""
+  element: String!
+
+  """1 adds, -1 subtracts."""
+  weight: Float!
+}
+
+"""
+A total the framework computes that the company also reported: the two
+must agree.
+"""
+type MappingTie {
+  """The framework element's qname."""
+  target: String!
+
+  """What the company reported for it."""
+  reported: [MappingTerm!]!
+}
+
+"""One as-reported line and the sign it enters at."""
+type MappingTerm {
+  """The as-reported element's qname."""
+  element: String!
+
+  """1 adds, -1 subtracts. Never 0."""
+  weight: Float!
+}
+
+"""One period of a mapping read against a report."""
+type MappingPeriod {
+  """The period's last day."""
+  periodEnd: String!
+
+  """The checks of a dry run for the period."""
+  checks: [StandardizationCheck!]!
+
+  """Face values the mapping does not account for."""
+  left: [UnaccountedValue!]!
+}
+
+"""One check on a standardized period."""
+type StandardizationCheck {
+  """`no double count`, `footing` or `tie-back`."""
+  check: String!
+
+  """Whether it holds, rounding allowed."""
+  ok: Boolean!
+
+  """What was compared."""
+  detail: String!
+
+  """False when it holds only within rounding."""
+  exact: Boolean
+
+  """Computed less reported, where two values were compared."""
+  difference: Float
+}
+
+"""
+A value on the face of the received report the mapping does not
+account for.
+"""
+type UnaccountedValue {
+  """The reported element's qname."""
+  element: String!
+
+  """Its label in the report."""
+  name: String
+
+  """Its value for the period."""
+  value: Float!
+
+  """Whether the report sums other lines into it."""
+  isTotal: Boolean!
+}
+
+"""How a standardized report was made, as kept on it."""
+type StandardizationRecord {
+  """The standardized report."""
+  reportId: String!
+
+  """The company."""
+  entityId: String
+
+  """The report's own period."""
+  periodEnd: Date
+
+  """The received report it was made from."""
+  sourceReportId: String
+
+  """The mapping used."""
+  mappingId: String
+
+  """The mapping's version at the time."""
+  mappingVersion: Int
+
+  """`draft` or `reviewed`, at the time."""
+  mappingStatus: String
+
+  """The framework."""
+  targetTaxonomyId: String
+
+  """The framework's version at the time."""
+  targetVersion: String
+
+  """The checks on the report's own period."""
+  checks: [StandardizationCheck!]!
+
+  """The report's face values by how the mapping accounts for them."""
+  coverage: JSON!
+
+  """Face values the mapping does not account for."""
+  left: [UnaccountedValue!]!
+
+  """What was wrong when it was stored anyway."""
+  problems: [String!]!
+
+  """Mapped or tied lines the received report does not foot."""
+  warnings: [String!]!
+
+  """Each earlier period standardized with it."""
+  earlierPeriods: [StandardizationRecordPeriod!]!
+}
+
+"""An earlier period's checks, as kept on a standardized report."""
+type StandardizationRecordPeriod {
+  """Start of the period for flows."""
+  periodStart: Date
+
+  """The period's last day."""
+  periodEnd: Date!
+
+  """The period's checks."""
+  checks: [StandardizationCheck!]!
+
+  """What stops the period being relied on."""
+  problems: [String!]!
+
+  """Mapped or tied lines the received report does not foot."""
+  warnings: [String!]!
+}
+
+"""A period's adjustments and what they move."""
+type AdjustedReport {
+  """The standardized report."""
+  reportId: String!
+
+  """The company."""
+  entityId: String!
+
+  """The period the adjustments are on."""
+  periodEnd: Date!
+
+  """
+  The adjusted view: the slice the adjusted values and the metrics computed over them are kept in. Null until the framework has an adjustment.
+  """
+  scenarioId: String
+
+  """The adjustment this call recorded, when it did."""
+  adjustmentId: String
+
+  """Every adjustment recorded for the period, those replaced included."""
+  adjustments: [AdjustmentEntry!]!
+
+  """
+  Each line and total an adjustment moves: reported, adjustment and adjusted, with the adjustments that move it and the weight each enters at.
+  """
+  lines: [AdjustedLine!]!
+
+  """
+  Standing adjustments that move nothing: the report gives the line no value for the period, or gives it for another window than the one the adjustment was made on.
+  """
+  notApplied: [String!]!
+
+  """
+  Each of the framework's metrics computed over the adjusted view, beside its reported value.
+  """
+  metrics: [AdjustedMetric!]!
+}
+
+"""One adjustment in a period's register, standing or not."""
+type AdjustmentEntry {
+  """The adjustment's id, which is its fact's id."""
+  id: String!
+
+  """The framework line it is on."""
+  element: String!
+
+  """What it adds to the line, signed."""
+  amount: Float!
+
+  """Why, in the analyst's words."""
+  reason: String
+
+  """The kind of adjustment."""
+  category: String
+
+  """The start of the window it was made on, for a flow."""
+  periodStart: String
+
+  """Who recorded it."""
+  createdBy: String
+
+  """When it was recorded."""
+  createdAt: String
+
+  """What proposed it, when not the one who recorded it."""
+  suggestedBy: String
+
+  """The earlier adjustment it replaced."""
+  supersedes: String
+
+  """The adjustment that replaced it; it no longer stands."""
+  supersededBy: String
+
+  """When it was withdrawn; it no longer stands."""
+  withdrawnAt: String
+
+  """Who withdrew it."""
+  withdrawnBy: String
+
+  """The person who read it and stands behind it."""
+  acceptedBy: String
+
+  """When it was accepted."""
+  acceptedAt: String
+}
+
+"""A line or total an adjustment moves."""
+type AdjustedLine {
+  """The framework element's qname."""
+  element: String!
+
+  """Its label."""
+  name: String
+
+  """`line` or `total`."""
+  kind: String!
+
+  """The standardized value."""
+  reported: Float!
+
+  """What the standing adjustments add."""
+  adjustment: Float!
+
+  """Reported plus adjustment."""
+  adjusted: Float!
+
+  """The adjusted fact, once it has been written."""
+  factId: String
+
+  """The standardized fact it starts from."""
+  reportedFactId: String!
+
+  """The adjustments that move it."""
+  adjustmentIds: [String!]!
+
+  """The weight each of those enters at, in the same order."""
+  weights: [Float!]!
+}
+
+"""A metric over the adjusted view, beside its reported value."""
+type AdjustedMetric {
+  """The metric's qname."""
+  element: String
+
+  """Its label."""
+  name: String
+
+  """The metric over the standardized values."""
+  reported: Float
+
+  """The metric over the adjusted view."""
+  adjusted: Float!
+
+  """The adjusted metric's fact."""
+  factId: String!
+
+  """The reported metric's fact."""
+  reportedFactId: String
+
+  """The metric's expression."""
+  formula: String
+
+  """The facts the adjusted metric was computed from."""
+  sourceFactIds: [String!]!
+}
+
+"""A received report's failing totals and what stands on each."""
+type CheckDispositions {
+  """The received report."""
+  reportId: String!
+
+  """The company."""
+  entityId: String!
+
+  """The disposition this call recorded, when it did."""
+  dispositionId: String
+
+  """
+  Each failing check of the report: the total, its section, the difference by period, the disposition standing on it, and whether that was judged on the difference the report shows now (`holds`).
+  """
+  checks: [FailingCheck!]!
+
+  """Totals that do not foot."""
+  failing: Int!
+
+  """Failing checks with a disposition that holds."""
+  disposed: Int!
+
+  """Failing checks whose holding disposition a person has accepted."""
+  accepted: Int!
+
+  """Every disposition recorded for the company, those replaced included."""
+  dispositions: [DispositionEntry!]!
+}
+
+"""A total of a received report that does not foot."""
+type FailingCheck {
+  """The total, by qname."""
+  total: String
+
+  """The calculation group, where the total is stated two ways."""
+  calcGroup: String!
+
+  """The section it is in."""
+  section: String
+
+  """The check's own message."""
+  message: String
+
+  """The rounding the check allowed."""
+  tolerance: Float
+
+  """Reported less computed, by period end."""
+  differences: JSON!
+
+  """The disposition standing on it, if any."""
+  disposition: DispositionEntry
+
+  """Whether the disposition was judged on the difference shown now."""
+  holds: Boolean
+}
+
+"""One disposition in a company's register, standing or not."""
+type DispositionEntry {
+  """The disposition's id."""
+  id: String!
+
+  """The total it is on, by qname."""
+  total: String
+
+  """The calculation group, where the total is stated two ways."""
+  calcGroup: String!
+
+  """The section the total is in."""
+  section: String
+
+  """The difference it was judged on, by period end."""
+  differences: JSON!
+
+  """What the difference is."""
+  category: String
+
+  """What was found, in the reviewer's words."""
+  reason: String
+
+  """Who recorded it."""
+  createdBy: String
+
+  """When it was recorded."""
+  createdAt: String
+
+  """What drafted it, when not the one who recorded it."""
+  suggestedBy: String
+
+  """The earlier disposition it replaced."""
+  supersedes: String
+
+  """The disposition that replaced it; it no longer stands."""
+  supersededBy: String
+
+  """When it was withdrawn; it no longer stands."""
+  withdrawnAt: String
+
+  """Who withdrew it."""
+  withdrawnBy: String
+
+  """The person who read it and stands behind it."""
+  acceptedBy: String
+
+  """When it was accepted."""
+  acceptedAt: String
+}
+
 """
 Entity details from the extensions OLTP database.
 
@@ -2530,6 +3197,8 @@ type AccountRollups {
   mappingId: String!
   mappingName: String!
   groups: [AccountRollupGroup!]!
+
+  """Accounts the mapping reaches, each counted once."""
   totalMapped: Int!
   totalUnmapped: Int!
 }
@@ -2556,6 +3225,11 @@ type AccountRollupRow {
   totalDebits: Float!
   totalCredits: Float!
   netBalance: Float!
+
+  """
+  The qname of a concept above this one in the calculation that the account also maps to: the account is a breakdown there, listed under both concepts and counted once.
+  """
+  partOf: String
 }
 
 """Every reconciliation's standing for one period."""
@@ -3443,6 +4117,12 @@ Trial balance rolled up to reporting concepts via mapping associations.
 type MappedTrialBalance {
   mappingId: String!
   rows: [MappedTrialBalanceRow!]!
+
+  """Debits over every row but the parts: each account counted once."""
+  totalDebits: Float!
+
+  """Credits over every row but the parts: each account counted once."""
+  totalCredits: Float!
 }
 
 """One reporting-concept row in the mapped trial balance."""
@@ -3455,6 +4135,11 @@ type MappedTrialBalanceRow {
   totalDebits: Float!
   totalCredits: Float!
   netBalance: Float!
+
+  """
+  The qname of a concept this row breaks down, when some or all of its accounts also map to that concept or to one above it in the calculation: those amounts are in both rows, so add the response's totals rather than the rows.
+  """
+  partOf: String
 }
 
 """
@@ -3598,7 +4283,7 @@ type FiscalCalendar {
   closeableNow: Boolean!
 
   """
-  Structured blocker codes when closeable_now is False: 'sequence_violation', 'period_incomplete', 'sync_stale', 'calendar_not_initialized', 'period_already_closed', 'pending_obligations', 'stranded_obligations', 'reconciling_items', 'unposted_source_events', 'unreconciled_accounts', 'unmapped_accounts', 'held_bank_lines'; on the consolidation entity, whose close is the group's, also 'entity_open', 'adjustments_unposted', 'residual_unexplained', 'consolidated_does_not_foot'
+  Structured blocker codes when closeable_now is False: 'sequence_violation', 'period_incomplete', 'sync_stale', 'calendar_not_initialized', 'period_already_closed', 'pending_obligations', 'stranded_obligations', 'reconciling_items', 'unposted_source_events', 'unreconciled_accounts', 'schedule_mismatches', 'unmapped_accounts', 'held_bank_lines'; on the consolidation entity, whose close is the group's, also 'entity_open', 'adjustments_unposted', 'residual_unexplained', 'consolidated_does_not_foot'
   """
   blockers: [String!]!
 
@@ -3671,6 +4356,16 @@ type FiscalCalendar {
   Name and status of up to 5 of those reconciliations, so the blocker names what is holding the close.
   """
   unreconciledAccountSample: [String!]!
+
+  """
+  Accounts a schedule carries a balance on (a prepaid, accumulated depreciation, an asset's cost, a loan) whose ledger balance at the period end, as the close will leave it, differs to the cent from what the schedules say. Correct the books or the schedule (preview-reconciliations with method 'schedule_register' shows each side), or close over them knowingly with allow_unreconciled_accounts. An account with a schedule reconciliation the close already waits on, or one released with set-reconciliation-policy, is left to that reconciliation.
+  """
+  scheduleMismatchCount: Int!
+
+  """
+  Up to 5 of those accounts, largest difference first, as 'account: ledger X, schedules Y, difference Z (schedule names)', so the blocker names what is holding the close.
+  """
+  scheduleMismatchSample: [String!]!
 
   """
   Accounts in this entity's chart with postings through the period that its mapping does not map to a reporting concept. Their balances are in no statement, so the month cannot be stated until each is mapped: suggest-mapping, then create-mapping-association. No override lifts it.
@@ -4337,6 +5032,11 @@ type InformationBlockRuleVariable {
   Element id the variable binds to directly. Set for schedule SumEquals rules over CoA-debit elements that have no qname; null otherwise.
   """
   variableElementId: String
+
+  """
+  Value the variable takes when no fact binds it, e.g. 0 for the receivables in a quick ratio. Null means a missing fact leaves the rule unevaluated.
+  """
+  fallbackValue: Float
 }
 
 """
@@ -4625,7 +5325,7 @@ type ReportBundleDownload {
   generationCount: Int!
 
   """
-  Content the Report carries that this flavor does not. `disclosure_notes`: the XBRL 2.1 zip ships statements only — tenant-authored disclosure notes render on screen and ride the Tavi and holon flavors, but are excluded from this file. The holon and the Tavi compiled model carry the statements, notes, reporting style and FactSet partition but have no home for `ib_envelopes` (the per-Network Information Block payloads), `definition_links` (equivalence, general-special, essence-alias and mapping arcs), `framework_pins` or `filing_lifecycle` (filing status, supersession, share provenance).
+  Content the Report carries that this flavor does not. `disclosure_notes`: the XBRL 2.1 zip ships statements only — tenant-authored disclosure notes render on screen and ride the Tavi and holon flavors, but are excluded from this file. The holon and Tavi JSON carry the statements, notes, reporting style and FactSet partition but have no home for `ib_envelopes` (the per-Network Information Block payloads), `definition_links` (equivalence, general-special, essence-alias and mapping arcs), `framework_pins` or `filing_lifecycle` (filing status, supersession, share provenance).
   """
   omittedContent: [String!]!
 }

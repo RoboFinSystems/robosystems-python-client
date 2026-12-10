@@ -1,0 +1,24 @@
+query ListInvestorFrameworks {
+  frameworks {
+    frameworks {
+      id
+      name
+      version
+      statements {
+        id
+        name
+        blockType
+        elementCount
+      }
+      metricBlocks {
+        id
+        name
+        blockType
+        elementCount
+      }
+      lineCount
+      totalCount
+      mappingCount
+    }
+  }
+}

@@ -22,11 +22,14 @@ class RuleVariableLite:
           `variable_element_id`.
       variable_element_id (None | str | Unset): Element id the variable binds to directly. Set for schedule SumEquals
           rules over CoA-debit elements that have no qname; null otherwise.
+      fallback_value (float | None | Unset): Value the variable takes when no fact binds it, e.g. 0 for the
+          receivables in a quick ratio. Null means a missing fact leaves the rule unevaluated.
   """
 
   variable_name: str
   variable_qname: None | str | Unset = UNSET
   variable_element_id: None | str | Unset = UNSET
+  fallback_value: float | None | Unset = UNSET
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
@@ -44,6 +47,12 @@ class RuleVariableLite:
     else:
       variable_element_id = self.variable_element_id
 
+    fallback_value: float | None | Unset
+    if isinstance(self.fallback_value, Unset):
+      fallback_value = UNSET
+    else:
+      fallback_value = self.fallback_value
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -55,6 +64,8 @@ class RuleVariableLite:
       field_dict["variable_qname"] = variable_qname
     if variable_element_id is not UNSET:
       field_dict["variable_element_id"] = variable_element_id
+    if fallback_value is not UNSET:
+      field_dict["fallback_value"] = fallback_value
 
     return field_dict
 
@@ -83,10 +94,20 @@ class RuleVariableLite:
       d.pop("variable_element_id", UNSET)
     )
 
+    def _parse_fallback_value(data: object) -> float | None | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(float | None | Unset, data)
+
+    fallback_value = _parse_fallback_value(d.pop("fallback_value", UNSET))
+
     rule_variable_lite = cls(
       variable_name=variable_name,
       variable_qname=variable_qname,
       variable_element_id=variable_element_id,
+      fallback_value=fallback_value,
     )
 
     rule_variable_lite.additional_properties = d

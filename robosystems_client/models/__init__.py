@@ -9,6 +9,11 @@ from .acquisition_allocation import AcquisitionAllocation
 from .acquisition_response import AcquisitionResponse
 from .add_graph_member_request import AddGraphMemberRequest
 from .add_publish_list_members_operation import AddPublishListMembersOperation
+from .adjust_report_request import AdjustReportRequest
+from .adjust_report_response import AdjustReportResponse
+from .adjusted_line import AdjustedLine
+from .adjusted_metric import AdjustedMetric
+from .adjustment_entry import AdjustmentEntry
 from .agent_classification import AgentClassification
 from .allocation_override_response import AllocationOverrideResponse
 from .alter_subgraph_table_op import AlterSubgraphTableOp
@@ -157,6 +162,8 @@ from .create_mapping_association_operation_association_type import (
 from .create_portfolio_block_request import CreatePortfolioBlockRequest
 from .create_publish_list_request import CreatePublishListRequest
 from .create_report_request import CreateReportRequest
+from .create_report_upload_request import CreateReportUploadRequest
+from .create_report_upload_response import CreateReportUploadResponse
 from .create_repository_subscription_request import CreateRepositorySubscriptionRequest
 from .create_schedule_arm import CreateScheduleArm
 from .create_schedule_request import CreateScheduleRequest
@@ -242,6 +249,11 @@ from .disclosures_response_blocks_type_0_item import DisclosuresResponseBlocksTy
 from .disclosures_response_disclosures_type_0_item import (
   DisclosuresResponseDisclosuresType0Item,
 )
+from .dispose_check_request import DisposeCheckRequest
+from .dispose_check_request_category_type_0 import DisposeCheckRequestCategoryType0
+from .dispose_check_response import DisposeCheckResponse
+from .disposition_entry import DispositionEntry
+from .disposition_entry_differences import DispositionEntryDifferences
 from .document_detail_response import DocumentDetailResponse
 from .document_evidence import DocumentEvidence
 from .document_file_download_response import DocumentFileDownloadResponse
@@ -294,12 +306,16 @@ from .fact_lite_provenance_type_0 import FactLiteProvenanceType0
 from .fact_record import FactRecord
 from .fact_set_lite import FactSetLite
 from .fact_set_lite_provenance_type_0 import FactSetLiteProvenanceType0
+from .failing_check import FailingCheck
+from .failing_check_differences import FailingCheckDifferences
 from .file_info import FileInfo
 from .file_layer_status import FileLayerStatus
 from .file_report_request import FileReportRequest
 from .file_upload_request import FileUploadRequest
 from .filing_links import FilingLinks
 from .filing_links_exhibits_type_0 import FilingLinksExhibitsType0
+from .filing_selector import FilingSelector
+from .filing_selector_period_type import FilingSelectorPeriodType
 from .financial_statement_analysis_request import FinancialStatementAnalysisRequest
 from .financial_statement_analysis_response import FinancialStatementAnalysisResponse
 from .fiscal_calendar_response import FiscalCalendarResponse
@@ -313,6 +329,8 @@ from .forgot_password_request import ForgotPasswordRequest
 from .forgot_password_response_forgotpassword import (
   ForgotPasswordResponseForgotpassword,
 )
+from .framework_line import FrameworkLine
+from .framework_term import FrameworkTerm
 from .get_current_auth_user_response_getcurrentauthuser import (
   GetCurrentAuthUserResponseGetcurrentauthuser,
 )
@@ -381,6 +399,16 @@ from .information_model_response import InformationModelResponse
 from .ingest_file_op import IngestFileOp
 from .ingest_report_request import IngestReportRequest
 from .ingest_report_response import IngestReportResponse
+from .ingest_report_response_footing_differences_item import (
+  IngestReportResponseFootingDifferencesItem,
+)
+from .ingest_report_response_source_filing_type_0 import (
+  IngestReportResponseSourceFilingType0,
+)
+from .ingest_report_response_totals_checked import IngestReportResponseTotalsChecked
+from .ingest_report_response_totals_failed_item import (
+  IngestReportResponseTotalsFailedItem,
+)
 from .initial_entity_data import InitialEntityData
 from .initial_entity_data_entity_type_type_0 import InitialEntityDataEntityTypeType0
 from .initialize_chart_of_accounts_request import InitializeChartOfAccountsRequest
@@ -455,6 +483,16 @@ from .loan_terms_request_day_count import LoanTermsRequestDayCount
 from .loan_terms_request_payment_frequency import LoanTermsRequestPaymentFrequency
 from .login_request import LoginRequest
 from .logout_user_response_logoutuser import LogoutUserResponseLogoutuser
+from .mapping_period import MappingPeriod
+from .mapping_remainder import MappingRemainder
+from .mapping_rule import MappingRule
+from .mapping_rule_absent_type_0 import MappingRuleAbsentType0
+from .mapping_rule_view import MappingRuleView
+from .mapping_rule_view_values import MappingRuleViewValues
+from .mapping_term import MappingTerm
+from .mapping_term_values import MappingTermValues
+from .mapping_term_values_values import MappingTermValuesValues
+from .mapping_tie import MappingTie
 from .materialize_op import MaterializeOp
 from .memory_list_response import MemoryListResponse
 from .memory_recall_request import MemoryRecallRequest
@@ -463,6 +501,8 @@ from .memory_record_provenance_type_0 import MemoryRecordProvenanceType0
 from .mercury_connection_config import MercuryConnectionConfig
 from .metric_mechanics import MetricMechanics
 from .metric_observation import MetricObservation
+from .metric_skipped import MetricSkipped
+from .metric_value import MetricValue
 from .mfa_options_request import MfaOptionsRequest
 from .mfa_status_response import MfaStatusResponse
 from .mfa_verify_request import MfaVerifyRequest
@@ -501,6 +541,12 @@ from .operation_envelope_acquisition_response import (
 )
 from .operation_envelope_acquisition_response_status import (
   OperationEnvelopeAcquisitionResponseStatus,
+)
+from .operation_envelope_adjust_report_response import (
+  OperationEnvelopeAdjustReportResponse,
+)
+from .operation_envelope_adjust_report_response_status import (
+  OperationEnvelopeAdjustReportResponseStatus,
 )
 from .operation_envelope_allocation_override_response import (
   OperationEnvelopeAllocationOverrideResponse,
@@ -574,6 +620,12 @@ from .operation_envelope_consolidation_worksheet_response import (
 from .operation_envelope_consolidation_worksheet_response_status import (
   OperationEnvelopeConsolidationWorksheetResponseStatus,
 )
+from .operation_envelope_create_report_upload_response import (
+  OperationEnvelopeCreateReportUploadResponse,
+)
+from .operation_envelope_create_report_upload_response_status import (
+  OperationEnvelopeCreateReportUploadResponseStatus,
+)
 from .operation_envelope_deconsolidation_response import (
   OperationEnvelopeDeconsolidationResponse,
 )
@@ -615,6 +667,12 @@ from .operation_envelope_disclosures_response import (
 )
 from .operation_envelope_disclosures_response_status import (
   OperationEnvelopeDisclosuresResponseStatus,
+)
+from .operation_envelope_dispose_check_response import (
+  OperationEnvelopeDisposeCheckResponse,
+)
+from .operation_envelope_dispose_check_response_status import (
+  OperationEnvelopeDisposeCheckResponseStatus,
 )
 from .operation_envelope_entity_taxonomy_response import (
   OperationEnvelopeEntityTaxonomyResponse,
@@ -756,6 +814,12 @@ from .operation_envelope_preview_event_block_response import (
 from .operation_envelope_preview_event_block_response_status import (
   OperationEnvelopePreviewEventBlockResponseStatus,
 )
+from .operation_envelope_preview_report_mapping_response import (
+  OperationEnvelopePreviewReportMappingResponse,
+)
+from .operation_envelope_preview_report_mapping_response_status import (
+  OperationEnvelopePreviewReportMappingResponseStatus,
+)
 from .operation_envelope_preview_schedule_response import (
   OperationEnvelopePreviewScheduleResponse,
 )
@@ -814,6 +878,12 @@ from .operation_envelope_reconciling_item_plan import (
 from .operation_envelope_reconciling_item_plan_status import (
   OperationEnvelopeReconcilingItemPlanStatus,
 )
+from .operation_envelope_report_mapping_response import (
+  OperationEnvelopeReportMappingResponse,
+)
+from .operation_envelope_report_mapping_response_status import (
+  OperationEnvelopeReportMappingResponseStatus,
+)
 from .operation_envelope_report_response import OperationEnvelopeReportResponse
 from .operation_envelope_report_response_status import (
   OperationEnvelopeReportResponseStatus,
@@ -823,6 +893,12 @@ from .operation_envelope_resolve_reconciling_item_response import (
 )
 from .operation_envelope_resolve_reconciling_item_response_status import (
   OperationEnvelopeResolveReconcilingItemResponseStatus,
+)
+from .operation_envelope_review_report_mapping_response import (
+  OperationEnvelopeReviewReportMappingResponse,
+)
+from .operation_envelope_review_report_mapping_response_status import (
+  OperationEnvelopeReviewReportMappingResponseStatus,
 )
 from .operation_envelope_revoke_report_share_response import (
   OperationEnvelopeRevokeReportShareResponse,
@@ -849,6 +925,12 @@ from .operation_envelope_share_report_response import (
 )
 from .operation_envelope_share_report_response_status import (
   OperationEnvelopeShareReportResponseStatus,
+)
+from .operation_envelope_standardize_report_response import (
+  OperationEnvelopeStandardizeReportResponse,
+)
+from .operation_envelope_standardize_report_response_status import (
+  OperationEnvelopeStandardizeReportResponseStatus,
 )
 from .operation_envelope_status import OperationEnvelopeStatus
 from .operation_envelope_taxonomy_block_envelope import (
@@ -964,6 +1046,8 @@ from .preview_event_block_response_handler_metadata import (
 from .preview_reconciliations_request import PreviewReconciliationsRequest
 from .preview_reconciliations_request_method import PreviewReconciliationsRequestMethod
 from .preview_reconciling_item_request import PreviewReconcilingItemRequest
+from .preview_report_mapping_request import PreviewReportMappingRequest
+from .preview_report_mapping_response import PreviewReportMappingResponse
 from .preview_schedule_request import PreviewScheduleRequest
 from .preview_schedule_response import PreviewScheduleResponse
 from .promote_obligations_request import PromoteObligationsRequest
@@ -1034,6 +1118,7 @@ from .report_fact_row import ReportFactRow
 from .report_fact_row_dims import ReportFactRowDims
 from .report_fact_row_typed_dims import ReportFactRowTypedDims
 from .report_line_row import ReportLineRow
+from .report_mapping_response import ReportMappingResponse
 from .report_response import ReportResponse
 from .report_response_rule_summary_type_0 import ReportResponseRuleSummaryType0
 from .report_rows_input import ReportRowsInput
@@ -1066,6 +1151,9 @@ from .response_mode import ResponseMode
 from .resume_operation_response_resumeoperation import (
   ResumeOperationResponseResumeoperation,
 )
+from .review_report_mapping_request import ReviewReportMappingRequest
+from .review_report_mapping_request_status import ReviewReportMappingRequestStatus
+from .review_report_mapping_response import ReviewReportMappingResponse
 from .revoke_report_share_operation import RevokeReportShareOperation
 from .revoke_report_share_response import RevokeReportShareResponse
 from .rule_lite import RuleLite
@@ -1126,6 +1214,7 @@ from .set_reconciliation_policy_request import SetReconciliationPolicyRequest
 from .set_reconciliation_policy_request_statement_cycle_type_0 import (
   SetReconciliationPolicyRequestStatementCycleType0,
 )
+from .set_report_mapping_request import SetReportMappingRequest
 from .set_selected_graph_request import SetSelectedGraphRequest
 from .set_write_policy_request import SetWritePolicyRequest
 from .set_write_policy_request_write_policy import SetWritePolicyRequestWritePolicy
@@ -1142,6 +1231,12 @@ from .sso_complete_request import SSOCompleteRequest
 from .sso_exchange_request import SSOExchangeRequest
 from .sso_exchange_response import SSOExchangeResponse
 from .sso_token_response import SSOTokenResponse
+from .standardization_check import StandardizationCheck
+from .standardize_report_request import StandardizeReportRequest
+from .standardize_report_response import StandardizeReportResponse
+from .standardize_report_response_coverage import StandardizeReportResponseCoverage
+from .standardized_period import StandardizedPeriod
+from .standardized_period_coverage import StandardizedPeriodCoverage
 from .statement_dimension import StatementDimension
 from .statement_dimension_column import StatementDimensionColumn
 from .statement_dimension_response import StatementDimensionResponse
@@ -1184,6 +1279,9 @@ from .taxonomy_block_association_request_metadata import (
 from .taxonomy_block_element import TaxonomyBlockElement
 from .taxonomy_block_element_origin import TaxonomyBlockElementOrigin
 from .taxonomy_block_element_request import TaxonomyBlockElementRequest
+from .taxonomy_block_element_request_item_type_type_0 import (
+  TaxonomyBlockElementRequestItemTypeType0,
+)
 from .taxonomy_block_element_request_metadata import TaxonomyBlockElementRequestMetadata
 from .taxonomy_block_envelope import TaxonomyBlockEnvelope
 from .taxonomy_block_envelope_verification_results_item import (
@@ -1224,6 +1322,7 @@ from .transaction_template_entry import TransactionTemplateEntry
 from .transaction_template_item import TransactionTemplateItem
 from .transaction_template_leg import TransactionTemplateLeg
 from .transition_filing_status_request import TransitionFilingStatusRequest
+from .unaccounted_value import UnaccountedValue
 from .unblock_source_graph_operation import UnblockSourceGraphOperation
 from .upcoming_invoice import UpcomingInvoice
 from .update_agent_request import UpdateAgentRequest
@@ -1316,6 +1415,11 @@ __all__ = (
   "AcquisitionResponse",
   "AddGraphMemberRequest",
   "AddPublishListMembersOperation",
+  "AdjustedLine",
+  "AdjustedMetric",
+  "AdjustmentEntry",
+  "AdjustReportRequest",
+  "AdjustReportResponse",
   "AgentClassification",
   "AllocationOverrideResponse",
   "AlterSubgraphTableOp",
@@ -1440,6 +1544,8 @@ __all__ = (
   "CreatePortfolioBlockRequest",
   "CreatePublishListRequest",
   "CreateReportRequest",
+  "CreateReportUploadRequest",
+  "CreateReportUploadResponse",
   "CreateRepositorySubscriptionRequest",
   "CreateScheduleArm",
   "CreateScheduleRequest",
@@ -1511,6 +1617,11 @@ __all__ = (
   "DisclosuresResponse",
   "DisclosuresResponseBlocksType0Item",
   "DisclosuresResponseDisclosuresType0Item",
+  "DisposeCheckRequest",
+  "DisposeCheckRequestCategoryType0",
+  "DisposeCheckResponse",
+  "DispositionEntry",
+  "DispositionEntryDifferences",
   "DocumentDetailResponse",
   "DocumentEvidence",
   "DocumentFileDownloadResponse",
@@ -1553,12 +1664,16 @@ __all__ = (
   "FactRecord",
   "FactSetLite",
   "FactSetLiteProvenanceType0",
+  "FailingCheck",
+  "FailingCheckDifferences",
   "FileInfo",
   "FileLayerStatus",
   "FileReportRequest",
   "FileUploadRequest",
   "FilingLinks",
   "FilingLinksExhibitsType0",
+  "FilingSelector",
+  "FilingSelectorPeriodType",
   "FinancialStatementAnalysisRequest",
   "FinancialStatementAnalysisResponse",
   "FiscalCalendarResponse",
@@ -1570,6 +1685,8 @@ __all__ = (
   "ForgetOp",
   "ForgotPasswordRequest",
   "ForgotPasswordResponseForgotpassword",
+  "FrameworkLine",
+  "FrameworkTerm",
   "GetCurrentAuthUserResponseGetcurrentauthuser",
   "GetFileInfoResponse",
   "GetOperationStatusResponseGetoperationstatus",
@@ -1618,6 +1735,10 @@ __all__ = (
   "IngestFileOp",
   "IngestReportRequest",
   "IngestReportResponse",
+  "IngestReportResponseFootingDifferencesItem",
+  "IngestReportResponseSourceFilingType0",
+  "IngestReportResponseTotalsChecked",
+  "IngestReportResponseTotalsFailedItem",
   "InitialEntityData",
   "InitialEntityDataEntityTypeType0",
   "InitializeChartOfAccountsRequest",
@@ -1676,6 +1797,16 @@ __all__ = (
   "LoanTermsRequestPaymentFrequency",
   "LoginRequest",
   "LogoutUserResponseLogoutuser",
+  "MappingPeriod",
+  "MappingRemainder",
+  "MappingRule",
+  "MappingRuleAbsentType0",
+  "MappingRuleView",
+  "MappingRuleViewValues",
+  "MappingTerm",
+  "MappingTermValues",
+  "MappingTermValuesValues",
+  "MappingTie",
   "MaterializeOp",
   "MemoryListResponse",
   "MemoryRecallRequest",
@@ -1684,6 +1815,8 @@ __all__ = (
   "MercuryConnectionConfig",
   "MetricMechanics",
   "MetricObservation",
+  "MetricSkipped",
+  "MetricValue",
   "MfaOptionsRequest",
   "MfaStatusResponse",
   "MfaVerifyRequest",
@@ -1711,6 +1844,8 @@ __all__ = (
   "OperationEnvelopeAcceptSuggestionsResponseStatus",
   "OperationEnvelopeAcquisitionResponse",
   "OperationEnvelopeAcquisitionResponseStatus",
+  "OperationEnvelopeAdjustReportResponse",
+  "OperationEnvelopeAdjustReportResponseStatus",
   "OperationEnvelopeAllocationOverrideResponse",
   "OperationEnvelopeAllocationOverrideResponseStatus",
   "OperationEnvelopeAssertMetricsResponse",
@@ -1735,6 +1870,8 @@ __all__ = (
   "OperationEnvelopeComputeMetricsResponseStatus",
   "OperationEnvelopeConsolidationWorksheetResponse",
   "OperationEnvelopeConsolidationWorksheetResponseStatus",
+  "OperationEnvelopeCreateReportUploadResponse",
+  "OperationEnvelopeCreateReportUploadResponseStatus",
   "OperationEnvelopeDeconsolidationResponse",
   "OperationEnvelopeDeconsolidationResponseStatus",
   "OperationEnvelopeDeleteInformationBlockResponse",
@@ -1751,6 +1888,8 @@ __all__ = (
   "OperationEnvelopeDimensionResponseStatus",
   "OperationEnvelopeDisclosuresResponse",
   "OperationEnvelopeDisclosuresResponseStatus",
+  "OperationEnvelopeDisposeCheckResponse",
+  "OperationEnvelopeDisposeCheckResponseStatus",
   "OperationEnvelopeEntityTaxonomyResponse",
   "OperationEnvelopeEntityTaxonomyResponseStatus",
   "OperationEnvelopeEvaluateRulesResponse",
@@ -1801,6 +1940,8 @@ __all__ = (
   "OperationEnvelopePreviewConsolidationEntriesResponseStatus",
   "OperationEnvelopePreviewEventBlockResponse",
   "OperationEnvelopePreviewEventBlockResponseStatus",
+  "OperationEnvelopePreviewReportMappingResponse",
+  "OperationEnvelopePreviewReportMappingResponseStatus",
   "OperationEnvelopePreviewScheduleResponse",
   "OperationEnvelopePreviewScheduleResponseStatus",
   "OperationEnvelopePromoteObligationsResponse",
@@ -1821,10 +1962,14 @@ __all__ = (
   "OperationEnvelopeReconciliationSummaryStatus",
   "OperationEnvelopeReconcilingItemPlan",
   "OperationEnvelopeReconcilingItemPlanStatus",
+  "OperationEnvelopeReportMappingResponse",
+  "OperationEnvelopeReportMappingResponseStatus",
   "OperationEnvelopeReportResponse",
   "OperationEnvelopeReportResponseStatus",
   "OperationEnvelopeResolveReconcilingItemResponse",
   "OperationEnvelopeResolveReconcilingItemResponseStatus",
+  "OperationEnvelopeReviewReportMappingResponse",
+  "OperationEnvelopeReviewReportMappingResponseStatus",
   "OperationEnvelopeRevokeReportShareResponse",
   "OperationEnvelopeRevokeReportShareResponseStatus",
   "OperationEnvelopeScheduleCreatedResponse",
@@ -1835,6 +1980,8 @@ __all__ = (
   "OperationEnvelopeSecurityResponseStatus",
   "OperationEnvelopeShareReportResponse",
   "OperationEnvelopeShareReportResponseStatus",
+  "OperationEnvelopeStandardizeReportResponse",
+  "OperationEnvelopeStandardizeReportResponseStatus",
   "OperationEnvelopeStatus",
   "OperationEnvelopeTaxonomyBlockEnvelope",
   "OperationEnvelopeTaxonomyBlockEnvelopeStatus",
@@ -1927,6 +2074,8 @@ __all__ = (
   "PreviewReconciliationsRequest",
   "PreviewReconciliationsRequestMethod",
   "PreviewReconcilingItemRequest",
+  "PreviewReportMappingRequest",
+  "PreviewReportMappingResponse",
   "PreviewScheduleRequest",
   "PreviewScheduleResponse",
   "PromoteObligationsRequest",
@@ -1987,6 +2136,7 @@ __all__ = (
   "ReportFactRowDims",
   "ReportFactRowTypedDims",
   "ReportLineRow",
+  "ReportMappingResponse",
   "ReportResponse",
   "ReportResponseRuleSummaryType0",
   "ReportRowsInput",
@@ -2011,6 +2161,9 @@ __all__ = (
   "ResolveReconcilingItemResponseDisposition",
   "ResponseMode",
   "ResumeOperationResponseResumeoperation",
+  "ReviewReportMappingRequest",
+  "ReviewReportMappingRequestStatus",
+  "ReviewReportMappingResponse",
   "RevokeReportShareOperation",
   "RevokeReportShareResponse",
   "RuleLite",
@@ -2057,6 +2210,7 @@ __all__ = (
   "SetCloseTargetOperation",
   "SetReconciliationPolicyRequest",
   "SetReconciliationPolicyRequestStatementCycleType0",
+  "SetReportMappingRequest",
   "SetSelectedGraphRequest",
   "SetWritePolicyRequest",
   "SetWritePolicyRequestWritePolicy",
@@ -2073,6 +2227,12 @@ __all__ = (
   "SSOExchangeRequest",
   "SSOExchangeResponse",
   "SSOTokenResponse",
+  "StandardizationCheck",
+  "StandardizedPeriod",
+  "StandardizedPeriodCoverage",
+  "StandardizeReportRequest",
+  "StandardizeReportResponse",
+  "StandardizeReportResponseCoverage",
   "StatementDimension",
   "StatementDimensionColumn",
   "StatementDimensionResponse",
@@ -2107,6 +2267,7 @@ __all__ = (
   "TaxonomyBlockElement",
   "TaxonomyBlockElementOrigin",
   "TaxonomyBlockElementRequest",
+  "TaxonomyBlockElementRequestItemTypeType0",
   "TaxonomyBlockElementRequestMetadata",
   "TaxonomyBlockEnvelope",
   "TaxonomyBlockEnvelopeVerificationResultsItem",
@@ -2133,6 +2294,7 @@ __all__ = (
   "TransactionTemplateItem",
   "TransactionTemplateLeg",
   "TransitionFilingStatusRequest",
+  "UnaccountedValue",
   "UnblockSourceGraphOperation",
   "UpcomingInvoice",
   "UpdateAgentRequest",

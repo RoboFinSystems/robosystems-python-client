@@ -9,6 +9,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+  from ..models.filing_selector import FilingSelector
   from ..models.report_rows_input import ReportRowsInput
 
 
@@ -19,18 +20,24 @@ T = TypeVar("T", bound="IngestReportRequest")
 class IngestReportRequest:
   """CQRS body for `POST /operations/ingest-report`.
 
-  Give exactly one of `holon` (a report file already in the holon format),
-  `tavi` (a Tavi compiled model) or `report` (rows read from a PDF or a
-  workbook, which the server assembles into a holon). Every route ends in a
+  Give exactly one source. In the call: `holon` (a report file already in
+  the holon format), `tavi` (a Tavi JSON file) or `report` (rows read from a
+  PDF or a workbook, which the server assembles into a holon). By reference,
+  for a file too large to pass as text: `upload_id` (a holon or Tavi file
+  uploaded with `create-report-upload`) or `filing` (a listed company's
+  filing, read from the platform's published copy). Every route ends in a
   holon that is checked, stored as the record of what was received, and
   loaded onto the entity.
 
       Attributes:
           entity_id (str): The entity the report is about (see `create-issuer`).
           holon (None | str | Unset): The text of a `.holon.jsonld` report file.
-          tavi (None | str | Unset): The text of a `.tavi.json` compiled model. It is converted to a holon, which is what
-              is stored.
+          tavi (None | str | Unset): The text of a `.tavi.json` file. It is converted to a holon, which is what is stored.
           report (None | ReportRowsInput | Unset): The report as rows.
+          upload_id (None | str | Unset): A report file uploaded with `create-report-upload`: a holon or a Tavi model,
+              gzipped or not. The upload is removed once the report loads.
+          filing (FilingSelector | None | Unset): A listed company's annual or quarterly filing by ticker, loaded from its
+              published holon. Usually with `record_footing_differences`, since a filing's own arithmetic is the filer's.
           name (None | str | Unset): A display name for the report.
           require_source (bool | Unset): Refuse the report unless every value names its source. Default: False.
           check_breakdowns (bool | Unset): Also check every total against its terms within each breakdown, column by
@@ -39,6 +46,11 @@ class IngestReportRequest:
           sum_member_axes (list[str] | Unset): Axis qnames whose members add up: each member is checked against the
               members beneath it (a total column against its parts), and a value with no name on a typed axis against the
               values that have one.
+          record_footing_differences (bool | Unset): Load a report whose only failures are totals that differ from the
+              terms its calculation lists. For a filing taken as filed, whose own arithmetic is the filer's. Each such total
+              is then a failed check on the section it is in (`totals_failed`), so the report loads and says where it is
+              broken. Every other check still refuses, a balance sheet that does not balance and members that do not sum
+              included. Default: False.
           dry_run (bool | Unset): Check the report and say what would load, without writing anything. Default: False.
   """
 
@@ -46,14 +58,18 @@ class IngestReportRequest:
   holon: None | str | Unset = UNSET
   tavi: None | str | Unset = UNSET
   report: None | ReportRowsInput | Unset = UNSET
+  upload_id: None | str | Unset = UNSET
+  filing: FilingSelector | None | Unset = UNSET
   name: None | str | Unset = UNSET
   require_source: bool | Unset = False
   check_breakdowns: bool | Unset = False
   sum_member_axes: list[str] | Unset = UNSET
+  record_footing_differences: bool | Unset = False
   dry_run: bool | Unset = False
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
+    from ..models.filing_selector import FilingSelector
     from ..models.report_rows_input import ReportRowsInput
 
     entity_id = self.entity_id
@@ -78,6 +94,20 @@ class IngestReportRequest:
     else:
       report = self.report
 
+    upload_id: None | str | Unset
+    if isinstance(self.upload_id, Unset):
+      upload_id = UNSET
+    else:
+      upload_id = self.upload_id
+
+    filing: dict[str, Any] | None | Unset
+    if isinstance(self.filing, Unset):
+      filing = UNSET
+    elif isinstance(self.filing, FilingSelector):
+      filing = self.filing.to_dict()
+    else:
+      filing = self.filing
+
     name: None | str | Unset
     if isinstance(self.name, Unset):
       name = UNSET
@@ -91,6 +121,8 @@ class IngestReportRequest:
     sum_member_axes: list[str] | Unset = UNSET
     if not isinstance(self.sum_member_axes, Unset):
       sum_member_axes = self.sum_member_axes
+
+    record_footing_differences = self.record_footing_differences
 
     dry_run = self.dry_run
 
@@ -107,6 +139,10 @@ class IngestReportRequest:
       field_dict["tavi"] = tavi
     if report is not UNSET:
       field_dict["report"] = report
+    if upload_id is not UNSET:
+      field_dict["upload_id"] = upload_id
+    if filing is not UNSET:
+      field_dict["filing"] = filing
     if name is not UNSET:
       field_dict["name"] = name
     if require_source is not UNSET:
@@ -115,6 +151,8 @@ class IngestReportRequest:
       field_dict["check_breakdowns"] = check_breakdowns
     if sum_member_axes is not UNSET:
       field_dict["sum_member_axes"] = sum_member_axes
+    if record_footing_differences is not UNSET:
+      field_dict["record_footing_differences"] = record_footing_differences
     if dry_run is not UNSET:
       field_dict["dry_run"] = dry_run
 
@@ -122,6 +160,7 @@ class IngestReportRequest:
 
   @classmethod
   def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+    from ..models.filing_selector import FilingSelector
     from ..models.report_rows_input import ReportRowsInput
 
     d = dict(src_dict)
@@ -162,6 +201,32 @@ class IngestReportRequest:
 
     report = _parse_report(d.pop("report", UNSET))
 
+    def _parse_upload_id(data: object) -> None | str | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(None | str | Unset, data)
+
+    upload_id = _parse_upload_id(d.pop("upload_id", UNSET))
+
+    def _parse_filing(data: object) -> FilingSelector | None | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      try:
+        if not isinstance(data, dict):
+          raise TypeError()
+        filing_type_0 = FilingSelector.from_dict(data)
+
+        return filing_type_0
+      except (TypeError, ValueError, AttributeError, KeyError):
+        pass
+      return cast(FilingSelector | None | Unset, data)
+
+    filing = _parse_filing(d.pop("filing", UNSET))
+
     def _parse_name(data: object) -> None | str | Unset:
       if data is None:
         return data
@@ -177,6 +242,8 @@ class IngestReportRequest:
 
     sum_member_axes = cast(list[str], d.pop("sum_member_axes", UNSET))
 
+    record_footing_differences = d.pop("record_footing_differences", UNSET)
+
     dry_run = d.pop("dry_run", UNSET)
 
     ingest_report_request = cls(
@@ -184,10 +251,13 @@ class IngestReportRequest:
       holon=holon,
       tavi=tavi,
       report=report,
+      upload_id=upload_id,
+      filing=filing,
       name=name,
       require_source=require_source,
       check_breakdowns=check_breakdowns,
       sum_member_axes=sum_member_axes,
+      record_footing_differences=record_footing_differences,
       dry_run=dry_run,
     )
 
