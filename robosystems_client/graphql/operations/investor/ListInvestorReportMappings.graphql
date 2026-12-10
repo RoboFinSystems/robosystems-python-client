@@ -1,0 +1,15 @@
+query ListInvestorReportMappings($entityId: String, $taxonomyId: String) {
+  reportMappings(entityId: $entityId, taxonomyId: $taxonomyId) {
+    mappings {
+      mappingId
+      entityId
+      entityName
+      targetTaxonomyId
+      version
+      status
+      reviewedBy
+      reviewedAt
+      ruleCount
+    }
+  }
+}

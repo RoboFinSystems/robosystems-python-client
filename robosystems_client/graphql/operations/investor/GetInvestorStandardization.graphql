@@ -1,0 +1,42 @@
+query GetInvestorStandardization($reportId: String!) {
+  standardization(reportId: $reportId) {
+    reportId
+    entityId
+    periodEnd
+    sourceReportId
+    mappingId
+    mappingVersion
+    mappingStatus
+    targetTaxonomyId
+    targetVersion
+    checks {
+      check
+      ok
+      detail
+      exact
+      difference
+    }
+    coverage
+    left {
+      element
+      name
+      value
+      isTotal
+    }
+    problems
+    warnings
+    earlierPeriods {
+      periodStart
+      periodEnd
+      checks {
+        check
+        ok
+        detail
+        exact
+        difference
+      }
+      problems
+      warnings
+    }
+  }
+}

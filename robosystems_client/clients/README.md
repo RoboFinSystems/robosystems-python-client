@@ -199,6 +199,18 @@ print(investor.get_holdings(graph_id, block.id).total_positions)
 
 It also has `get_portfolio_block`, `delete_portfolio_block` (pass `confirm_active_positions=True` when positions are active), `list_securities`, `get_security`, `update_security`, `delete_security` (sets `is_active` to false), `list_positions` and `get_position`.
 
+A company's report is loaded onto an issuer, standardized into a framework of the fund's own, and adjusted:
+
+| Step | Methods |
+| --- | --- |
+| Load a report | `create_issuer`, `ingest_report` (rows, a holon or Tavi text, an `upload_id`, or a published `filing`), `create_report_upload` |
+| Map and review | `set_report_mapping`, `preview_report_mapping`, `review_report_mapping`, `list_report_mappings`, `get_report_mapping` |
+| Standardize | `standardize_report` (`dry_run` stores nothing), `get_standardization`, `list_frameworks` |
+| Adjust | `adjust_report`, `get_adjusted_report` |
+| Explain a total that does not foot | `dispose_check`, `get_check_dispositions` |
+
+The framework is a taxonomy block of type `custom_ontology`. `adjust_report` and `dispose_check` called with only a `report_id` return what stands and write nothing.
+
 ## Library
 
 `LibraryClient` is read-only. `graph_id` defaults to `LIBRARY_GRAPH_ID` (`"library"`), which reads the shared library. Pass a tenant `graph_id` to read that graph's copy plus its own extensions. A credential is still required.

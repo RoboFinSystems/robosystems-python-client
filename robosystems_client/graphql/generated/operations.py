@@ -5,10 +5,14 @@ __all__ = [
   "DISCHARGE_CANDIDATES_GQL",
   "FLOW_CANDIDATES_GQL",
   "GET_INFORMATION_BLOCK_GQL",
+  "GET_INVESTOR_ADJUSTED_REPORT_GQL",
+  "GET_INVESTOR_CHECK_DISPOSITIONS_GQL",
   "GET_INVESTOR_HOLDINGS_GQL",
   "GET_INVESTOR_PORTFOLIO_BLOCK_GQL",
   "GET_INVESTOR_POSITION_GQL",
+  "GET_INVESTOR_REPORT_MAPPING_GQL",
   "GET_INVESTOR_SECURITY_GQL",
+  "GET_INVESTOR_STANDARDIZATION_GQL",
   "GET_LEDGER_ACCOUNT_REGISTER_GQL",
   "GET_LEDGER_ACCOUNT_ROLLUPS_GQL",
   "GET_LEDGER_ACCOUNT_TREE_GQL",
@@ -42,8 +46,10 @@ __all__ = [
   "LIST_INDUSTRIES_GQL",
   "LIST_INFORMATION_BLOCKS_GQL",
   "LIST_INFORMATION_BLOCK_SUMMARIES_GQL",
+  "LIST_INVESTOR_FRAMEWORKS_GQL",
   "LIST_INVESTOR_PORTFOLIOS_GQL",
   "LIST_INVESTOR_POSITIONS_GQL",
+  "LIST_INVESTOR_REPORT_MAPPINGS_GQL",
   "LIST_INVESTOR_SECURITIES_GQL",
   "LIST_LEDGER_ACCOUNTS_GQL",
   "LIST_LEDGER_AGENTS_GQL",
@@ -73,6 +79,116 @@ __all__ = [
   "OPEN_ITEMS_FOR_AGENT_GQL",
   "SEARCH_LIBRARY_ELEMENTS_GQL",
 ]
+
+GET_INVESTOR_ADJUSTED_REPORT_GQL = """
+query GetInvestorAdjustedReport($reportId: String!, $periodEnd: Date) {
+  adjustedReport(reportId: $reportId, periodEnd: $periodEnd) {
+    reportId
+    entityId
+    periodEnd
+    scenarioId
+    adjustmentId
+    adjustments {
+      id
+      element
+      amount
+      reason
+      category
+      periodStart
+      createdBy
+      createdAt
+      suggestedBy
+      supersedes
+      supersededBy
+      withdrawnAt
+      withdrawnBy
+      acceptedBy
+      acceptedAt
+    }
+    lines {
+      element
+      name
+      kind
+      reported
+      adjustment
+      adjusted
+      factId
+      reportedFactId
+      adjustmentIds
+      weights
+    }
+    notApplied
+    metrics {
+      element
+      name
+      reported
+      adjusted
+      factId
+      reportedFactId
+      formula
+      sourceFactIds
+    }
+  }
+}
+"""
+
+GET_INVESTOR_CHECK_DISPOSITIONS_GQL = """
+query GetInvestorCheckDispositions($reportId: String!) {
+  checkDispositions(reportId: $reportId) {
+    reportId
+    entityId
+    dispositionId
+    failing
+    disposed
+    accepted
+    checks {
+      total
+      calcGroup
+      section
+      message
+      tolerance
+      differences
+      holds
+      disposition {
+        id
+        total
+        calcGroup
+        section
+        differences
+        category
+        reason
+        createdBy
+        createdAt
+        suggestedBy
+        supersedes
+        supersededBy
+        withdrawnAt
+        withdrawnBy
+        acceptedBy
+        acceptedAt
+      }
+    }
+    dispositions {
+      id
+      total
+      calcGroup
+      section
+      differences
+      category
+      reason
+      createdBy
+      createdAt
+      suggestedBy
+      supersedes
+      supersededBy
+      withdrawnAt
+      withdrawnBy
+      acceptedBy
+      acceptedAt
+    }
+  }
+}
+"""
 
 GET_INVESTOR_HOLDINGS_GQL = """
 query GetInvestorHoldings($portfolioId: String!) {
@@ -179,6 +295,73 @@ query GetInvestorPosition($positionId: String!) {
 }
 """
 
+GET_INVESTOR_REPORT_MAPPING_GQL = """
+query GetInvestorReportMapping($mappingId: String!, $reportId: String, $faceSections: [String!]) {
+  reportMapping(
+    mappingId: $mappingId
+    reportId: $reportId
+    faceSections: $faceSections
+  ) {
+    mappingId
+    entityId
+    targetTaxonomyId
+    version
+    status
+    suggestedBy
+    reviewedBy
+    reviewedAt
+    reviewNote
+    periods
+    rules {
+      target
+      name
+      kind
+      values
+      terms {
+        element
+        name
+        weight
+        values
+      }
+      absent
+      note
+      remainder {
+        reported
+        of
+      }
+      computedFrom {
+        element
+        weight
+      }
+    }
+    ties {
+      target
+      reported {
+        element
+        weight
+      }
+    }
+    byPeriod {
+      periodEnd
+      checks {
+        check
+        ok
+        detail
+        exact
+        difference
+      }
+      left {
+        element
+        name
+        value
+        isTotal
+      }
+    }
+    problems
+  }
+}
+"""
+
 GET_INVESTOR_SECURITY_GQL = """
 query GetInvestorSecurity($securityId: String!) {
   security(securityId: $securityId) {
@@ -195,6 +378,78 @@ query GetInvestorSecurity($securityId: String!) {
     outstandingShares
     createdAt
     updatedAt
+  }
+}
+"""
+
+GET_INVESTOR_STANDARDIZATION_GQL = """
+query GetInvestorStandardization($reportId: String!) {
+  standardization(reportId: $reportId) {
+    reportId
+    entityId
+    periodEnd
+    sourceReportId
+    mappingId
+    mappingVersion
+    mappingStatus
+    targetTaxonomyId
+    targetVersion
+    checks {
+      check
+      ok
+      detail
+      exact
+      difference
+    }
+    coverage
+    left {
+      element
+      name
+      value
+      isTotal
+    }
+    problems
+    warnings
+    earlierPeriods {
+      periodStart
+      periodEnd
+      checks {
+        check
+        ok
+        detail
+        exact
+        difference
+      }
+      problems
+      warnings
+    }
+  }
+}
+"""
+
+LIST_INVESTOR_FRAMEWORKS_GQL = """
+query ListInvestorFrameworks {
+  frameworks {
+    frameworks {
+      id
+      name
+      version
+      statements {
+        id
+        name
+        blockType
+        elementCount
+      }
+      metricBlocks {
+        id
+        name
+        blockType
+        elementCount
+      }
+      lineCount
+      totalCount
+      mappingCount
+    }
   }
 }
 """
@@ -258,6 +513,24 @@ query ListInvestorPositions($portfolioId: String, $securityId: String, $status: 
       limit
       offset
       hasMore
+    }
+  }
+}
+"""
+
+LIST_INVESTOR_REPORT_MAPPINGS_GQL = """
+query ListInvestorReportMappings($entityId: String, $taxonomyId: String) {
+  reportMappings(entityId: $entityId, taxonomyId: $taxonomyId) {
+    mappings {
+      mappingId
+      entityId
+      entityName
+      targetTaxonomyId
+      version
+      status
+      reviewedBy
+      reviewedAt
+      ruleCount
     }
   }
 }

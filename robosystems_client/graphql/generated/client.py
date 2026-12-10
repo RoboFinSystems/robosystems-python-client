@@ -9,10 +9,14 @@ from .discharge_candidates import DischargeCandidates
 from .enums import ReportDownloadFormat, ReportLifecycle
 from .flow_candidates import FlowCandidates
 from .get_information_block import GetInformationBlock
+from .get_investor_adjusted_report import GetInvestorAdjustedReport
+from .get_investor_check_dispositions import GetInvestorCheckDispositions
 from .get_investor_holdings import GetInvestorHoldings
 from .get_investor_portfolio_block import GetInvestorPortfolioBlock
 from .get_investor_position import GetInvestorPosition
+from .get_investor_report_mapping import GetInvestorReportMapping
 from .get_investor_security import GetInvestorSecurity
+from .get_investor_standardization import GetInvestorStandardization
 from .get_ledger_account_register import GetLedgerAccountRegister
 from .get_ledger_account_rollups import GetLedgerAccountRollups
 from .get_ledger_account_tree import GetLedgerAccountTree
@@ -46,8 +50,10 @@ from .list_chart_templates import ListChartTemplates
 from .list_industries import ListIndustries
 from .list_information_block_summaries import ListInformationBlockSummaries
 from .list_information_blocks import ListInformationBlocks
+from .list_investor_frameworks import ListInvestorFrameworks
 from .list_investor_portfolios import ListInvestorPortfolios
 from .list_investor_positions import ListInvestorPositions
+from .list_investor_report_mappings import ListInvestorReportMappings
 from .list_investor_securities import ListInvestorSecurities
 from .list_ledger_accounts import ListLedgerAccounts
 from .list_ledger_agents import ListLedgerAgents
@@ -82,10 +88,14 @@ from .operations import (
   DISCHARGE_CANDIDATES_GQL,
   FLOW_CANDIDATES_GQL,
   GET_INFORMATION_BLOCK_GQL,
+  GET_INVESTOR_ADJUSTED_REPORT_GQL,
+  GET_INVESTOR_CHECK_DISPOSITIONS_GQL,
   GET_INVESTOR_HOLDINGS_GQL,
   GET_INVESTOR_PORTFOLIO_BLOCK_GQL,
   GET_INVESTOR_POSITION_GQL,
+  GET_INVESTOR_REPORT_MAPPING_GQL,
   GET_INVESTOR_SECURITY_GQL,
+  GET_INVESTOR_STANDARDIZATION_GQL,
   GET_LEDGER_ACCOUNT_REGISTER_GQL,
   GET_LEDGER_ACCOUNT_ROLLUPS_GQL,
   GET_LEDGER_ACCOUNT_TREE_GQL,
@@ -119,8 +129,10 @@ from .operations import (
   LIST_INDUSTRIES_GQL,
   LIST_INFORMATION_BLOCK_SUMMARIES_GQL,
   LIST_INFORMATION_BLOCKS_GQL,
+  LIST_INVESTOR_FRAMEWORKS_GQL,
   LIST_INVESTOR_PORTFOLIOS_GQL,
   LIST_INVESTOR_POSITIONS_GQL,
+  LIST_INVESTOR_REPORT_MAPPINGS_GQL,
   LIST_INVESTOR_SECURITIES_GQL,
   LIST_LEDGER_ACCOUNTS_GQL,
   LIST_LEDGER_AGENTS_GQL,
@@ -158,6 +170,35 @@ def gql(q: str) -> str:
 
 
 class Client(BaseClient):
+  def get_investor_adjusted_report(
+    self,
+    report_id: str,
+    period_end: Union[Optional[str], UnsetType] = UNSET,
+    **kwargs: Any,
+  ) -> GetInvestorAdjustedReport:
+    variables: dict[str, object] = {"reportId": report_id, "periodEnd": period_end}
+    response = self.execute(
+      query=GET_INVESTOR_ADJUSTED_REPORT_GQL,
+      operation_name="GetInvestorAdjustedReport",
+      variables=variables,
+      **kwargs,
+    )
+    data = self.get_data(response)
+    return GetInvestorAdjustedReport.model_validate(data)
+
+  def get_investor_check_dispositions(
+    self, report_id: str, **kwargs: Any
+  ) -> GetInvestorCheckDispositions:
+    variables: dict[str, object] = {"reportId": report_id}
+    response = self.execute(
+      query=GET_INVESTOR_CHECK_DISPOSITIONS_GQL,
+      operation_name="GetInvestorCheckDispositions",
+      variables=variables,
+      **kwargs,
+    )
+    data = self.get_data(response)
+    return GetInvestorCheckDispositions.model_validate(data)
+
   def get_investor_holdings(
     self, portfolio_id: str, **kwargs: Any
   ) -> GetInvestorHoldings:
@@ -197,6 +238,27 @@ class Client(BaseClient):
     data = self.get_data(response)
     return GetInvestorPosition.model_validate(data)
 
+  def get_investor_report_mapping(
+    self,
+    mapping_id: str,
+    report_id: Union[Optional[str], UnsetType] = UNSET,
+    face_sections: Union[Optional[list[str]], UnsetType] = UNSET,
+    **kwargs: Any,
+  ) -> GetInvestorReportMapping:
+    variables: dict[str, object] = {
+      "mappingId": mapping_id,
+      "reportId": report_id,
+      "faceSections": face_sections,
+    }
+    response = self.execute(
+      query=GET_INVESTOR_REPORT_MAPPING_GQL,
+      operation_name="GetInvestorReportMapping",
+      variables=variables,
+      **kwargs,
+    )
+    data = self.get_data(response)
+    return GetInvestorReportMapping.model_validate(data)
+
   def get_investor_security(
     self, security_id: str, **kwargs: Any
   ) -> GetInvestorSecurity:
@@ -209,6 +271,30 @@ class Client(BaseClient):
     )
     data = self.get_data(response)
     return GetInvestorSecurity.model_validate(data)
+
+  def get_investor_standardization(
+    self, report_id: str, **kwargs: Any
+  ) -> GetInvestorStandardization:
+    variables: dict[str, object] = {"reportId": report_id}
+    response = self.execute(
+      query=GET_INVESTOR_STANDARDIZATION_GQL,
+      operation_name="GetInvestorStandardization",
+      variables=variables,
+      **kwargs,
+    )
+    data = self.get_data(response)
+    return GetInvestorStandardization.model_validate(data)
+
+  def list_investor_frameworks(self, **kwargs: Any) -> ListInvestorFrameworks:
+    variables: dict[str, object] = {}
+    response = self.execute(
+      query=LIST_INVESTOR_FRAMEWORKS_GQL,
+      operation_name="ListInvestorFrameworks",
+      variables=variables,
+      **kwargs,
+    )
+    data = self.get_data(response)
+    return ListInvestorFrameworks.model_validate(data)
 
   def list_investor_portfolios(
     self, limit: int, offset: int, **kwargs: Any
@@ -247,6 +333,25 @@ class Client(BaseClient):
     )
     data = self.get_data(response)
     return ListInvestorPositions.model_validate(data)
+
+  def list_investor_report_mappings(
+    self,
+    entity_id: Union[Optional[str], UnsetType] = UNSET,
+    taxonomy_id: Union[Optional[str], UnsetType] = UNSET,
+    **kwargs: Any,
+  ) -> ListInvestorReportMappings:
+    variables: dict[str, object] = {
+      "entityId": entity_id,
+      "taxonomyId": taxonomy_id,
+    }
+    response = self.execute(
+      query=LIST_INVESTOR_REPORT_MAPPINGS_GQL,
+      operation_name="ListInvestorReportMappings",
+      variables=variables,
+      **kwargs,
+    )
+    data = self.get_data(response)
+    return ListInvestorReportMappings.model_validate(data)
 
   def list_investor_securities(
     self,
