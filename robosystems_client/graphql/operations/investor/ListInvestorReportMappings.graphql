@@ -10,6 +10,12 @@ query ListInvestorReportMappings($entityId: String, $taxonomyId: String) {
       reviewedBy
       reviewedAt
       ruleCount
+      standardizedReports {
+        reportId
+        sourceReportId
+        periodEnd
+        mappingVersion
+      }
     }
   }
 }

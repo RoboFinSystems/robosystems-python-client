@@ -53,6 +53,8 @@ class IngestReportResponse:
       dimensional_facts_not_loaded (int | Unset): Breakdown values left in the stored file and not loaded: one
           reported as nil, or a second statement of a value already loaded. Default: 0.
       replaced_report_ids (list[str] | Unset): Earlier ingests for the same entity, period end and kind, now replaced.
+      stale_standardized_report_ids (list[str] | Unset): Standardized reports made from a report this ingest replaced.
+          They keep the values of the replaced report until it is standardized again.
       unplaced_concepts (list[str] | Unset): Library concepts with a value that no section places, for a report sent
           as rows. Their values load, but appear on no statement or table.
       conforms_to_library (bool | None | Unset): For a report sent as rows: true when its balance sheet and income
@@ -86,6 +88,7 @@ class IngestReportResponse:
   breakdown_fact_count: int | Unset = 0
   dimensional_facts_not_loaded: int | Unset = 0
   replaced_report_ids: list[str] | Unset = UNSET
+  stale_standardized_report_ids: list[str] | Unset = UNSET
   unplaced_concepts: list[str] | Unset = UNSET
   conforms_to_library: bool | None | Unset = UNSET
   departures: list[ReportDeparture] | Unset = UNSET
@@ -142,6 +145,10 @@ class IngestReportResponse:
     replaced_report_ids: list[str] | Unset = UNSET
     if not isinstance(self.replaced_report_ids, Unset):
       replaced_report_ids = self.replaced_report_ids
+
+    stale_standardized_report_ids: list[str] | Unset = UNSET
+    if not isinstance(self.stale_standardized_report_ids, Unset):
+      stale_standardized_report_ids = self.stale_standardized_report_ids
 
     unplaced_concepts: list[str] | Unset = UNSET
     if not isinstance(self.unplaced_concepts, Unset):
@@ -206,6 +213,8 @@ class IngestReportResponse:
       field_dict["dimensional_facts_not_loaded"] = dimensional_facts_not_loaded
     if replaced_report_ids is not UNSET:
       field_dict["replaced_report_ids"] = replaced_report_ids
+    if stale_standardized_report_ids is not UNSET:
+      field_dict["stale_standardized_report_ids"] = stale_standardized_report_ids
     if unplaced_concepts is not UNSET:
       field_dict["unplaced_concepts"] = unplaced_concepts
     if conforms_to_library is not UNSET:
@@ -292,6 +301,10 @@ class IngestReportResponse:
 
     replaced_report_ids = cast(list[str], d.pop("replaced_report_ids", UNSET))
 
+    stale_standardized_report_ids = cast(
+      list[str], d.pop("stale_standardized_report_ids", UNSET)
+    )
+
     unplaced_concepts = cast(list[str], d.pop("unplaced_concepts", UNSET))
 
     def _parse_conforms_to_library(data: object) -> bool | None | Unset:
@@ -361,6 +374,7 @@ class IngestReportResponse:
       breakdown_fact_count=breakdown_fact_count,
       dimensional_facts_not_loaded=dimensional_facts_not_loaded,
       replaced_report_ids=replaced_report_ids,
+      stale_standardized_report_ids=stale_standardized_report_ids,
       unplaced_concepts=unplaced_concepts,
       conforms_to_library=conforms_to_library,
       departures=departures,

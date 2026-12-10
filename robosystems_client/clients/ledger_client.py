@@ -3449,6 +3449,7 @@ class LedgerClient:
     entity_id: str | None = None,
     allow_unexplained_residuals: bool | None = None,
     allow_held_bank_lines: bool | None = None,
+    allow_schedule_mismatches: bool | None = None,
   ) -> ClosePeriodResponse:
     """Close a fiscal period — the final commit action — on the group parent,
     or on the entity ``entity_id`` names. Each entity closes on its own.
@@ -3460,7 +3461,11 @@ class LedgerClient:
     - ``allow_stale_sync``: the source system's data for the period is not
       known to be current (sync the connection first).
     - ``allow_unreconciled_accounts``: a reconciliation the close waits on
-      is not reconciled for the period (`refresh_reconciliations`).
+      is not reconciled for the period (`refresh_reconciliations`). Also
+      lifts a schedule difference.
+    - ``allow_schedule_mismatches``: an account differs from what its
+      schedules say (a balance that predates them, say). Lifts that alone;
+      every reconciliation is still required.
     - ``allow_stranded_obligations``: matured obligations that were never
       drafted (`promote_obligations`).
     - ``allow_reconciling_items``: posted events whose source payload
@@ -3489,6 +3494,7 @@ class LedgerClient:
       allow_unposted_source_events=flag(allow_unposted_source_events),
       allow_unexplained_residuals=flag(allow_unexplained_residuals),
       allow_held_bank_lines=flag(allow_held_bank_lines),
+      allow_schedule_mismatches=flag(allow_schedule_mismatches),
     )
     response = op_close_period(graph_id=graph_id, body=body, client=self._get_client())
     envelope = self._call_op("Close period", response)

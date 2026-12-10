@@ -389,6 +389,7 @@ query GetInvestorStandardization($reportId: String!) {
     entityId
     periodEnd
     sourceReportId
+    sourceMissing
     mappingId
     mappingVersion
     mappingStatus
@@ -531,6 +532,12 @@ query ListInvestorReportMappings($entityId: String, $taxonomyId: String) {
       reviewedBy
       reviewedAt
       ruleCount
+      standardizedReports {
+        reportId
+        sourceReportId
+        periodEnd
+        mappingVersion
+      }
     }
   }
 }
@@ -1362,6 +1369,8 @@ query GetLedgerFiscalCalendar($entityId: String) {
     unpostedSourceEventSample
     unreconciledAccountCount
     unreconciledAccountSample
+    scheduleMismatchCount
+    scheduleMismatchSample
     heldBankLineCount
     heldBankLineSample
     unmappedAccountCount
