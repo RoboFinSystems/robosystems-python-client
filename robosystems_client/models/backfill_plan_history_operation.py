@@ -33,9 +33,10 @@ class BackfillPlanHistoryOperation:
       allow_unposted_source_events (bool | Unset): Override the unposted-source-event gate on each reclose. Only
           needed when a source event inside the backfill window was never committed and you have decided not to commit or
           void it first. Default: False.
-      allow_unreconciled_accounts (bool | Unset): Override the reconciliation gate on each reclose. Needed when a
+      allow_unreconciled_accounts (bool | Unset): Override the reconciliation gates on each reclose. Needed when a
           month inside the backfill window has a reconciliation the close waits on that was never compared for it, which
-          is every month closed before the reconciliation existed. Default: False.
+          is every month closed before the reconciliation existed, or an account that differs from its schedules at that
+          month's end. Default: False.
       allow_unexplained_residuals (bool | Unset): Override the group close's residual gate on each reclose of the
           consolidation entity's months. Default: False.
       restamp (bool | Unset): Also re-derive months that ALREADY have canonical statement sets (default: skip them).

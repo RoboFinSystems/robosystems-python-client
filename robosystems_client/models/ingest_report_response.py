@@ -10,6 +10,18 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+  from ..models.ingest_report_response_footing_differences_item import (
+    IngestReportResponseFootingDifferencesItem,
+  )
+  from ..models.ingest_report_response_source_filing_type_0 import (
+    IngestReportResponseSourceFilingType0,
+  )
+  from ..models.ingest_report_response_totals_checked import (
+    IngestReportResponseTotalsChecked,
+  )
+  from ..models.ingest_report_response_totals_failed_item import (
+    IngestReportResponseTotalsFailedItem,
+  )
   from ..models.report_departure import ReportDeparture
 
 
@@ -29,6 +41,8 @@ class IngestReportResponse:
       section_count (int): Statements and tables loaded.
       calculations_checked (int): Totals that were compared with their terms; all agreed.
       balance_checked (bool): Whether total assets were compared with liabilities and equity.
+      source_filing (IngestReportResponseSourceFilingType0 | None | Unset): For a report loaded with `filing`: which
+          filing it was (`ticker`, `accession`, `form`, `filing_date`, `fiscal_year`).
       report_id (None | str | Unset): The report's ID in this graph; null on a dry run.
       members_checked (int | Unset): Members compared with the members beneath them, when `sum_member_axes` asked for
           it; all agreed. Default: 0.
@@ -46,6 +60,15 @@ class IngestReportResponse:
           report. Null for a holon or a Tavi model, which is not compared.
       departures (list[ReportDeparture] | Unset): Each place the report departs from the library's arrangement. The
           report still loads; the list is kept with it.
+      footing_differences (list[IngestReportResponseFootingDifferencesItem] | Unset): Totals that differ from their
+          terms, where `record_footing_differences` was set: the concept, the period, the value reported and the sum of
+          its terms, as the file's own check found them.
+      totals_checked (IngestReportResponseTotalsChecked | Unset): The totals the report states, each checked against
+          its terms as a rule on its section, counted by result: pass, fail, skipped (nothing to compare). A total is
+          allowed the rounding of its own precision.
+      totals_failed (list[IngestReportResponseTotalsFailedItem] | Unset): Each total that does not foot: its section,
+          whether that is a primary statement, the total, and for each period the value reported, the sum of its terms and
+          the difference.
   """
 
   dry_run: bool
@@ -56,6 +79,7 @@ class IngestReportResponse:
   section_count: int
   calculations_checked: int
   balance_checked: bool
+  source_filing: IngestReportResponseSourceFilingType0 | None | Unset = UNSET
   report_id: None | str | Unset = UNSET
   members_checked: int | Unset = 0
   concepts_added: list[str] | Unset = UNSET
@@ -65,9 +89,16 @@ class IngestReportResponse:
   unplaced_concepts: list[str] | Unset = UNSET
   conforms_to_library: bool | None | Unset = UNSET
   departures: list[ReportDeparture] | Unset = UNSET
+  footing_differences: list[IngestReportResponseFootingDifferencesItem] | Unset = UNSET
+  totals_checked: IngestReportResponseTotalsChecked | Unset = UNSET
+  totals_failed: list[IngestReportResponseTotalsFailedItem] | Unset = UNSET
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
+    from ..models.ingest_report_response_source_filing_type_0 import (
+      IngestReportResponseSourceFilingType0,
+    )
+
     dry_run = self.dry_run
 
     entity_id = self.entity_id
@@ -83,6 +114,14 @@ class IngestReportResponse:
     calculations_checked = self.calculations_checked
 
     balance_checked = self.balance_checked
+
+    source_filing: dict[str, Any] | None | Unset
+    if isinstance(self.source_filing, Unset):
+      source_filing = UNSET
+    elif isinstance(self.source_filing, IngestReportResponseSourceFilingType0):
+      source_filing = self.source_filing.to_dict()
+    else:
+      source_filing = self.source_filing
 
     report_id: None | str | Unset
     if isinstance(self.report_id, Unset):
@@ -121,6 +160,24 @@ class IngestReportResponse:
         departures_item = departures_item_data.to_dict()
         departures.append(departures_item)
 
+    footing_differences: list[dict[str, Any]] | Unset = UNSET
+    if not isinstance(self.footing_differences, Unset):
+      footing_differences = []
+      for footing_differences_item_data in self.footing_differences:
+        footing_differences_item = footing_differences_item_data.to_dict()
+        footing_differences.append(footing_differences_item)
+
+    totals_checked: dict[str, Any] | Unset = UNSET
+    if not isinstance(self.totals_checked, Unset):
+      totals_checked = self.totals_checked.to_dict()
+
+    totals_failed: list[dict[str, Any]] | Unset = UNSET
+    if not isinstance(self.totals_failed, Unset):
+      totals_failed = []
+      for totals_failed_item_data in self.totals_failed:
+        totals_failed_item = totals_failed_item_data.to_dict()
+        totals_failed.append(totals_failed_item)
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -135,6 +192,8 @@ class IngestReportResponse:
         "balance_checked": balance_checked,
       }
     )
+    if source_filing is not UNSET:
+      field_dict["source_filing"] = source_filing
     if report_id is not UNSET:
       field_dict["report_id"] = report_id
     if members_checked is not UNSET:
@@ -153,11 +212,29 @@ class IngestReportResponse:
       field_dict["conforms_to_library"] = conforms_to_library
     if departures is not UNSET:
       field_dict["departures"] = departures
+    if footing_differences is not UNSET:
+      field_dict["footing_differences"] = footing_differences
+    if totals_checked is not UNSET:
+      field_dict["totals_checked"] = totals_checked
+    if totals_failed is not UNSET:
+      field_dict["totals_failed"] = totals_failed
 
     return field_dict
 
   @classmethod
   def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+    from ..models.ingest_report_response_footing_differences_item import (
+      IngestReportResponseFootingDifferencesItem,
+    )
+    from ..models.ingest_report_response_source_filing_type_0 import (
+      IngestReportResponseSourceFilingType0,
+    )
+    from ..models.ingest_report_response_totals_checked import (
+      IngestReportResponseTotalsChecked,
+    )
+    from ..models.ingest_report_response_totals_failed_item import (
+      IngestReportResponseTotalsFailedItem,
+    )
     from ..models.report_departure import ReportDeparture
 
     d = dict(src_dict)
@@ -176,6 +253,25 @@ class IngestReportResponse:
     calculations_checked = d.pop("calculations_checked")
 
     balance_checked = d.pop("balance_checked")
+
+    def _parse_source_filing(
+      data: object,
+    ) -> IngestReportResponseSourceFilingType0 | None | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      try:
+        if not isinstance(data, dict):
+          raise TypeError()
+        source_filing_type_0 = IngestReportResponseSourceFilingType0.from_dict(data)
+
+        return source_filing_type_0
+      except (TypeError, ValueError, AttributeError, KeyError):
+        pass
+      return cast(IngestReportResponseSourceFilingType0 | None | Unset, data)
+
+    source_filing = _parse_source_filing(d.pop("source_filing", UNSET))
 
     def _parse_report_id(data: object) -> None | str | Unset:
       if data is None:
@@ -218,6 +314,37 @@ class IngestReportResponse:
 
         departures.append(departures_item)
 
+    _footing_differences = d.pop("footing_differences", UNSET)
+    footing_differences: list[IngestReportResponseFootingDifferencesItem] | Unset = (
+      UNSET
+    )
+    if _footing_differences is not UNSET:
+      footing_differences = []
+      for footing_differences_item_data in _footing_differences:
+        footing_differences_item = IngestReportResponseFootingDifferencesItem.from_dict(
+          footing_differences_item_data
+        )
+
+        footing_differences.append(footing_differences_item)
+
+    _totals_checked = d.pop("totals_checked", UNSET)
+    totals_checked: IngestReportResponseTotalsChecked | Unset
+    if isinstance(_totals_checked, Unset):
+      totals_checked = UNSET
+    else:
+      totals_checked = IngestReportResponseTotalsChecked.from_dict(_totals_checked)
+
+    _totals_failed = d.pop("totals_failed", UNSET)
+    totals_failed: list[IngestReportResponseTotalsFailedItem] | Unset = UNSET
+    if _totals_failed is not UNSET:
+      totals_failed = []
+      for totals_failed_item_data in _totals_failed:
+        totals_failed_item = IngestReportResponseTotalsFailedItem.from_dict(
+          totals_failed_item_data
+        )
+
+        totals_failed.append(totals_failed_item)
+
     ingest_report_response = cls(
       dry_run=dry_run,
       entity_id=entity_id,
@@ -227,6 +354,7 @@ class IngestReportResponse:
       section_count=section_count,
       calculations_checked=calculations_checked,
       balance_checked=balance_checked,
+      source_filing=source_filing,
       report_id=report_id,
       members_checked=members_checked,
       concepts_added=concepts_added,
@@ -236,6 +364,9 @@ class IngestReportResponse:
       unplaced_concepts=unplaced_concepts,
       conforms_to_library=conforms_to_library,
       departures=departures,
+      footing_differences=footing_differences,
+      totals_checked=totals_checked,
+      totals_failed=totals_failed,
     )
 
     ingest_report_response.additional_properties = d

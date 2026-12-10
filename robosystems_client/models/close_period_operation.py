@@ -37,10 +37,11 @@ class ClosePeriodOperation:
               committed. Once the period closes they cannot post into it, so the stamped statements leave them out. Prefer
               classifying and committing, or voiding, each first. The override is recorded in the close audit note. Default:
               False.
-          allow_unreconciled_accounts (bool | Unset): Override the reconciliation gate — close even though a
-              reconciliation the close waits on is not reconciled for the period, or was never compared for it. The books are
-              then closed without that check. Prefer refresh-reconciliations and clearing what it reports first. The override
-              is recorded in the close audit note. Default: False.
+          allow_unreconciled_accounts (bool | Unset): Override the reconciliation gates — close even though a
+              reconciliation the close waits on is not reconciled for the period, or was never compared for it, or an
+              account's ledger balance differs from what its schedules say (schedule_mismatches). The books are then closed
+              without that check. Prefer refresh-reconciliations and clearing what it reports first. The override, with each
+              schedule difference, is recorded in the close audit note. Default: False.
           allow_held_bank_lines (bool | Unset): Override the held-bank-line gate — close even though bank lines a sync
               held out of an earlier, closed month (dated there, arriving after it closed) are still undecided. Each is
               recorded as decided by this close and stops blocking; none posts. Prefer reopening the month they are dated in,

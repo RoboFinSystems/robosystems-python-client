@@ -37,8 +37,8 @@ class FiscalCalendarResponse:
       blockers (list[str] | Unset): Structured blocker codes when closeable_now is False: 'sequence_violation',
           'period_incomplete', 'sync_stale', 'calendar_not_initialized', 'period_already_closed', 'pending_obligations',
           'stranded_obligations', 'reconciling_items', 'unposted_source_events', 'unreconciled_accounts',
-          'unmapped_accounts', 'held_bank_lines'; on the consolidation entity, whose close is the group's, also
-          'entity_open', 'adjustments_unposted', 'residual_unexplained', 'consolidated_does_not_foot'
+          'schedule_mismatches', 'unmapped_accounts', 'held_bank_lines'; on the consolidation entity, whose close is the
+          group's, also 'entity_open', 'adjustments_unposted', 'residual_unexplained', 'consolidated_does_not_foot'
       pending_obligation_count (int | Unset): Number of pending schedule_entry_due events blocking close. Non-zero
           only when `pending_obligations` is in `blockers`. Default: 0.
       pending_obligation_sample (list[PendingObligationDetailResponse] | Unset): Sample of up to 5 pending obligations
@@ -76,6 +76,14 @@ class FiscalCalendarResponse:
           with set-reconciliation-policy, or close over them knowingly with allow_unreconciled_accounts. Default: 0.
       unreconciled_account_sample (list[str] | Unset): Name and status of up to 5 of those reconciliations, so the
           blocker names what is holding the close.
+      schedule_mismatch_count (int | Unset): Accounts a schedule carries a balance on (a prepaid, accumulated
+          depreciation, an asset's cost, a loan) whose ledger balance at the period end, as the close will leave it,
+          differs to the cent from what the schedules say. Correct the books or the schedule (preview-reconciliations with
+          method 'schedule_register' shows each side), or close over them knowingly with allow_unreconciled_accounts. An
+          account with a schedule reconciliation the close already waits on, or one released with set-reconciliation-
+          policy, is left to that reconciliation. Default: 0.
+      schedule_mismatch_sample (list[str] | Unset): Up to 5 of those accounts, largest difference first, as 'account:
+          ledger X, schedules Y, difference Z (schedule names)', so the blocker names what is holding the close.
       unmapped_account_count (int | Unset): Accounts in this entity's chart with postings through the period that its
           mapping does not map to a reporting concept. Their balances are in no statement, so the month cannot be stated
           until each is mapped: suggest-mapping, then create-mapping-association. No override lifts it. Default: 0.
@@ -120,6 +128,8 @@ class FiscalCalendarResponse:
   held_bank_line_sample: list[str] | Unset = UNSET
   unreconciled_account_count: int | Unset = 0
   unreconciled_account_sample: list[str] | Unset = UNSET
+  schedule_mismatch_count: int | Unset = 0
+  schedule_mismatch_sample: list[str] | Unset = UNSET
   unmapped_account_count: int | Unset = 0
   unmapped_account_sample: list[str] | Unset = UNSET
   group_open_entities: list[str] | Unset = UNSET
@@ -220,6 +230,12 @@ class FiscalCalendarResponse:
     unreconciled_account_sample: list[str] | Unset = UNSET
     if not isinstance(self.unreconciled_account_sample, Unset):
       unreconciled_account_sample = self.unreconciled_account_sample
+
+    schedule_mismatch_count = self.schedule_mismatch_count
+
+    schedule_mismatch_sample: list[str] | Unset = UNSET
+    if not isinstance(self.schedule_mismatch_sample, Unset):
+      schedule_mismatch_sample = self.schedule_mismatch_sample
 
     unmapped_account_count = self.unmapped_account_count
 
@@ -324,6 +340,10 @@ class FiscalCalendarResponse:
       field_dict["unreconciled_account_count"] = unreconciled_account_count
     if unreconciled_account_sample is not UNSET:
       field_dict["unreconciled_account_sample"] = unreconciled_account_sample
+    if schedule_mismatch_count is not UNSET:
+      field_dict["schedule_mismatch_count"] = schedule_mismatch_count
+    if schedule_mismatch_sample is not UNSET:
+      field_dict["schedule_mismatch_sample"] = schedule_mismatch_sample
     if unmapped_account_count is not UNSET:
       field_dict["unmapped_account_count"] = unmapped_account_count
     if unmapped_account_sample is not UNSET:
@@ -460,6 +480,10 @@ class FiscalCalendarResponse:
       list[str], d.pop("unreconciled_account_sample", UNSET)
     )
 
+    schedule_mismatch_count = d.pop("schedule_mismatch_count", UNSET)
+
+    schedule_mismatch_sample = cast(list[str], d.pop("schedule_mismatch_sample", UNSET))
+
     unmapped_account_count = d.pop("unmapped_account_count", UNSET)
 
     unmapped_account_sample = cast(list[str], d.pop("unmapped_account_sample", UNSET))
@@ -558,6 +582,8 @@ class FiscalCalendarResponse:
       held_bank_line_sample=held_bank_line_sample,
       unreconciled_account_count=unreconciled_account_count,
       unreconciled_account_sample=unreconciled_account_sample,
+      schedule_mismatch_count=schedule_mismatch_count,
+      schedule_mismatch_sample=schedule_mismatch_sample,
       unmapped_account_count=unmapped_account_count,
       unmapped_account_sample=unmapped_account_sample,
       group_open_entities=group_open_entities,

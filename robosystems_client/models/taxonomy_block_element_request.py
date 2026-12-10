@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.taxonomy_block_element_request_item_type_type_0 import (
+  TaxonomyBlockElementRequestItemTypeType0,
+)
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -38,6 +41,9 @@ class TaxonomyBlockElementRequest:
           period_type (None | str | Unset): 'instant' | 'duration' | null (null = derive from classification during
               validation).
           is_monetary (bool | Unset): True for dollar-denominated concepts. Default: True.
+          item_type (None | TaxonomyBlockElementRequestItemTypeType0 | Unset): Value domain of the concept's facts:
+              'monetary' | 'string' | 'date' | 'boolean' | 'shares' | 'decimal' | 'integer' | 'text_block' | 'ratio' |
+              'percent' | 'multiple' | 'days'. Null falls back to `is_monetary`.
           description (None | str | Unset):
           code (None | str | Unset): Optional chart-of-accounts code (e.g. '1000', '4100-02'). Only meaningful for
               `chart_of_accounts` blocks.
@@ -54,6 +60,7 @@ class TaxonomyBlockElementRequest:
   element_type: str | Unset = "concept"
   period_type: None | str | Unset = UNSET
   is_monetary: bool | Unset = True
+  item_type: None | TaxonomyBlockElementRequestItemTypeType0 | Unset = UNSET
   description: None | str | Unset = UNSET
   code: None | str | Unset = UNSET
   sub_classification: None | str | Unset = UNSET
@@ -87,6 +94,14 @@ class TaxonomyBlockElementRequest:
       period_type = self.period_type
 
     is_monetary = self.is_monetary
+
+    item_type: None | str | Unset
+    if isinstance(self.item_type, Unset):
+      item_type = UNSET
+    elif isinstance(self.item_type, TaxonomyBlockElementRequestItemTypeType0):
+      item_type = self.item_type.value
+    else:
+      item_type = self.item_type
 
     description: None | str | Unset
     if isinstance(self.description, Unset):
@@ -134,6 +149,8 @@ class TaxonomyBlockElementRequest:
       field_dict["period_type"] = period_type
     if is_monetary is not UNSET:
       field_dict["is_monetary"] = is_monetary
+    if item_type is not UNSET:
+      field_dict["item_type"] = item_type
     if description is not UNSET:
       field_dict["description"] = description
     if code is not UNSET:
@@ -189,6 +206,25 @@ class TaxonomyBlockElementRequest:
 
     is_monetary = d.pop("is_monetary", UNSET)
 
+    def _parse_item_type(
+      data: object,
+    ) -> None | TaxonomyBlockElementRequestItemTypeType0 | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      try:
+        if not isinstance(data, str):
+          raise TypeError()
+        item_type_type_0 = TaxonomyBlockElementRequestItemTypeType0(data)
+
+        return item_type_type_0
+      except (TypeError, ValueError, AttributeError, KeyError):
+        pass
+      return cast(None | TaxonomyBlockElementRequestItemTypeType0 | Unset, data)
+
+    item_type = _parse_item_type(d.pop("item_type", UNSET))
+
     def _parse_description(data: object) -> None | str | Unset:
       if data is None:
         return data
@@ -240,6 +276,7 @@ class TaxonomyBlockElementRequest:
       element_type=element_type,
       period_type=period_type,
       is_monetary=is_monetary,
+      item_type=item_type,
       description=description,
       code=code,
       sub_classification=sub_classification,

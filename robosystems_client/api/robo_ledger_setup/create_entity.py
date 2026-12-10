@@ -116,17 +116,17 @@ def sync_detailed(
    Add an entity to the graph's reporting group: a subsidiary under `parent_entity_id` (default the
   group parent) that keeps its own books, chart of accounts and close, on the group's fiscal cadence.
   A graph created without an entity gets this one as its group parent. Creates the entity row only —
-  give it a chart next (initialize-chart-of-accounts with `entity_id`) and a calendar (initialize with
-  `entity_id`); from then on every ledger operation takes `entity_id` to act in its books, and
-  omitting it means the group parent. The Reporting Style follows `entity_type` unless
-  `reporting_style_id` names one. `ticker` prefixes the entity's account names and must be unique in
-  the graph (409). There is no cap on entities: a graph is one reporting group, and everyone with
-  access to it sees every entity. `ownership_pct` implies the `consolidation_method` (50 and above
-  full, 20 to 50 equity, below 20 cost) unless one is given; `entity_role: consolidation` makes this
-  the group's entity for consolidating entries, read by the consolidated statements only; `joined_on`
-  dates an acquired subsidiary's membership. `industry` is an id from the industry classification, at
-  any level (`technology`, `health-care/biotechnology`); an unknown value is refused (422) with the
-  closest ids.
+  give it a chart next (initialize-chart-of-accounts with `entity_id`) and a calendar (initialize-
+  fiscal-calendar with `entity_id`, or the `initialize` operation (REST)); from then on every ledger
+  operation takes `entity_id` to act in its books, and omitting it means the group parent. The
+  Reporting Style follows `entity_type` unless `reporting_style_id` names one. `ticker` prefixes the
+  entity's account names and must be unique in the graph (409). There is no cap on entities: a graph
+  is one reporting group, and everyone with access to it sees every entity. `ownership_pct` implies
+  the `consolidation_method` (50 and above full, 20 to 50 equity, below 20 cost) unless one is given;
+  `entity_role: consolidation` makes this the group's entity for consolidating entries, read by the
+  consolidated statements only; `joined_on` dates an acquired subsidiary's membership. `industry` is
+  an id from the industry classification, at any level (`technology`, `health-care/biotechnology`); an
+  unknown value is refused (422) with the closest ids.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -139,7 +139,8 @@ def sync_detailed(
           The new entity is a subsidiary of `parent_entity_id`, default the group
           parent, and keeps its own books: give it a chart next
           (`initialize-chart-of-accounts` with `entity_id`) and a calendar
-          (`initialize`), then name it with `entity_id` on any ledger operation.
+          (`initialize-fiscal-calendar`, or the `initialize` operation (REST)), then
+          name it with `entity_id` on any ledger operation.
           A graph created without an entity gets this one as its group parent.
           There is no cap on entities in a graph; capacity is the tier's.
 
@@ -176,17 +177,17 @@ def sync(
    Add an entity to the graph's reporting group: a subsidiary under `parent_entity_id` (default the
   group parent) that keeps its own books, chart of accounts and close, on the group's fiscal cadence.
   A graph created without an entity gets this one as its group parent. Creates the entity row only —
-  give it a chart next (initialize-chart-of-accounts with `entity_id`) and a calendar (initialize with
-  `entity_id`); from then on every ledger operation takes `entity_id` to act in its books, and
-  omitting it means the group parent. The Reporting Style follows `entity_type` unless
-  `reporting_style_id` names one. `ticker` prefixes the entity's account names and must be unique in
-  the graph (409). There is no cap on entities: a graph is one reporting group, and everyone with
-  access to it sees every entity. `ownership_pct` implies the `consolidation_method` (50 and above
-  full, 20 to 50 equity, below 20 cost) unless one is given; `entity_role: consolidation` makes this
-  the group's entity for consolidating entries, read by the consolidated statements only; `joined_on`
-  dates an acquired subsidiary's membership. `industry` is an id from the industry classification, at
-  any level (`technology`, `health-care/biotechnology`); an unknown value is refused (422) with the
-  closest ids.
+  give it a chart next (initialize-chart-of-accounts with `entity_id`) and a calendar (initialize-
+  fiscal-calendar with `entity_id`, or the `initialize` operation (REST)); from then on every ledger
+  operation takes `entity_id` to act in its books, and omitting it means the group parent. The
+  Reporting Style follows `entity_type` unless `reporting_style_id` names one. `ticker` prefixes the
+  entity's account names and must be unique in the graph (409). There is no cap on entities: a graph
+  is one reporting group, and everyone with access to it sees every entity. `ownership_pct` implies
+  the `consolidation_method` (50 and above full, 20 to 50 equity, below 20 cost) unless one is given;
+  `entity_role: consolidation` makes this the group's entity for consolidating entries, read by the
+  consolidated statements only; `joined_on` dates an acquired subsidiary's membership. `industry` is
+  an id from the industry classification, at any level (`technology`, `health-care/biotechnology`); an
+  unknown value is refused (422) with the closest ids.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -199,7 +200,8 @@ def sync(
           The new entity is a subsidiary of `parent_entity_id`, default the group
           parent, and keeps its own books: give it a chart next
           (`initialize-chart-of-accounts` with `entity_id`) and a calendar
-          (`initialize`), then name it with `entity_id` on any ledger operation.
+          (`initialize-fiscal-calendar`, or the `initialize` operation (REST)), then
+          name it with `entity_id` on any ledger operation.
           A graph created without an entity gets this one as its group parent.
           There is no cap on entities in a graph; capacity is the tier's.
 
@@ -231,17 +233,17 @@ async def asyncio_detailed(
    Add an entity to the graph's reporting group: a subsidiary under `parent_entity_id` (default the
   group parent) that keeps its own books, chart of accounts and close, on the group's fiscal cadence.
   A graph created without an entity gets this one as its group parent. Creates the entity row only —
-  give it a chart next (initialize-chart-of-accounts with `entity_id`) and a calendar (initialize with
-  `entity_id`); from then on every ledger operation takes `entity_id` to act in its books, and
-  omitting it means the group parent. The Reporting Style follows `entity_type` unless
-  `reporting_style_id` names one. `ticker` prefixes the entity's account names and must be unique in
-  the graph (409). There is no cap on entities: a graph is one reporting group, and everyone with
-  access to it sees every entity. `ownership_pct` implies the `consolidation_method` (50 and above
-  full, 20 to 50 equity, below 20 cost) unless one is given; `entity_role: consolidation` makes this
-  the group's entity for consolidating entries, read by the consolidated statements only; `joined_on`
-  dates an acquired subsidiary's membership. `industry` is an id from the industry classification, at
-  any level (`technology`, `health-care/biotechnology`); an unknown value is refused (422) with the
-  closest ids.
+  give it a chart next (initialize-chart-of-accounts with `entity_id`) and a calendar (initialize-
+  fiscal-calendar with `entity_id`, or the `initialize` operation (REST)); from then on every ledger
+  operation takes `entity_id` to act in its books, and omitting it means the group parent. The
+  Reporting Style follows `entity_type` unless `reporting_style_id` names one. `ticker` prefixes the
+  entity's account names and must be unique in the graph (409). There is no cap on entities: a graph
+  is one reporting group, and everyone with access to it sees every entity. `ownership_pct` implies
+  the `consolidation_method` (50 and above full, 20 to 50 equity, below 20 cost) unless one is given;
+  `entity_role: consolidation` makes this the group's entity for consolidating entries, read by the
+  consolidated statements only; `joined_on` dates an acquired subsidiary's membership. `industry` is
+  an id from the industry classification, at any level (`technology`, `health-care/biotechnology`); an
+  unknown value is refused (422) with the closest ids.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -254,7 +256,8 @@ async def asyncio_detailed(
           The new entity is a subsidiary of `parent_entity_id`, default the group
           parent, and keeps its own books: give it a chart next
           (`initialize-chart-of-accounts` with `entity_id`) and a calendar
-          (`initialize`), then name it with `entity_id` on any ledger operation.
+          (`initialize-fiscal-calendar`, or the `initialize` operation (REST)), then
+          name it with `entity_id` on any ledger operation.
           A graph created without an entity gets this one as its group parent.
           There is no cap on entities in a graph; capacity is the tier's.
 
@@ -289,17 +292,17 @@ async def asyncio(
    Add an entity to the graph's reporting group: a subsidiary under `parent_entity_id` (default the
   group parent) that keeps its own books, chart of accounts and close, on the group's fiscal cadence.
   A graph created without an entity gets this one as its group parent. Creates the entity row only —
-  give it a chart next (initialize-chart-of-accounts with `entity_id`) and a calendar (initialize with
-  `entity_id`); from then on every ledger operation takes `entity_id` to act in its books, and
-  omitting it means the group parent. The Reporting Style follows `entity_type` unless
-  `reporting_style_id` names one. `ticker` prefixes the entity's account names and must be unique in
-  the graph (409). There is no cap on entities: a graph is one reporting group, and everyone with
-  access to it sees every entity. `ownership_pct` implies the `consolidation_method` (50 and above
-  full, 20 to 50 equity, below 20 cost) unless one is given; `entity_role: consolidation` makes this
-  the group's entity for consolidating entries, read by the consolidated statements only; `joined_on`
-  dates an acquired subsidiary's membership. `industry` is an id from the industry classification, at
-  any level (`technology`, `health-care/biotechnology`); an unknown value is refused (422) with the
-  closest ids.
+  give it a chart next (initialize-chart-of-accounts with `entity_id`) and a calendar (initialize-
+  fiscal-calendar with `entity_id`, or the `initialize` operation (REST)); from then on every ledger
+  operation takes `entity_id` to act in its books, and omitting it means the group parent. The
+  Reporting Style follows `entity_type` unless `reporting_style_id` names one. `ticker` prefixes the
+  entity's account names and must be unique in the graph (409). There is no cap on entities: a graph
+  is one reporting group, and everyone with access to it sees every entity. `ownership_pct` implies
+  the `consolidation_method` (50 and above full, 20 to 50 equity, below 20 cost) unless one is given;
+  `entity_role: consolidation` makes this the group's entity for consolidating entries, read by the
+  consolidated statements only; `joined_on` dates an acquired subsidiary's membership. `industry` is
+  an id from the industry classification, at any level (`technology`, `health-care/biotechnology`); an
+  unknown value is refused (422) with the closest ids.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -312,7 +315,8 @@ async def asyncio(
           The new entity is a subsidiary of `parent_entity_id`, default the group
           parent, and keeps its own books: give it a chart next
           (`initialize-chart-of-accounts` with `entity_id`) and a calendar
-          (`initialize`), then name it with `entity_id` on any ledger operation.
+          (`initialize-fiscal-calendar`, or the `initialize` operation (REST)), then
+          name it with `entity_id` on any ledger operation.
           A graph created without an entity gets this one as its group parent.
           There is no cap on entities in a graph; capacity is the tier's.
 

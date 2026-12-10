@@ -115,15 +115,16 @@ def sync_detailed(
 ) -> Response[ErrorResponse | OperationEnvelopeAssociationResponse]:
   """Create Mapping Association
 
-   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call — use
-  `auto-map-elements` for bulk AI-assisted mapping. Duplicate (from, to, type) tuples return 409. The
-  target must be a leaf concept: a subtotal the statement sums from its children is refused (422). Map
-  before you close: a new arc for an account with landed history in a closed month is refused (422),
-  since the month's stamped statements were computed through the arcs as they stood. To move such an
-  account, pass `replaces_association_id` (its current arc, removed in the same write). A move within
-  the same primary statement is a reclassification and goes through: the stamped statements keep the
-  answer as closed, live renders follow the new arc, and `reclassified_periods` names the months. A
-  move across statements restates net income and is refused, naming the months to reopen latest-first.
+   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call; for bulk
+  AI-assisted mapping, which runs in the background, use the `auto-map-elements` operation (REST).
+  Duplicate (from, to, type) tuples return 409. The target must be a leaf concept: a subtotal the
+  statement sums from its children is refused (422). Map before you close: a new arc for an account
+  with landed history in a closed month is refused (422), since the month's stamped statements were
+  computed through the arcs as they stood. To move such an account, pass `replaces_association_id`
+  (its current arc, removed in the same write). A move within the same primary statement is a
+  reclassification and goes through: the stamped statements keep the answer as closed, live renders
+  follow the new arc, and `reclassified_periods` names the months. A move across statements restates
+  net income and is refused, naming the months to reopen latest-first.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -134,8 +135,9 @@ def sync_detailed(
       body (CreateMappingAssociationOperation): Create one CoA → reporting-concept mapping edge.
 
           This is the iterative, AI-assisted craft path. Each call adds a single
-          association to the target mapping structure. Use `auto-map-elements`
-          to create many at once via the MappingOperator. Reject duplicates: if
+          association to the target mapping structure; for bulk AI-assisted
+          mapping, which runs in the background, use the `auto-map-elements`
+          operation (REST). Reject duplicates: if
           the (from, to, type) tuple already exists, the call returns 409.
 
   Raises:
@@ -168,15 +170,16 @@ def sync(
 ) -> ErrorResponse | OperationEnvelopeAssociationResponse | None:
   """Create Mapping Association
 
-   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call — use
-  `auto-map-elements` for bulk AI-assisted mapping. Duplicate (from, to, type) tuples return 409. The
-  target must be a leaf concept: a subtotal the statement sums from its children is refused (422). Map
-  before you close: a new arc for an account with landed history in a closed month is refused (422),
-  since the month's stamped statements were computed through the arcs as they stood. To move such an
-  account, pass `replaces_association_id` (its current arc, removed in the same write). A move within
-  the same primary statement is a reclassification and goes through: the stamped statements keep the
-  answer as closed, live renders follow the new arc, and `reclassified_periods` names the months. A
-  move across statements restates net income and is refused, naming the months to reopen latest-first.
+   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call; for bulk
+  AI-assisted mapping, which runs in the background, use the `auto-map-elements` operation (REST).
+  Duplicate (from, to, type) tuples return 409. The target must be a leaf concept: a subtotal the
+  statement sums from its children is refused (422). Map before you close: a new arc for an account
+  with landed history in a closed month is refused (422), since the month's stamped statements were
+  computed through the arcs as they stood. To move such an account, pass `replaces_association_id`
+  (its current arc, removed in the same write). A move within the same primary statement is a
+  reclassification and goes through: the stamped statements keep the answer as closed, live renders
+  follow the new arc, and `reclassified_periods` names the months. A move across statements restates
+  net income and is refused, naming the months to reopen latest-first.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -187,8 +190,9 @@ def sync(
       body (CreateMappingAssociationOperation): Create one CoA → reporting-concept mapping edge.
 
           This is the iterative, AI-assisted craft path. Each call adds a single
-          association to the target mapping structure. Use `auto-map-elements`
-          to create many at once via the MappingOperator. Reject duplicates: if
+          association to the target mapping structure; for bulk AI-assisted
+          mapping, which runs in the background, use the `auto-map-elements`
+          operation (REST). Reject duplicates: if
           the (from, to, type) tuple already exists, the call returns 409.
 
   Raises:
@@ -216,15 +220,16 @@ async def asyncio_detailed(
 ) -> Response[ErrorResponse | OperationEnvelopeAssociationResponse]:
   """Create Mapping Association
 
-   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call — use
-  `auto-map-elements` for bulk AI-assisted mapping. Duplicate (from, to, type) tuples return 409. The
-  target must be a leaf concept: a subtotal the statement sums from its children is refused (422). Map
-  before you close: a new arc for an account with landed history in a closed month is refused (422),
-  since the month's stamped statements were computed through the arcs as they stood. To move such an
-  account, pass `replaces_association_id` (its current arc, removed in the same write). A move within
-  the same primary statement is a reclassification and goes through: the stamped statements keep the
-  answer as closed, live renders follow the new arc, and `reclassified_periods` names the months. A
-  move across statements restates net income and is refused, naming the months to reopen latest-first.
+   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call; for bulk
+  AI-assisted mapping, which runs in the background, use the `auto-map-elements` operation (REST).
+  Duplicate (from, to, type) tuples return 409. The target must be a leaf concept: a subtotal the
+  statement sums from its children is refused (422). Map before you close: a new arc for an account
+  with landed history in a closed month is refused (422), since the month's stamped statements were
+  computed through the arcs as they stood. To move such an account, pass `replaces_association_id`
+  (its current arc, removed in the same write). A move within the same primary statement is a
+  reclassification and goes through: the stamped statements keep the answer as closed, live renders
+  follow the new arc, and `reclassified_periods` names the months. A move across statements restates
+  net income and is refused, naming the months to reopen latest-first.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -235,8 +240,9 @@ async def asyncio_detailed(
       body (CreateMappingAssociationOperation): Create one CoA → reporting-concept mapping edge.
 
           This is the iterative, AI-assisted craft path. Each call adds a single
-          association to the target mapping structure. Use `auto-map-elements`
-          to create many at once via the MappingOperator. Reject duplicates: if
+          association to the target mapping structure; for bulk AI-assisted
+          mapping, which runs in the background, use the `auto-map-elements`
+          operation (REST). Reject duplicates: if
           the (from, to, type) tuple already exists, the call returns 409.
 
   Raises:
@@ -267,15 +273,16 @@ async def asyncio(
 ) -> ErrorResponse | OperationEnvelopeAssociationResponse | None:
   """Create Mapping Association
 
-   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call — use
-  `auto-map-elements` for bulk AI-assisted mapping. Duplicate (from, to, type) tuples return 409. The
-  target must be a leaf concept: a subtotal the statement sums from its children is refused (422). Map
-  before you close: a new arc for an account with landed history in a closed month is refused (422),
-  since the month's stamped statements were computed through the arcs as they stood. To move such an
-  account, pass `replaces_association_id` (its current arc, removed in the same write). A move within
-  the same primary statement is a reclassification and goes through: the stamped statements keep the
-  answer as closed, live renders follow the new arc, and `reclassified_periods` names the months. A
-  move across statements restates net income and is refused, naming the months to reopen latest-first.
+   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call; for bulk
+  AI-assisted mapping, which runs in the background, use the `auto-map-elements` operation (REST).
+  Duplicate (from, to, type) tuples return 409. The target must be a leaf concept: a subtotal the
+  statement sums from its children is refused (422). Map before you close: a new arc for an account
+  with landed history in a closed month is refused (422), since the month's stamped statements were
+  computed through the arcs as they stood. To move such an account, pass `replaces_association_id`
+  (its current arc, removed in the same write). A move within the same primary statement is a
+  reclassification and goes through: the stamped statements keep the answer as closed, live renders
+  follow the new arc, and `reclassified_periods` names the months. A move across statements restates
+  net income and is refused, naming the months to reopen latest-first.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -286,8 +293,9 @@ async def asyncio(
       body (CreateMappingAssociationOperation): Create one CoA → reporting-concept mapping edge.
 
           This is the iterative, AI-assisted craft path. Each call adds a single
-          association to the target mapping structure. Use `auto-map-elements`
-          to create many at once via the MappingOperator. Reject duplicates: if
+          association to the target mapping structure; for bulk AI-assisted
+          mapping, which runs in the background, use the `auto-map-elements`
+          operation (REST). Reject duplicates: if
           the (from, to, type) tuple already exists, the call returns 409.
 
   Raises:

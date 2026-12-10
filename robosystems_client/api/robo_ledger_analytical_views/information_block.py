@@ -118,11 +118,16 @@ def sync_detailed(
   with the members that carry facts, every total's calculation children with a footing check, and the
   section's text blocks. Member breakdowns and period columns are kept most-reported / most-recent
   first up to a response budget; a row is never left blank by a cut, and `members_omitted` /
-  `periods_omitted` say what was. A block longer than `max_rows` is `truncated`; pass its
-  `next_offset` as `offset` for the next page. Take `block` from `disclosures`. Same resolution as
-  `disclosures`: `ticker` or `report_id` on shared-repo graphs, `report_id` on tenant graphs. On a
-  tenant graph this reads the section as the ledger's report holds it; `get-information-block` returns
-  one authored block's envelope with its rules and verification.
+  `periods_omitted` say what was. A value reported in more than one unit — a foreign holding's fair
+  value in dollars and in its own currency — comes as an object of unit to value, the report's most-
+  used unit first. A line under a negated label shows its values with the sign reversed and is marked
+  `negated`; a roll-forward's opening and closing rows show, in each period column, the balance that
+  period opens or closes with, marked `balance` (`start` or `end`). A block longer than `max_rows`, or
+  one whose rows fill a response first, is `truncated`; pass its `next_offset` as `offset` for the
+  next page. Take `block` from `disclosures`. Same resolution as `disclosures`: `ticker` or
+  `report_id` on shared-repo graphs, `report_id` on tenant graphs. On a tenant graph this reads the
+  section as the ledger's report holds it; `get-information-block` returns one authored block's
+  envelope with its rules and verification.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -168,11 +173,16 @@ def sync(
   with the members that carry facts, every total's calculation children with a footing check, and the
   section's text blocks. Member breakdowns and period columns are kept most-reported / most-recent
   first up to a response budget; a row is never left blank by a cut, and `members_omitted` /
-  `periods_omitted` say what was. A block longer than `max_rows` is `truncated`; pass its
-  `next_offset` as `offset` for the next page. Take `block` from `disclosures`. Same resolution as
-  `disclosures`: `ticker` or `report_id` on shared-repo graphs, `report_id` on tenant graphs. On a
-  tenant graph this reads the section as the ledger's report holds it; `get-information-block` returns
-  one authored block's envelope with its rules and verification.
+  `periods_omitted` say what was. A value reported in more than one unit — a foreign holding's fair
+  value in dollars and in its own currency — comes as an object of unit to value, the report's most-
+  used unit first. A line under a negated label shows its values with the sign reversed and is marked
+  `negated`; a roll-forward's opening and closing rows show, in each period column, the balance that
+  period opens or closes with, marked `balance` (`start` or `end`). A block longer than `max_rows`, or
+  one whose rows fill a response first, is `truncated`; pass its `next_offset` as `offset` for the
+  next page. Take `block` from `disclosures`. Same resolution as `disclosures`: `ticker` or
+  `report_id` on shared-repo graphs, `report_id` on tenant graphs. On a tenant graph this reads the
+  section as the ledger's report holds it; `get-information-block` returns one authored block's
+  envelope with its rules and verification.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -213,11 +223,16 @@ async def asyncio_detailed(
   with the members that carry facts, every total's calculation children with a footing check, and the
   section's text blocks. Member breakdowns and period columns are kept most-reported / most-recent
   first up to a response budget; a row is never left blank by a cut, and `members_omitted` /
-  `periods_omitted` say what was. A block longer than `max_rows` is `truncated`; pass its
-  `next_offset` as `offset` for the next page. Take `block` from `disclosures`. Same resolution as
-  `disclosures`: `ticker` or `report_id` on shared-repo graphs, `report_id` on tenant graphs. On a
-  tenant graph this reads the section as the ledger's report holds it; `get-information-block` returns
-  one authored block's envelope with its rules and verification.
+  `periods_omitted` say what was. A value reported in more than one unit — a foreign holding's fair
+  value in dollars and in its own currency — comes as an object of unit to value, the report's most-
+  used unit first. A line under a negated label shows its values with the sign reversed and is marked
+  `negated`; a roll-forward's opening and closing rows show, in each period column, the balance that
+  period opens or closes with, marked `balance` (`start` or `end`). A block longer than `max_rows`, or
+  one whose rows fill a response first, is `truncated`; pass its `next_offset` as `offset` for the
+  next page. Take `block` from `disclosures`. Same resolution as `disclosures`: `ticker` or
+  `report_id` on shared-repo graphs, `report_id` on tenant graphs. On a tenant graph this reads the
+  section as the ledger's report holds it; `get-information-block` returns one authored block's
+  envelope with its rules and verification.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -261,11 +276,16 @@ async def asyncio(
   with the members that carry facts, every total's calculation children with a footing check, and the
   section's text blocks. Member breakdowns and period columns are kept most-reported / most-recent
   first up to a response budget; a row is never left blank by a cut, and `members_omitted` /
-  `periods_omitted` say what was. A block longer than `max_rows` is `truncated`; pass its
-  `next_offset` as `offset` for the next page. Take `block` from `disclosures`. Same resolution as
-  `disclosures`: `ticker` or `report_id` on shared-repo graphs, `report_id` on tenant graphs. On a
-  tenant graph this reads the section as the ledger's report holds it; `get-information-block` returns
-  one authored block's envelope with its rules and verification.
+  `periods_omitted` say what was. A value reported in more than one unit — a foreign holding's fair
+  value in dollars and in its own currency — comes as an object of unit to value, the report's most-
+  used unit first. A line under a negated label shows its values with the sign reversed and is marked
+  `negated`; a roll-forward's opening and closing rows show, in each period column, the balance that
+  period opens or closes with, marked `balance` (`start` or `end`). A block longer than `max_rows`, or
+  one whose rows fill a response first, is `truncated`; pass its `next_offset` as `offset` for the
+  next page. Take `block` from `disclosures`. Same resolution as `disclosures`: `ticker` or
+  `report_id` on shared-repo graphs, `report_id` on tenant graphs. On a tenant graph this reads the
+  section as the ledger's report holds it; `get-information-block` returns one authored block's
+  envelope with its rules and verification.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.

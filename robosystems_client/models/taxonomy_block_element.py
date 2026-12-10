@@ -27,6 +27,8 @@ class TaxonomyBlockElement:
       period_type (None | str | Unset):
       element_type (str | Unset):  Default: 'concept'.
       is_monetary (bool | Unset):  Default: True.
+      item_type (None | str | Unset): Value domain of the element's facts (monetary | string | text_block | integer |
+          ratio | percent | …). None falls back to `is_monetary`.
       parent_qname (None | str | Unset):
       depth (int | None | Unset):
   """
@@ -40,6 +42,7 @@ class TaxonomyBlockElement:
   period_type: None | str | Unset = UNSET
   element_type: str | Unset = "concept"
   is_monetary: bool | Unset = True
+  item_type: None | str | Unset = UNSET
   parent_qname: None | str | Unset = UNSET
   depth: int | None | Unset = UNSET
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -79,6 +82,12 @@ class TaxonomyBlockElement:
 
     is_monetary = self.is_monetary
 
+    item_type: None | str | Unset
+    if isinstance(self.item_type, Unset):
+      item_type = UNSET
+    else:
+      item_type = self.item_type
+
     parent_qname: None | str | Unset
     if isinstance(self.parent_qname, Unset):
       parent_qname = UNSET
@@ -112,6 +121,8 @@ class TaxonomyBlockElement:
       field_dict["element_type"] = element_type
     if is_monetary is not UNSET:
       field_dict["is_monetary"] = is_monetary
+    if item_type is not UNSET:
+      field_dict["item_type"] = item_type
     if parent_qname is not UNSET:
       field_dict["parent_qname"] = parent_qname
     if depth is not UNSET:
@@ -168,6 +179,15 @@ class TaxonomyBlockElement:
 
     is_monetary = d.pop("is_monetary", UNSET)
 
+    def _parse_item_type(data: object) -> None | str | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(None | str | Unset, data)
+
+    item_type = _parse_item_type(d.pop("item_type", UNSET))
+
     def _parse_parent_qname(data: object) -> None | str | Unset:
       if data is None:
         return data
@@ -196,6 +216,7 @@ class TaxonomyBlockElement:
       period_type=period_type,
       element_type=element_type,
       is_monetary=is_monetary,
+      item_type=item_type,
       parent_qname=parent_qname,
       depth=depth,
     )
