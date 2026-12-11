@@ -13,6 +13,8 @@ class GetLedgerMappedTrialBalance(BaseModel):
 
 class GetLedgerMappedTrialBalanceMappedTrialBalance(BaseModel):
   mapping_id: str = Field(alias="mappingId")
+  total_debits: float = Field(alias="totalDebits")
+  total_credits: float = Field(alias="totalCredits")
   rows: list["GetLedgerMappedTrialBalanceMappedTrialBalanceRows"]
 
 
@@ -25,6 +27,7 @@ class GetLedgerMappedTrialBalanceMappedTrialBalanceRows(BaseModel):
   total_debits: float = Field(alias="totalDebits")
   total_credits: float = Field(alias="totalCredits")
   net_balance: float = Field(alias="netBalance")
+  part_of: Optional[str] = Field(alias="partOf")
 
 
 GetLedgerMappedTrialBalance.model_rebuild()

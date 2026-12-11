@@ -1778,6 +1778,8 @@ class TestLedgerReadsAdditional:
     mock_execute.return_value = {
       "mappedTrialBalance": {
         "mappingId": "map_1",
+        "totalDebits": 0,
+        "totalCredits": 500000,
         "rows": [
           {
             "reportingElementId": "elem_rev",
@@ -1788,7 +1790,19 @@ class TestLedgerReadsAdditional:
             "totalDebits": 0,
             "totalCredits": 500000,
             "netBalance": 500000,
-          }
+            "partOf": None,
+          },
+          {
+            "reportingElementId": "elem_product",
+            "qname": "rs-gaap:ProductRevenue",
+            "reportingName": "Product Revenue",
+            "trait": "income",
+            "balanceType": "credit",
+            "totalDebits": 0,
+            "totalCredits": 300000,
+            "netBalance": 300000,
+            "partOf": "us-gaap:Revenues",
+          },
         ],
       }
     }
@@ -1798,7 +1812,12 @@ class TestLedgerReadsAdditional:
     )
     assert result is not None
     assert result.mapping_id == "map_1"
-    assert len(result.rows) == 1
+    assert len(result.rows) == 2
+    # The part's accounts are already in its anchor's row, so the response's
+    # totals count them once and the rows' own sum does not.
+    assert result.rows[1].part_of == "us-gaap:Revenues"
+    assert result.total_credits == 500000
+    assert sum(row.total_credits for row in result.rows) == 800000
     variables = mock_execute.call_args[0][2]
     assert variables["mappingId"] == "map_1"
 
