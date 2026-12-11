@@ -1503,7 +1503,13 @@ class LedgerClient:
     start_date: str | None = None,
     end_date: str | None = None,
   ) -> MappedTrialBalance | None:
-    """Trial balance rolled up to GAAP reporting concepts via a mapping."""
+    """Trial balance rolled up to GAAP reporting concepts via a mapping.
+
+    A row with ``part_of`` set is a breakdown of the concept it names: its
+    accounts are already in that concept's row. Read the grand totals from
+    the response's ``total_debits`` / ``total_credits``, which count each
+    account once, never by summing the rows.
+    """
     data = self._query(
       graph_id,
       GET_LEDGER_MAPPED_TRIAL_BALANCE_GQL,

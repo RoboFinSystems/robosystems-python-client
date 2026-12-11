@@ -1402,6 +1402,8 @@ query GetLedgerMappedTrialBalance($mappingId: String!, $startDate: Date, $endDat
     endDate: $endDate
   ) {
     mappingId
+    totalDebits
+    totalCredits
     rows {
       reportingElementId
       qname
@@ -1411,6 +1413,7 @@ query GetLedgerMappedTrialBalance($mappingId: String!, $startDate: Date, $endDat
       totalDebits
       totalCredits
       netBalance
+      partOf
     }
   }
 }
