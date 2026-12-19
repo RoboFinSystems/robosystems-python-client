@@ -36,8 +36,7 @@ class CreateReportRequest:
       Attributes:
           name (str): Human-readable report name shown in lists and headers.
           mapping_id (str): Mapping structure that rolls up the tenant's chart of accounts to the taxonomy's reporting
-              concepts. Its associations are created one at a time with `create-mapping-association`, or in bulk in the
-              background by the `auto-map-elements` operation (REST).
+              concepts. Its associations are created one at a time with `create-mapping-association`.
           period_start (datetime.date): Current-period start (inclusive). Ignored when `periods` is supplied.
           period_end (datetime.date): Current-period end (inclusive). Must be >= `period_start`. Ignored when `periods` is
               supplied.

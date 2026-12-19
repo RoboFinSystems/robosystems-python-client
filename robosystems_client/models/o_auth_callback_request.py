@@ -18,7 +18,8 @@ class OAuthCallbackRequest:
   Attributes:
       code (str): Authorization code from the OAuth provider (Plaid: the public_token Link returned)
       state (str): OAuth state for verification
-      realm_id (None | str | Unset): QuickBooks-specific realm ID
+      realm_id (None | str | Unset): QuickBooks: the realm ID. NetSuite: the `company` the redirect returns (the
+          account id).
       error (None | str | Unset): OAuth error if authorization failed
       error_description (None | str | Unset): OAuth error details
   """

@@ -20,7 +20,8 @@ class ComputedMetricLite:
       element_id (str): Metric element the fact was written for.
       name (str): Metric display name.
       value (float): Computed value.
-      unit (str): Fact unit — 'USD' for monetary, 'days' for days, else 'pure'.
+      unit (str): Fact unit, derived from the operands' units: USD over USD is pure, USD times pure is USD, USD over
+          shares is USD/shares.
       period_type (str): 'instant' or 'duration'.
       element_qname (None | str | Unset): Metric element qname (e.g. rs-metric:CurrentRatio).
       item_type (None | str | Unset): Format family from the metric element (monetary | ratio | percent | multiple |

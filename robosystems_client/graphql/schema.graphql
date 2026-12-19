@@ -4972,7 +4972,11 @@ type InformationBlockFact {
   periodStart: Date
   periodEnd: Date!
   periodType: String!
-  unit: String!
+
+  """
+  The fact's unit as stored: a currency code (USD), pure, shares, or a prefixed measure (rsx:Star), optionally divided (USD/shares). Null for Nonnumeric facts, which carry no unit.
+  """
+  unit: String
 
   """historical | in_scope"""
   factScope: String!

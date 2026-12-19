@@ -110,7 +110,8 @@ def sync_detailed(
   directly. QuickBooks: only the company that built the graph's books may connect to them; another
   company is refused (409 OTHER_COMPANY_BOOKS) before any token is issued. Plaid: pass Link's
   public_token as `code`; a bank already connected to the graph is refused (409
-  DUPLICATE_BANK_CONNECTION).
+  DUPLICATE_BANK_CONNECTION). NetSuite: pass the redirect's `company` as `realm_id`; another account
+  than the connection's is refused (409) before any token is issued.
 
   Args:
       graph_id (str):
@@ -152,7 +153,8 @@ def sync(
   directly. QuickBooks: only the company that built the graph's books may connect to them; another
   company is refused (409 OTHER_COMPANY_BOOKS) before any token is issued. Plaid: pass Link's
   public_token as `code`; a bank already connected to the graph is refused (409
-  DUPLICATE_BANK_CONNECTION).
+  DUPLICATE_BANK_CONNECTION). NetSuite: pass the redirect's `company` as `realm_id`; another account
+  than the connection's is refused (409) before any token is issued.
 
   Args:
       graph_id (str):
@@ -189,7 +191,8 @@ async def asyncio_detailed(
   directly. QuickBooks: only the company that built the graph's books may connect to them; another
   company is refused (409 OTHER_COMPANY_BOOKS) before any token is issued. Plaid: pass Link's
   public_token as `code`; a bank already connected to the graph is refused (409
-  DUPLICATE_BANK_CONNECTION).
+  DUPLICATE_BANK_CONNECTION). NetSuite: pass the redirect's `company` as `realm_id`; another account
+  than the connection's is refused (409) before any token is issued.
 
   Args:
       graph_id (str):
@@ -229,7 +232,8 @@ async def asyncio(
   directly. QuickBooks: only the company that built the graph's books may connect to them; another
   company is refused (409 OTHER_COMPANY_BOOKS) before any token is issued. Plaid: pass Link's
   public_token as `code`; a bank already connected to the graph is refused (409
-  DUPLICATE_BANK_CONNECTION).
+  DUPLICATE_BANK_CONNECTION). NetSuite: pass the redirect's `company` as `realm_id`; another account
+  than the connection's is refused (409) before any token is issued.
 
   Args:
       graph_id (str):

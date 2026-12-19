@@ -511,6 +511,14 @@ from .mutation_audit_entry import MutationAuditEntry
 from .mutation_audit_entry_status import MutationAuditEntryStatus
 from .mutation_audit_entry_surface import MutationAuditEntrySurface
 from .mutation_audit_list_response import MutationAuditListResponse
+from .net_suite_connection_config import NetSuiteConnectionConfig
+from .net_suite_connection_config_credential_source import (
+  NetSuiteConnectionConfigCredentialSource,
+)
+from .net_suite_connection_config_journal_fields import (
+  NetSuiteConnectionConfigJournalFields,
+)
+from .net_suite_connection_config_line_fields import NetSuiteConnectionConfigLineFields
 from .o_auth_callback_request import OAuthCallbackRequest
 from .o_auth_callback_response import OAuthCallbackResponse
 from .o_auth_grant_info import OAuthGrantInfo
@@ -1825,6 +1833,10 @@ __all__ = (
   "MutationAuditEntryStatus",
   "MutationAuditEntrySurface",
   "MutationAuditListResponse",
+  "NetSuiteConnectionConfig",
+  "NetSuiteConnectionConfigCredentialSource",
+  "NetSuiteConnectionConfigJournalFields",
+  "NetSuiteConnectionConfigLineFields",
   "OAuthCallbackRequest",
   "OAuthCallbackResponse",
   "OAuthGrantInfo",

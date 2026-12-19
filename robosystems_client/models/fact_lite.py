@@ -33,7 +33,8 @@ class FactLite:
       fact_type (str | Unset): Numeric | Nonnumeric Default: 'Numeric'.
       content_type (None | str | Unset): MIME type of text_value (e.g. 'text/markdown').
       period_start (datetime.date | None | Unset):
-      unit (str | Unset):  Default: 'USD'.
+      unit (None | str | Unset): The fact's unit as stored: a currency code (USD), pure, shares, or a prefixed measure
+          (rsx:Star), optionally divided (USD/shares). Null for Nonnumeric facts, which carry no unit.
       fact_set_id (None | str | Unset):
       provenance (FactLiteProvenanceType0 | None | Unset): The fact's own typed `FactProvenance` descriptor
           (discriminated on `origin`): a `pivot` names the accounts that foot to it, a `rollup` the concepts and weights
@@ -55,7 +56,7 @@ class FactLite:
   fact_type: str | Unset = "Numeric"
   content_type: None | str | Unset = UNSET
   period_start: datetime.date | None | Unset = UNSET
-  unit: str | Unset = "USD"
+  unit: None | str | Unset = UNSET
   fact_set_id: None | str | Unset = UNSET
   provenance: FactLiteProvenanceType0 | None | Unset = UNSET
   frozen_at: datetime.datetime | None | Unset = UNSET
@@ -114,7 +115,11 @@ class FactLite:
     else:
       period_start = self.period_start
 
-    unit = self.unit
+    unit: None | str | Unset
+    if isinstance(self.unit, Unset):
+      unit = UNSET
+    else:
+      unit = self.unit
 
     fact_set_id: None | str | Unset
     if isinstance(self.fact_set_id, Unset):
@@ -253,7 +258,14 @@ class FactLite:
 
     period_start = _parse_period_start(d.pop("period_start", UNSET))
 
-    unit = d.pop("unit", UNSET)
+    def _parse_unit(data: object) -> None | str | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(None | str | Unset, data)
+
+    unit = _parse_unit(d.pop("unit", UNSET))
 
     def _parse_fact_set_id(data: object) -> None | str | Unset:
       if data is None:
