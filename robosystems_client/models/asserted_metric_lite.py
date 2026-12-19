@@ -20,7 +20,7 @@ class AssertedMetricLite:
       element_qname (str): Metric element qname.
       name (str): Metric display name.
       value (float): Asserted value.
-      unit (str): Fact unit — 'USD' for monetary, 'days' for days, else 'pure'.
+      unit (str): Fact unit as stored: the observation's own, or the default its concept's item type implies.
       period_type (str): 'instant' or 'duration'.
       item_type (None | str | Unset): Format family from the metric element (monetary | ratio | percent | multiple |
           days). None means untyped; fall back to unit.

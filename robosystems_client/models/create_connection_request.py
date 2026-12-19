@@ -12,6 +12,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
   from ..models.external_connection_config import ExternalConnectionConfig
   from ..models.mercury_connection_config import MercuryConnectionConfig
+  from ..models.net_suite_connection_config import NetSuiteConnectionConfig
   from ..models.plaid_connection_config import PlaidConnectionConfig
   from ..models.quick_books_connection_config import QuickBooksConnectionConfig
 
@@ -31,6 +32,7 @@ class CreateConnectionRequest:
       external_config (ExternalConnectionConfig | None | Unset):
       mercury_config (MercuryConnectionConfig | None | Unset):
       plaid_config (None | PlaidConnectionConfig | Unset):
+      netsuite_config (NetSuiteConnectionConfig | None | Unset):
   """
 
   provider: CreateConnectionRequestProvider
@@ -39,11 +41,13 @@ class CreateConnectionRequest:
   external_config: ExternalConnectionConfig | None | Unset = UNSET
   mercury_config: MercuryConnectionConfig | None | Unset = UNSET
   plaid_config: None | PlaidConnectionConfig | Unset = UNSET
+  netsuite_config: NetSuiteConnectionConfig | None | Unset = UNSET
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
     from ..models.external_connection_config import ExternalConnectionConfig
     from ..models.mercury_connection_config import MercuryConnectionConfig
+    from ..models.net_suite_connection_config import NetSuiteConnectionConfig
     from ..models.plaid_connection_config import PlaidConnectionConfig
     from ..models.quick_books_connection_config import QuickBooksConnectionConfig
 
@@ -87,6 +91,14 @@ class CreateConnectionRequest:
     else:
       plaid_config = self.plaid_config
 
+    netsuite_config: dict[str, Any] | None | Unset
+    if isinstance(self.netsuite_config, Unset):
+      netsuite_config = UNSET
+    elif isinstance(self.netsuite_config, NetSuiteConnectionConfig):
+      netsuite_config = self.netsuite_config.to_dict()
+    else:
+      netsuite_config = self.netsuite_config
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -104,6 +116,8 @@ class CreateConnectionRequest:
       field_dict["mercury_config"] = mercury_config
     if plaid_config is not UNSET:
       field_dict["plaid_config"] = plaid_config
+    if netsuite_config is not UNSET:
+      field_dict["netsuite_config"] = netsuite_config
 
     return field_dict
 
@@ -111,6 +125,7 @@ class CreateConnectionRequest:
   def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
     from ..models.external_connection_config import ExternalConnectionConfig
     from ..models.mercury_connection_config import MercuryConnectionConfig
+    from ..models.net_suite_connection_config import NetSuiteConnectionConfig
     from ..models.plaid_connection_config import PlaidConnectionConfig
     from ..models.quick_books_connection_config import QuickBooksConnectionConfig
 
@@ -196,6 +211,23 @@ class CreateConnectionRequest:
 
     plaid_config = _parse_plaid_config(d.pop("plaid_config", UNSET))
 
+    def _parse_netsuite_config(data: object) -> NetSuiteConnectionConfig | None | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      try:
+        if not isinstance(data, dict):
+          raise TypeError()
+        netsuite_config_type_0 = NetSuiteConnectionConfig.from_dict(data)
+
+        return netsuite_config_type_0
+      except (TypeError, ValueError, AttributeError, KeyError):
+        pass
+      return cast(NetSuiteConnectionConfig | None | Unset, data)
+
+    netsuite_config = _parse_netsuite_config(d.pop("netsuite_config", UNSET))
+
     create_connection_request = cls(
       provider=provider,
       entity_id=entity_id,
@@ -203,6 +235,7 @@ class CreateConnectionRequest:
       external_config=external_config,
       mercury_config=mercury_config,
       plaid_config=plaid_config,
+      netsuite_config=netsuite_config,
     )
 
     create_connection_request.additional_properties = d

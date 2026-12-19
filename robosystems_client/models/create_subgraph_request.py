@@ -26,16 +26,16 @@ class CreateSubgraphRequest:
       name (str): Alphanumeric name for the subgraph (e.g., dev, staging, prod1)
       display_name (str): Human-readable display name for the subgraph
       description (None | str | Unset): Optional description of the subgraph's purpose
-      schema_extensions (list[str] | Unset): Schema extensions to include (inherits from parent by default)
       subgraph_type (SubgraphType | Unset): Types of subgraphs.
       metadata (CreateSubgraphRequestMetadataType0 | None | Unset): Additional metadata for the subgraph
-      fork_parent (bool | Unset): If true, copy all data from parent graph to create a 'fork' Default: False.
+      fork_parent (bool | Unset): If true, copy all data from parent graph to create a 'fork'. Only a 'static'
+          subgraph can be forked: 'knowledge' and 'empty' start without the parent's tables, and the request is refused.
+          Default: False.
   """
 
   name: str
   display_name: str
   description: None | str | Unset = UNSET
-  schema_extensions: list[str] | Unset = UNSET
   subgraph_type: SubgraphType | Unset = UNSET
   metadata: CreateSubgraphRequestMetadataType0 | None | Unset = UNSET
   fork_parent: bool | Unset = False
@@ -55,10 +55,6 @@ class CreateSubgraphRequest:
       description = UNSET
     else:
       description = self.description
-
-    schema_extensions: list[str] | Unset = UNSET
-    if not isinstance(self.schema_extensions, Unset):
-      schema_extensions = self.schema_extensions
 
     subgraph_type: str | Unset = UNSET
     if not isinstance(self.subgraph_type, Unset):
@@ -84,8 +80,6 @@ class CreateSubgraphRequest:
     )
     if description is not UNSET:
       field_dict["description"] = description
-    if schema_extensions is not UNSET:
-      field_dict["schema_extensions"] = schema_extensions
     if subgraph_type is not UNSET:
       field_dict["subgraph_type"] = subgraph_type
     if metadata is not UNSET:
@@ -114,8 +108,6 @@ class CreateSubgraphRequest:
       return cast(None | str | Unset, data)
 
     description = _parse_description(d.pop("description", UNSET))
-
-    schema_extensions = cast(list[str], d.pop("schema_extensions", UNSET))
 
     _subgraph_type = d.pop("subgraph_type", UNSET)
     subgraph_type: SubgraphType | Unset
@@ -149,7 +141,6 @@ class CreateSubgraphRequest:
       name=name,
       display_name=display_name,
       description=description,
-      schema_extensions=schema_extensions,
       subgraph_type=subgraph_type,
       metadata=metadata,
       fork_parent=fork_parent,

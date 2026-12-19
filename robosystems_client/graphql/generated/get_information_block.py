@@ -84,7 +84,7 @@ class GetInformationBlockInformationBlockFacts(BaseModel):
   period_start: Optional[str] = Field(alias="periodStart")
   period_end: str = Field(alias="periodEnd")
   period_type: str = Field(alias="periodType")
-  unit: str
+  unit: Optional[str]
   fact_scope: str = Field(alias="factScope")
   fact_set_id: Optional[str] = Field(alias="factSetId")
   provenance: Optional[Any]

@@ -115,8 +115,7 @@ def sync_detailed(
 ) -> Response[ErrorResponse | OperationEnvelopeAssociationResponse]:
   """Create Mapping Association
 
-   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call; for bulk
-  AI-assisted mapping, which runs in the background, use the `auto-map-elements` operation (REST).
+   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call.
   Duplicate (from, to, type) tuples return 409. The target must be a leaf concept: a subtotal the
   statement sums from its children is refused (422). Map before you close: a new arc for an account
   with landed history in a closed month is refused (422), since the month's stamped statements were
@@ -135,9 +134,7 @@ def sync_detailed(
       body (CreateMappingAssociationOperation): Create one CoA → reporting-concept mapping edge.
 
           This is the iterative, AI-assisted craft path. Each call adds a single
-          association to the target mapping structure; for bulk AI-assisted
-          mapping, which runs in the background, use the `auto-map-elements`
-          operation (REST). Reject duplicates: if
+          association to the target mapping structure. Reject duplicates: if
           the (from, to, type) tuple already exists, the call returns 409.
 
   Raises:
@@ -170,8 +167,7 @@ def sync(
 ) -> ErrorResponse | OperationEnvelopeAssociationResponse | None:
   """Create Mapping Association
 
-   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call; for bulk
-  AI-assisted mapping, which runs in the background, use the `auto-map-elements` operation (REST).
+   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call.
   Duplicate (from, to, type) tuples return 409. The target must be a leaf concept: a subtotal the
   statement sums from its children is refused (422). Map before you close: a new arc for an account
   with landed history in a closed month is refused (422), since the month's stamped statements were
@@ -190,9 +186,7 @@ def sync(
       body (CreateMappingAssociationOperation): Create one CoA → reporting-concept mapping edge.
 
           This is the iterative, AI-assisted craft path. Each call adds a single
-          association to the target mapping structure; for bulk AI-assisted
-          mapping, which runs in the background, use the `auto-map-elements`
-          operation (REST). Reject duplicates: if
+          association to the target mapping structure. Reject duplicates: if
           the (from, to, type) tuple already exists, the call returns 409.
 
   Raises:
@@ -220,8 +214,7 @@ async def asyncio_detailed(
 ) -> Response[ErrorResponse | OperationEnvelopeAssociationResponse]:
   """Create Mapping Association
 
-   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call; for bulk
-  AI-assisted mapping, which runs in the background, use the `auto-map-elements` operation (REST).
+   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call.
   Duplicate (from, to, type) tuples return 409. The target must be a leaf concept: a subtotal the
   statement sums from its children is refused (422). Map before you close: a new arc for an account
   with landed history in a closed month is refused (422), since the month's stamped statements were
@@ -240,9 +233,7 @@ async def asyncio_detailed(
       body (CreateMappingAssociationOperation): Create one CoA → reporting-concept mapping edge.
 
           This is the iterative, AI-assisted craft path. Each call adds a single
-          association to the target mapping structure; for bulk AI-assisted
-          mapping, which runs in the background, use the `auto-map-elements`
-          operation (REST). Reject duplicates: if
+          association to the target mapping structure. Reject duplicates: if
           the (from, to, type) tuple already exists, the call returns 409.
 
   Raises:
@@ -273,8 +264,7 @@ async def asyncio(
 ) -> ErrorResponse | OperationEnvelopeAssociationResponse | None:
   """Create Mapping Association
 
-   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call; for bulk
-  AI-assisted mapping, which runs in the background, use the `auto-map-elements` operation (REST).
+   Link a chart-of-accounts element to a US GAAP reporting concept. One mapping edge per call.
   Duplicate (from, to, type) tuples return 409. The target must be a leaf concept: a subtotal the
   statement sums from its children is refused (422). Map before you close: a new arc for an account
   with landed history in a closed month is refused (422), since the month's stamped statements were
@@ -293,9 +283,7 @@ async def asyncio(
       body (CreateMappingAssociationOperation): Create one CoA → reporting-concept mapping edge.
 
           This is the iterative, AI-assisted craft path. Each call adds a single
-          association to the target mapping structure; for bulk AI-assisted
-          mapping, which runs in the background, use the `auto-map-elements`
-          operation (REST). Reject duplicates: if
+          association to the target mapping structure. Reject duplicates: if
           the (from, to, type) tuple already exists, the call returns 409.
 
   Raises:
