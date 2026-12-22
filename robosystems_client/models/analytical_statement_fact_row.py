@@ -18,7 +18,6 @@ class AnalyticalStatementFactRow:
   Attributes:
       qname (str):
       name (str):
-      canonical_concept (None | str | Unset):
       value (float | None | Unset):
       unit (None | str | Unset): The fact's unit, e.g. `USD` or `USD/shares`. A line a filer reports in two units (its
           own currency and a US-dollar translation) comes back once per unit.
@@ -30,7 +29,6 @@ class AnalyticalStatementFactRow:
 
   qname: str
   name: str
-  canonical_concept: None | str | Unset = UNSET
   value: float | None | Unset = UNSET
   unit: None | str | Unset = UNSET
   start_date: None | str | Unset = UNSET
@@ -43,12 +41,6 @@ class AnalyticalStatementFactRow:
     qname = self.qname
 
     name = self.name
-
-    canonical_concept: None | str | Unset
-    if isinstance(self.canonical_concept, Unset):
-      canonical_concept = UNSET
-    else:
-      canonical_concept = self.canonical_concept
 
     value: float | None | Unset
     if isinstance(self.value, Unset):
@@ -94,8 +86,6 @@ class AnalyticalStatementFactRow:
         "name": name,
       }
     )
-    if canonical_concept is not UNSET:
-      field_dict["canonical_concept"] = canonical_concept
     if value is not UNSET:
       field_dict["value"] = value
     if unit is not UNSET:
@@ -117,15 +107,6 @@ class AnalyticalStatementFactRow:
     qname = d.pop("qname")
 
     name = d.pop("name")
-
-    def _parse_canonical_concept(data: object) -> None | str | Unset:
-      if data is None:
-        return data
-      if isinstance(data, Unset):
-        return data
-      return cast(None | str | Unset, data)
-
-    canonical_concept = _parse_canonical_concept(d.pop("canonical_concept", UNSET))
 
     def _parse_value(data: object) -> float | None | Unset:
       if data is None:
@@ -184,7 +165,6 @@ class AnalyticalStatementFactRow:
     analytical_statement_fact_row = cls(
       qname=qname,
       name=name,
-      canonical_concept=canonical_concept,
       value=value,
       unit=unit,
       start_date=start_date,

@@ -82,7 +82,8 @@ def sync_detailed(
 ) -> Response[AuthResponse | ErrorResponse]:
   """Verify Email
 
-   Verify email address with token from email link. Returns JWT for auto-login.
+   Verify email address with token from email link, while signed in to the account. Without a session
+  for that account it returns 403 and the token stays usable. Returns a renewed JWT.
 
   Args:
       body (EmailVerificationRequest): Email verification request model.
@@ -113,7 +114,8 @@ def sync(
 ) -> AuthResponse | ErrorResponse | None:
   """Verify Email
 
-   Verify email address with token from email link. Returns JWT for auto-login.
+   Verify email address with token from email link, while signed in to the account. Without a session
+  for that account it returns 403 and the token stays usable. Returns a renewed JWT.
 
   Args:
       body (EmailVerificationRequest): Email verification request model.
@@ -139,7 +141,8 @@ async def asyncio_detailed(
 ) -> Response[AuthResponse | ErrorResponse]:
   """Verify Email
 
-   Verify email address with token from email link. Returns JWT for auto-login.
+   Verify email address with token from email link, while signed in to the account. Without a session
+  for that account it returns 403 and the token stays usable. Returns a renewed JWT.
 
   Args:
       body (EmailVerificationRequest): Email verification request model.
@@ -168,7 +171,8 @@ async def asyncio(
 ) -> AuthResponse | ErrorResponse | None:
   """Verify Email
 
-   Verify email address with token from email link. Returns JWT for auto-login.
+   Verify email address with token from email link, while signed in to the account. Without a session
+  for that account it returns 403 and the token stays usable. Returns a renewed JWT.
 
   Args:
       body (EmailVerificationRequest): Email verification request model.

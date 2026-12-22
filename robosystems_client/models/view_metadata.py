@@ -27,6 +27,12 @@ class ViewMetadata:
       period_end (None | str | Unset): Period end date
       truncated (bool | Unset): True when more facts matched than `limit` allowed. The returned facts are the most
           recent by period; narrow the filters or raise `limit` to see the rest. Default: False.
+      elements_not_found (list[str] | Unset): Requested elements and concepts that no returned fact is on, for any
+          entity or period asked for. Empty when the result was truncated, since the facts left out may have been on them.
+      fiscal_year_note (None | str | Unset): How `fiscal_year` was read for standardized (`rs-gaap`) elements, when
+          that can differ from the year the filing gives itself.
+      source_note (None | str | Unset): Set when a concept's values come from both sources, standardized rows and the
+          companies' own tags: what to check before comparing them.
       graph_freshness (GraphFreshness | None | Unset): On a ledger's graph, whether the graph is current with the
           books; null on shared repositories, which are not rebuilt from a ledger.
   """
@@ -38,6 +44,9 @@ class ViewMetadata:
   period_start: None | str | Unset = UNSET
   period_end: None | str | Unset = UNSET
   truncated: bool | Unset = False
+  elements_not_found: list[str] | Unset = UNSET
+  fiscal_year_note: None | str | Unset = UNSET
+  source_note: None | str | Unset = UNSET
   graph_freshness: GraphFreshness | None | Unset = UNSET
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -66,6 +75,22 @@ class ViewMetadata:
 
     truncated = self.truncated
 
+    elements_not_found: list[str] | Unset = UNSET
+    if not isinstance(self.elements_not_found, Unset):
+      elements_not_found = self.elements_not_found
+
+    fiscal_year_note: None | str | Unset
+    if isinstance(self.fiscal_year_note, Unset):
+      fiscal_year_note = UNSET
+    else:
+      fiscal_year_note = self.fiscal_year_note
+
+    source_note: None | str | Unset
+    if isinstance(self.source_note, Unset):
+      source_note = UNSET
+    else:
+      source_note = self.source_note
+
     graph_freshness: dict[str, Any] | None | Unset
     if isinstance(self.graph_freshness, Unset):
       graph_freshness = UNSET
@@ -90,6 +115,12 @@ class ViewMetadata:
       field_dict["period_end"] = period_end
     if truncated is not UNSET:
       field_dict["truncated"] = truncated
+    if elements_not_found is not UNSET:
+      field_dict["elements_not_found"] = elements_not_found
+    if fiscal_year_note is not UNSET:
+      field_dict["fiscal_year_note"] = fiscal_year_note
+    if source_note is not UNSET:
+      field_dict["source_note"] = source_note
     if graph_freshness is not UNSET:
       field_dict["graph_freshness"] = graph_freshness
 
@@ -128,6 +159,26 @@ class ViewMetadata:
 
     truncated = d.pop("truncated", UNSET)
 
+    elements_not_found = cast(list[str], d.pop("elements_not_found", UNSET))
+
+    def _parse_fiscal_year_note(data: object) -> None | str | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(None | str | Unset, data)
+
+    fiscal_year_note = _parse_fiscal_year_note(d.pop("fiscal_year_note", UNSET))
+
+    def _parse_source_note(data: object) -> None | str | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(None | str | Unset, data)
+
+    source_note = _parse_source_note(d.pop("source_note", UNSET))
+
     def _parse_graph_freshness(data: object) -> GraphFreshness | None | Unset:
       if data is None:
         return data
@@ -153,6 +204,9 @@ class ViewMetadata:
       period_start=period_start,
       period_end=period_end,
       truncated=truncated,
+      elements_not_found=elements_not_found,
+      fiscal_year_note=fiscal_year_note,
+      source_note=source_note,
       graph_freshness=graph_freshness,
     )
 
