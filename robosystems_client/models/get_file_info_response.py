@@ -23,7 +23,7 @@ class GetFileInfoResponse:
       graph_id (str): Graph database identifier
       table_id (str): Table identifier
       file_name (str): Original file name
-      file_format (str): File format (parquet, csv, etc.)
+      file_format (str): File format (parquet)
       size_bytes (int): File size in bytes
       upload_status (str): Current upload status
       upload_method (str): Upload method used

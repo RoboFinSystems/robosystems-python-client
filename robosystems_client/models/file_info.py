@@ -17,7 +17,7 @@ class FileInfo:
   Attributes:
       file_id (str): Unique file identifier
       file_name (str): Original file name
-      file_format (str): File format (parquet, csv, etc.)
+      file_format (str): File format (parquet)
       size_bytes (int): File size in bytes
       upload_status (str): Current upload status
       upload_method (str): Upload method used
