@@ -111,8 +111,11 @@ def sync_detailed(
 ) -> Response[ErrorResponse | OperationEnvelope]:
   """Index a Document
 
-   Create a document (omit `document_id`) or update one (provide it). Stored in PostgreSQL, synced to
-  OpenSearch for search.
+   Create a document (omit `document_id`) or update one (provide it). Stored in PostgreSQL with the
+  sections search reads. For a stored file, `search` turns its search on or off: on, its pages are
+  read in the background and the file counts as one document toward the plan's document limit; off,
+  its pages leave the search and it stops counting. Not available on a subgraph: store the document on
+  the parent graph.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -155,8 +158,11 @@ def sync(
 ) -> ErrorResponse | OperationEnvelope | None:
   """Index a Document
 
-   Create a document (omit `document_id`) or update one (provide it). Stored in PostgreSQL, synced to
-  OpenSearch for search.
+   Create a document (omit `document_id`) or update one (provide it). Stored in PostgreSQL with the
+  sections search reads. For a stored file, `search` turns its search on or off: on, its pages are
+  read in the background and the file counts as one document toward the plan's document limit; off,
+  its pages leave the search and it stops counting. Not available on a subgraph: store the document on
+  the parent graph.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -194,8 +200,11 @@ async def asyncio_detailed(
 ) -> Response[ErrorResponse | OperationEnvelope]:
   """Index a Document
 
-   Create a document (omit `document_id`) or update one (provide it). Stored in PostgreSQL, synced to
-  OpenSearch for search.
+   Create a document (omit `document_id`) or update one (provide it). Stored in PostgreSQL with the
+  sections search reads. For a stored file, `search` turns its search on or off: on, its pages are
+  read in the background and the file counts as one document toward the plan's document limit; off,
+  its pages leave the search and it stops counting. Not available on a subgraph: store the document on
+  the parent graph.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -236,8 +245,11 @@ async def asyncio(
 ) -> ErrorResponse | OperationEnvelope | None:
   """Index a Document
 
-   Create a document (omit `document_id`) or update one (provide it). Stored in PostgreSQL, synced to
-  OpenSearch for search.
+   Create a document (omit `document_id`) or update one (provide it). Stored in PostgreSQL with the
+  sections search reads. For a stored file, `search` turns its search on or off: on, its pages are
+  read in the background and the file counts as one document toward the plan's document limit; off,
+  its pages leave the search and it stops counting. Not available on a subgraph: store the document on
+  the parent graph.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.

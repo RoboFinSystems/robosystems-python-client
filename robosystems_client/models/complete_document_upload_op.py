@@ -20,12 +20,17 @@ class CompleteDocumentUploadOp:
       title (str): Document title
       tags (list[str] | None | Unset): Optional labels
       folder (None | str | Unset): Optional folder
+      search (bool | Unset): Index the file's pages for search. Off by default: the file is stored and read, not
+          searched, and does not count toward the plan's document limit. On, a PDF's text is read in the background, each
+          page becomes searchable, and **the file counts as one document toward that limit**. At the limit the file is
+          still stored, and is not indexed. Default: False.
   """
 
   upload_id: str
   title: str
   tags: list[str] | None | Unset = UNSET
   folder: None | str | Unset = UNSET
+  search: bool | Unset = False
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
@@ -48,6 +53,8 @@ class CompleteDocumentUploadOp:
     else:
       folder = self.folder
 
+    search = self.search
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -60,6 +67,8 @@ class CompleteDocumentUploadOp:
       field_dict["tags"] = tags
     if folder is not UNSET:
       field_dict["folder"] = folder
+    if search is not UNSET:
+      field_dict["search"] = search
 
     return field_dict
 
@@ -96,11 +105,14 @@ class CompleteDocumentUploadOp:
 
     folder = _parse_folder(d.pop("folder", UNSET))
 
+    search = d.pop("search", UNSET)
+
     complete_document_upload_op = cls(
       upload_id=upload_id,
       title=title,
       tags=tags,
       folder=folder,
+      search=search,
     )
 
     complete_document_upload_op.additional_properties = d

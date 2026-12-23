@@ -115,8 +115,9 @@ def sync_detailed(
   invoice) or a PNG or JPEG photo (a receipt). Returns an upload id and a presigned URL: PUT the file
   there with the same Content-Type (and Content-Length, if declared), then call `complete-document-
   upload`, which creates the document. Nothing is recorded until then, and an upload never completed
-  expires. A stored file is not indexed for search, does not count toward the plan's document limit,
-  and never changes once stored.
+  expires. A stored file never changes once stored. By default it is not indexed for search and does
+  not count toward the plan's document limit; `complete-document-upload` takes `search` to index it,
+  which is what makes it count.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -161,8 +162,9 @@ def sync(
   invoice) or a PNG or JPEG photo (a receipt). Returns an upload id and a presigned URL: PUT the file
   there with the same Content-Type (and Content-Length, if declared), then call `complete-document-
   upload`, which creates the document. Nothing is recorded until then, and an upload never completed
-  expires. A stored file is not indexed for search, does not count toward the plan's document limit,
-  and never changes once stored.
+  expires. A stored file never changes once stored. By default it is not indexed for search and does
+  not count toward the plan's document limit; `complete-document-upload` takes `search` to index it,
+  which is what makes it count.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -202,8 +204,9 @@ async def asyncio_detailed(
   invoice) or a PNG or JPEG photo (a receipt). Returns an upload id and a presigned URL: PUT the file
   there with the same Content-Type (and Content-Length, if declared), then call `complete-document-
   upload`, which creates the document. Nothing is recorded until then, and an upload never completed
-  expires. A stored file is not indexed for search, does not count toward the plan's document limit,
-  and never changes once stored.
+  expires. A stored file never changes once stored. By default it is not indexed for search and does
+  not count toward the plan's document limit; `complete-document-upload` takes `search` to index it,
+  which is what makes it count.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -246,8 +249,9 @@ async def asyncio(
   invoice) or a PNG or JPEG photo (a receipt). Returns an upload id and a presigned URL: PUT the file
   there with the same Content-Type (and Content-Length, if declared), then call `complete-document-
   upload`, which creates the document. Nothing is recorded until then, and an upload never completed
-  expires. A stored file is not indexed for search, does not count toward the plan's document limit,
-  and never changes once stored.
+  expires. A stored file never changes once stored. By default it is not indexed for search and does
+  not count toward the plan's document limit; `complete-document-upload` takes `search` to index it,
+  which is what makes it count.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.

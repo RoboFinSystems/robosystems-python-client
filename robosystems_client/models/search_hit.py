@@ -23,12 +23,19 @@ class SearchHit:
   same filer whose same section (and part) matched and were folded into
   this hit.
 
+  A hit whose `source_type` is `uploaded_file` is one page of a stored file
+  that was indexed for search: `page` is its page number,
+  `parent_document_id` the file's document, and the snippet is text read
+  from the uploaded file.
+
       Attributes:
           document_id (str):
           score (float):
           source_type (str):
           snippet (str):
           parent_document_id (None | str | Unset):
+          page (int | None | Unset): The page of the stored file this hit is, for an `uploaded_file` hit; absent
+              otherwise.
           part (int | Unset):  Default: 1.
           part_count (int | Unset):  Default: 1.
           next_document_id (None | str | Unset):
@@ -55,6 +62,7 @@ class SearchHit:
   source_type: str
   snippet: str
   parent_document_id: None | str | Unset = UNSET
+  page: int | None | Unset = UNSET
   part: int | Unset = 1
   part_count: int | Unset = 1
   next_document_id: None | str | Unset = UNSET
@@ -90,6 +98,12 @@ class SearchHit:
       parent_document_id = UNSET
     else:
       parent_document_id = self.parent_document_id
+
+    page: int | None | Unset
+    if isinstance(self.page, Unset):
+      page = UNSET
+    else:
+      page = self.page
 
     part = self.part
 
@@ -211,6 +225,8 @@ class SearchHit:
     )
     if parent_document_id is not UNSET:
       field_dict["parent_document_id"] = parent_document_id
+    if page is not UNSET:
+      field_dict["page"] = page
     if part is not UNSET:
       field_dict["part"] = part
     if part_count is not UNSET:
@@ -271,6 +287,15 @@ class SearchHit:
       return cast(None | str | Unset, data)
 
     parent_document_id = _parse_parent_document_id(d.pop("parent_document_id", UNSET))
+
+    def _parse_page(data: object) -> int | None | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(int | None | Unset, data)
+
+    page = _parse_page(d.pop("page", UNSET))
 
     part = d.pop("part", UNSET)
 
@@ -444,6 +469,7 @@ class SearchHit:
       source_type=source_type,
       snippet=snippet,
       parent_document_id=parent_document_id,
+      page=page,
       part=part,
       part_count=part_count,
       next_document_id=next_document_id,
