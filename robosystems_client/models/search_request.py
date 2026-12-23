@@ -24,12 +24,12 @@ class SearchRequest:
           disclosures, the element qname (us-gaap:GoodwillDisclosureTextBlock)
       element (None | str | Unset): Filter by XBRL element qname (e.g., us-gaap:Goodwill)
       source_type (None | str | Unset): Filter by source type (xbrl_textblock, narrative_section, ixbrl_disclosure,
-          uploaded_doc, connection_doc)
+          uploaded_doc, uploaded_file, connection_doc)
       fiscal_year (int | None | Unset): Filter by fiscal year
       date_from (None | str | Unset): Filter filings on or after date (YYYY-MM-DD)
       date_to (None | str | Unset): Filter filings on or before date (YYYY-MM-DD)
-      semantic (bool | Unset): Enable hybrid semantic search (BM25 + KNN). Default is BM25-only for speed. Default:
-          False.
+      semantic (bool | Unset): Enable hybrid search: keyword and vector similarity blended. Default is keyword-only
+          for speed. Default: False.
       group (bool | Unset): Fold hits from successive filings of the same filer and section into the best-ranked one;
           also_in_filings counts the others. Ignored when entity is set, where a filer's filing history is the point. A
           grouped page is drawn from the first 100 hits. Default: False.

@@ -111,7 +111,7 @@ def sync_detailed(
 ) -> Response[ErrorResponse | OperationEnvelope]:
   """Delete a Document
 
-   Delete a document from PostgreSQL and OpenSearch by id.
+   Delete a document and its searchable sections by id.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -151,7 +151,7 @@ def sync(
 ) -> ErrorResponse | OperationEnvelope | None:
   """Delete a Document
 
-   Delete a document from PostgreSQL and OpenSearch by id.
+   Delete a document and its searchable sections by id.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -186,7 +186,7 @@ async def asyncio_detailed(
 ) -> Response[ErrorResponse | OperationEnvelope]:
   """Delete a Document
 
-   Delete a document from PostgreSQL and OpenSearch by id.
+   Delete a document and its searchable sections by id.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -224,7 +224,7 @@ async def asyncio(
 ) -> ErrorResponse | OperationEnvelope | None:
   """Delete a Document
 
-   Delete a document from PostgreSQL and OpenSearch by id.
+   Delete a document and its searchable sections by id.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.

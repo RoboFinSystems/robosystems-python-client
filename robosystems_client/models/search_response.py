@@ -18,8 +18,8 @@ class SearchResponse:
   """Response model for document search.
 
   Attributes:
-      total (int): Matching documents before any grouping, as OpenSearch counts them (it stops counting at 10,000).
-          Not the number of distinct results a grouped search can page through.
+      total (int): Matching sections before any grouping. The count stops at 10,000, and a hybrid search counts the
+          candidates it ranked. Not the number of distinct results a grouped search can page through.
       hits (list[SearchHit]):
       query (str):
       graph_id (str):

@@ -115,6 +115,12 @@ def sync_detailed(
   size cap and hashed (SHA-256); a file that fails the check is discarded. Completing the same upload
   again returns the document it created. Returns the document.
 
+  With `search` set, the file is also indexed: a PDF's text is read in the background, each page
+  becomes searchable (`file.search` goes from `indexing` to `indexed`), and the file counts as one
+  document toward the plan's document limit. Left unset, the file is stored and read, not searched,
+  and does not count. At the limit the file is still stored and `file.search` reads `limit_reached`; a
+  scan or a photo has no text to index and reads `no_text`, and neither counts.
+
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
 
@@ -158,6 +164,12 @@ def sync(
   size cap and hashed (SHA-256); a file that fails the check is discarded. Completing the same upload
   again returns the document it created. Returns the document.
 
+  With `search` set, the file is also indexed: a PDF's text is read in the background, each page
+  becomes searchable (`file.search` goes from `indexing` to `indexed`), and the file counts as one
+  document toward the plan's document limit. Left unset, the file is stored and read, not searched,
+  and does not count. At the limit the file is still stored and `file.search` reads `limit_reached`; a
+  scan or a photo has no text to index and reads `no_text`, and neither counts.
+
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
 
@@ -195,6 +207,12 @@ async def asyncio_detailed(
    Store an uploaded file as a document. The uploaded bytes are checked against the file's type and
   size cap and hashed (SHA-256); a file that fails the check is discarded. Completing the same upload
   again returns the document it created. Returns the document.
+
+  With `search` set, the file is also indexed: a PDF's text is read in the background, each page
+  becomes searchable (`file.search` goes from `indexing` to `indexed`), and the file counts as one
+  document toward the plan's document limit. Left unset, the file is stored and read, not searched,
+  and does not count. At the limit the file is still stored and `file.search` reads `limit_reached`; a
+  scan or a photo has no text to index and reads `no_text`, and neither counts.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -236,6 +254,12 @@ async def asyncio(
    Store an uploaded file as a document. The uploaded bytes are checked against the file's type and
   size cap and hashed (SHA-256); a file that fails the check is discarded. Completing the same upload
   again returns the document it created. Returns the document.
+
+  With `search` set, the file is also indexed: a PDF's text is read in the background, each page
+  becomes searchable (`file.search` goes from `indexing` to `indexed`), and the file counts as one
+  document toward the plan's document limit. Left unset, the file is stored and read, not searched,
+  and does not count. At the limit the file is still stored and `file.search` reads `limit_reached`; a
+  scan or a photo has no text to index and reads `no_text`, and neither counts.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.

@@ -24,6 +24,9 @@ class IndexDocumentOp:
           tags (list[str] | None | Unset): Optional labels
           folder (None | str | Unset): Optional folder
           external_id (None | str | Unset): Upsert key (create): re-indexing the same id replaces
+          search (bool | None | Unset): For a stored file (update only): turn its search on or off. On, its pages are read
+              in the background and the file counts toward the plan's document limit; off, its pages leave the search and it
+              stops counting.
   """
 
   document_id: None | str | Unset = UNSET
@@ -32,6 +35,7 @@ class IndexDocumentOp:
   tags: list[str] | None | Unset = UNSET
   folder: None | str | Unset = UNSET
   external_id: None | str | Unset = UNSET
+  search: bool | None | Unset = UNSET
 
   def to_dict(self) -> dict[str, Any]:
     document_id: None | str | Unset
@@ -73,6 +77,12 @@ class IndexDocumentOp:
     else:
       external_id = self.external_id
 
+    search: bool | None | Unset
+    if isinstance(self.search, Unset):
+      search = UNSET
+    else:
+      search = self.search
+
     field_dict: dict[str, Any] = {}
 
     field_dict.update({})
@@ -88,6 +98,8 @@ class IndexDocumentOp:
       field_dict["folder"] = folder
     if external_id is not UNSET:
       field_dict["external_id"] = external_id
+    if search is not UNSET:
+      field_dict["search"] = search
 
     return field_dict
 
@@ -157,6 +169,15 @@ class IndexDocumentOp:
 
     external_id = _parse_external_id(d.pop("external_id", UNSET))
 
+    def _parse_search(data: object) -> bool | None | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(bool | None | Unset, data)
+
+    search = _parse_search(d.pop("search", UNSET))
+
     index_document_op = cls(
       document_id=document_id,
       title=title,
@@ -164,6 +185,7 @@ class IndexDocumentOp:
       tags=tags,
       folder=folder,
       external_id=external_id,
+      search=search,
     )
 
     return index_document_op

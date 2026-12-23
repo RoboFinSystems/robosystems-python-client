@@ -22,6 +22,8 @@ class DocumentSection:
           source_type (str):
           content (str):
           parent_document_id (None | str | Unset):
+          page (int | None | Unset): The page of the stored file this section is, when its `source_type` is
+              `uploaded_file`; absent otherwise.
           part (int | Unset):  Default: 1.
           part_count (int | Unset):  Default: 1.
           next_document_id (None | str | Unset):
@@ -49,6 +51,7 @@ class DocumentSection:
   source_type: str
   content: str
   parent_document_id: None | str | Unset = UNSET
+  page: int | None | Unset = UNSET
   part: int | Unset = 1
   part_count: int | Unset = 1
   next_document_id: None | str | Unset = UNSET
@@ -85,6 +88,12 @@ class DocumentSection:
       parent_document_id = UNSET
     else:
       parent_document_id = self.parent_document_id
+
+    page: int | None | Unset
+    if isinstance(self.page, Unset):
+      page = UNSET
+    else:
+      page = self.page
 
     part = self.part
 
@@ -212,6 +221,8 @@ class DocumentSection:
     )
     if parent_document_id is not UNSET:
       field_dict["parent_document_id"] = parent_document_id
+    if page is not UNSET:
+      field_dict["page"] = page
     if part is not UNSET:
       field_dict["part"] = part
     if part_count is not UNSET:
@@ -274,6 +285,15 @@ class DocumentSection:
       return cast(None | str | Unset, data)
 
     parent_document_id = _parse_parent_document_id(d.pop("parent_document_id", UNSET))
+
+    def _parse_page(data: object) -> int | None | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(int | None | Unset, data)
+
+    page = _parse_page(d.pop("page", UNSET))
 
     part = d.pop("part", UNSET)
 
@@ -456,6 +476,7 @@ class DocumentSection:
       source_type=source_type,
       content=content,
       parent_document_id=parent_document_id,
+      page=page,
       part=part,
       part_count=part_count,
       next_document_id=next_document_id,
