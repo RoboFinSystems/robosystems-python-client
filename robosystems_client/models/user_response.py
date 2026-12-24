@@ -29,6 +29,8 @@ class UserResponse:
       name (None | str | Unset): User's display name
       email (None | str | Unset): User's email address
       email_verified (bool | Unset): Whether user's email is verified Default: False.
+      pending_email (None | str | Unset): A new address waiting for confirmation. Set on the response to the update
+          that asked for the change; `email` stays the current address until the link sent to the new one is opened.
       accounts (list[AccountInfo] | Unset): User's authentication accounts
   """
 
@@ -36,6 +38,7 @@ class UserResponse:
   name: None | str | Unset = UNSET
   email: None | str | Unset = UNSET
   email_verified: bool | Unset = False
+  pending_email: None | str | Unset = UNSET
   accounts: list[AccountInfo] | Unset = UNSET
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -55,6 +58,12 @@ class UserResponse:
       email = self.email
 
     email_verified = self.email_verified
+
+    pending_email: None | str | Unset
+    if isinstance(self.pending_email, Unset):
+      pending_email = UNSET
+    else:
+      pending_email = self.pending_email
 
     accounts: list[dict[str, Any]] | Unset = UNSET
     if not isinstance(self.accounts, Unset):
@@ -76,6 +85,8 @@ class UserResponse:
       field_dict["email"] = email
     if email_verified is not UNSET:
       field_dict["email_verified"] = email_verified
+    if pending_email is not UNSET:
+      field_dict["pending_email"] = pending_email
     if accounts is not UNSET:
       field_dict["accounts"] = accounts
 
@@ -108,6 +119,15 @@ class UserResponse:
 
     email_verified = d.pop("email_verified", UNSET)
 
+    def _parse_pending_email(data: object) -> None | str | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(None | str | Unset, data)
+
+    pending_email = _parse_pending_email(d.pop("pending_email", UNSET))
+
     _accounts = d.pop("accounts", UNSET)
     accounts: list[AccountInfo] | Unset = UNSET
     if _accounts is not UNSET:
@@ -122,6 +142,7 @@ class UserResponse:
       name=name,
       email=email,
       email_verified=email_verified,
+      pending_email=pending_email,
       accounts=accounts,
     )
 

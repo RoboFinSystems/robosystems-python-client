@@ -97,12 +97,23 @@ def sync_detailed(
 ) -> Response[ErrorResponse | UserResponse]:
   """Update User Profile
 
+   Update the signed-in user's name or email address. Takes a signed-in session; an API key is answered
+  with 401.
+
+  Changing `email` needs a fresh proof in the same request (`reauth_password` or `reauth_assertion`)
+  and does not take effect at once. The new address is returned as `pending_email` and a confirmation
+  link is sent to it; `email` stays the current address, which keeps working for sign-in and password
+  reset, until that link is opened while signed in to the account. A notice goes to the current
+  address. A second request replaces the first, and its link stops working. On a deployment that runs
+  without email verification the address changes at once and `pending_email` is not set.
+
   Args:
       body (UpdateUserRequest): Request model for updating user profile.
 
           Changing `email` re-authenticates: a fresh proof (password re-entry or a
           `mgmt`-flow passkey assertion) must accompany the request, exactly as
           passkey enrollment and removal require. Name-only updates need no proof.
+          The new address takes effect once the link sent to it is confirmed.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -130,12 +141,23 @@ def sync(
 ) -> ErrorResponse | UserResponse | None:
   """Update User Profile
 
+   Update the signed-in user's name or email address. Takes a signed-in session; an API key is answered
+  with 401.
+
+  Changing `email` needs a fresh proof in the same request (`reauth_password` or `reauth_assertion`)
+  and does not take effect at once. The new address is returned as `pending_email` and a confirmation
+  link is sent to it; `email` stays the current address, which keeps working for sign-in and password
+  reset, until that link is opened while signed in to the account. A notice goes to the current
+  address. A second request replaces the first, and its link stops working. On a deployment that runs
+  without email verification the address changes at once and `pending_email` is not set.
+
   Args:
       body (UpdateUserRequest): Request model for updating user profile.
 
           Changing `email` re-authenticates: a fresh proof (password re-entry or a
           `mgmt`-flow passkey assertion) must accompany the request, exactly as
           passkey enrollment and removal require. Name-only updates need no proof.
+          The new address takes effect once the link sent to it is confirmed.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -158,12 +180,23 @@ async def asyncio_detailed(
 ) -> Response[ErrorResponse | UserResponse]:
   """Update User Profile
 
+   Update the signed-in user's name or email address. Takes a signed-in session; an API key is answered
+  with 401.
+
+  Changing `email` needs a fresh proof in the same request (`reauth_password` or `reauth_assertion`)
+  and does not take effect at once. The new address is returned as `pending_email` and a confirmation
+  link is sent to it; `email` stays the current address, which keeps working for sign-in and password
+  reset, until that link is opened while signed in to the account. A notice goes to the current
+  address. A second request replaces the first, and its link stops working. On a deployment that runs
+  without email verification the address changes at once and `pending_email` is not set.
+
   Args:
       body (UpdateUserRequest): Request model for updating user profile.
 
           Changing `email` re-authenticates: a fresh proof (password re-entry or a
           `mgmt`-flow passkey assertion) must accompany the request, exactly as
           passkey enrollment and removal require. Name-only updates need no proof.
+          The new address takes effect once the link sent to it is confirmed.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -189,12 +222,23 @@ async def asyncio(
 ) -> ErrorResponse | UserResponse | None:
   """Update User Profile
 
+   Update the signed-in user's name or email address. Takes a signed-in session; an API key is answered
+  with 401.
+
+  Changing `email` needs a fresh proof in the same request (`reauth_password` or `reauth_assertion`)
+  and does not take effect at once. The new address is returned as `pending_email` and a confirmation
+  link is sent to it; `email` stays the current address, which keeps working for sign-in and password
+  reset, until that link is opened while signed in to the account. A notice goes to the current
+  address. A second request replaces the first, and its link stops working. On a deployment that runs
+  without email verification the address changes at once and `pending_email` is not set.
+
   Args:
       body (UpdateUserRequest): Request model for updating user profile.
 
           Changing `email` re-authenticates: a fresh proof (password re-entry or a
           `mgmt`-flow passkey assertion) must accompany the request, exactly as
           passkey enrollment and removal require. Name-only updates need no proof.
+          The new address takes effect once the link sent to it is confirmed.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

@@ -26,6 +26,9 @@ class SetReportMappingRequest:
       rules (list[MappingRule]):
       ties (list[MappingTie] | Unset):
       suggested_by (None | str | Unset): Who or what proposed the mapping.
+      replace_reviewed (bool | Unset): Replace the company's mapping for the framework when a person has reviewed it.
+          Set it false to have the call refused instead, with nothing changed: for a caller that drafts mappings with
+          nobody watching. A draft is replaced either way. Default: True.
   """
 
   entity_id: str
@@ -33,6 +36,7 @@ class SetReportMappingRequest:
   rules: list[MappingRule]
   ties: list[MappingTie] | Unset = UNSET
   suggested_by: None | str | Unset = UNSET
+  replace_reviewed: bool | Unset = True
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
@@ -58,6 +62,8 @@ class SetReportMappingRequest:
     else:
       suggested_by = self.suggested_by
 
+    replace_reviewed = self.replace_reviewed
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -71,6 +77,8 @@ class SetReportMappingRequest:
       field_dict["ties"] = ties
     if suggested_by is not UNSET:
       field_dict["suggested_by"] = suggested_by
+    if replace_reviewed is not UNSET:
+      field_dict["replace_reviewed"] = replace_reviewed
 
     return field_dict
 
@@ -109,12 +117,15 @@ class SetReportMappingRequest:
 
     suggested_by = _parse_suggested_by(d.pop("suggested_by", UNSET))
 
+    replace_reviewed = d.pop("replace_reviewed", UNSET)
+
     set_report_mapping_request = cls(
       entity_id=entity_id,
       target_taxonomy_id=target_taxonomy_id,
       rules=rules,
       ties=ties,
       suggested_by=suggested_by,
+      replace_reviewed=replace_reviewed,
     )
 
     set_report_mapping_request.additional_properties = d

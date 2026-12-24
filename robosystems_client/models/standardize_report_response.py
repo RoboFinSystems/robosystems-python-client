@@ -13,6 +13,7 @@ if TYPE_CHECKING:
   from ..models.framework_line import FrameworkLine
   from ..models.metric_skipped import MetricSkipped
   from ..models.metric_value import MetricValue
+  from ..models.replaced_standardized_report import ReplacedStandardizedReport
   from ..models.standardization_check import StandardizationCheck
   from ..models.standardize_report_response_coverage import (
     StandardizeReportResponseCoverage,
@@ -44,15 +45,19 @@ class StandardizeReportResponse:
           them.
       left (list[UnaccountedValue] | Unset): Face values the mapping does not account for.
       problems (list[str] | Unset):
-      warnings (list[str] | Unset): Lines mapped or tied to that the received report itself does not foot. The result
-          is still stored; the weak point is named.
+      warnings (list[str] | Unset): Lines mapped or tied to that the received report itself does not foot, and a note
+          when no primary statement was identified, so `left` was not checked. The result is still stored; the weak point
+          is named.
       metrics (list[MetricValue] | Unset): The framework's metrics computed over the stored values for the period.
           Empty on a dry run and when nothing was stored.
       metrics_skipped (list[MetricSkipped] | Unset): Metrics not computed, each with the inputs it lacks.
       periods (list[StandardizedPeriod] | Unset): Each earlier period standardized with it (see `all_periods`): its
           lines, checks, coverage, what the mapping leaves, problems and warnings, and when stored its metrics. A check on
           a statement the period does not state is left out.
-      replaced_report_ids (list[str] | Unset):
+      replaced_report_ids (list[str] | Unset): The standardized report this one replaced: the company's earlier one
+          for the same period and framework. On a dry run, the one a store would replace.
+      replaced (list[ReplacedStandardizedReport] | Unset): The same reports, each with the mapping it was made through
+          and whether that mapping had been reviewed.
   """
 
   dry_run: bool
@@ -75,6 +80,7 @@ class StandardizeReportResponse:
   metrics_skipped: list[MetricSkipped] | Unset = UNSET
   periods: list[StandardizedPeriod] | Unset = UNSET
   replaced_report_ids: list[str] | Unset = UNSET
+  replaced: list[ReplacedStandardizedReport] | Unset = UNSET
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
@@ -164,6 +170,13 @@ class StandardizeReportResponse:
     if not isinstance(self.replaced_report_ids, Unset):
       replaced_report_ids = self.replaced_report_ids
 
+    replaced: list[dict[str, Any]] | Unset = UNSET
+    if not isinstance(self.replaced, Unset):
+      replaced = []
+      for replaced_item_data in self.replaced:
+        replaced_item = replaced_item_data.to_dict()
+        replaced.append(replaced_item)
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -202,6 +215,8 @@ class StandardizeReportResponse:
       field_dict["periods"] = periods
     if replaced_report_ids is not UNSET:
       field_dict["replaced_report_ids"] = replaced_report_ids
+    if replaced is not UNSET:
+      field_dict["replaced"] = replaced
 
     return field_dict
 
@@ -210,6 +225,7 @@ class StandardizeReportResponse:
     from ..models.framework_line import FrameworkLine
     from ..models.metric_skipped import MetricSkipped
     from ..models.metric_value import MetricValue
+    from ..models.replaced_standardized_report import ReplacedStandardizedReport
     from ..models.standardization_check import StandardizationCheck
     from ..models.standardize_report_response_coverage import (
       StandardizeReportResponseCoverage,
@@ -325,6 +341,15 @@ class StandardizeReportResponse:
 
     replaced_report_ids = cast(list[str], d.pop("replaced_report_ids", UNSET))
 
+    _replaced = d.pop("replaced", UNSET)
+    replaced: list[ReplacedStandardizedReport] | Unset = UNSET
+    if _replaced is not UNSET:
+      replaced = []
+      for replaced_item_data in _replaced:
+        replaced_item = ReplacedStandardizedReport.from_dict(replaced_item_data)
+
+        replaced.append(replaced_item)
+
     standardize_report_response = cls(
       dry_run=dry_run,
       source_report_id=source_report_id,
@@ -346,6 +371,7 @@ class StandardizeReportResponse:
       metrics_skipped=metrics_skipped,
       periods=periods,
       replaced_report_ids=replaced_report_ids,
+      replaced=replaced,
     )
 
     standardize_report_response.additional_properties = d

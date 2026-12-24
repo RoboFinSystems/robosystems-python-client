@@ -22,7 +22,9 @@ class CreateViewRequest:
       elements (list[str] | Unset): Element qnames (e.g., 'us-gaap:Assets'). Can combine with canonical_concepts.
       canonical_concepts (list[str] | Unset): Plain concept names (e.g., 'revenue', 'net_income'). Each is answered
           from the standardized (`rs-gaap`) rows, and from the company's own tags where it has no standardized value;
-          `source` on each fact says which. An unknown name is refused with the list of names. Shared repositories only.
+          `source` on each fact says which. A name that is not a concept's own (`sales`, `capex`) is matched to the
+          closest concept, and `metadata.concept_matches` says what it was read as; a name that matches none closely is
+          refused with the closest concepts and the list of names. Shared repositories only.
       periods (list[str] | Unset): Period end dates (YYYY-MM-DD format)
       entity (None | str | Unset): Filter by entity ticker, CIK, or name
       entities (list[str] | Unset): Filter by multiple entity tickers (e.g., ['NVDA', 'AAPL'])
@@ -32,9 +34,13 @@ class CreateViewRequest:
           standardized (`rs-gaap`) value asked for without `form` uses the calendar year its fiscal year ends in, which
           can be one later than the filer's own name for it when the year ends in January or February. Shared repositories
           only.
-      fiscal_period (None | str | Unset): Filter by fiscal period (e.g., 'FY', 'Q1', 'Q2', 'Q3'). Shared repositories
+      fiscal_period (None | str | Unset): Filter by fiscal period (e.g., 'FY', 'Q1', 'Q2', 'Q3'). Without form,
+          'Q1TTM' to 'Q4TTM' return the trailing twelve months to that quarter's end for standardized income statement and
+          cash flow lines, and 'TTM' returns them at every quarter's end; 'Q4TTM' is the fiscal year. Shared repositories
           only.
-      period_type (None | str | Unset): Filter by period type: 'annual', 'quarterly', or 'instant'
+      period_type (None | str | Unset): Filter by period type: 'annual', 'quarterly' (a fiscal quarter: a duration of
+          80 to 119 days, so a quarter of sixteen or seventeen weeks is one; another span of that length is returned with
+          its dates unless a quarter ends the same day), or 'instant'
       include_summary (bool | Unset): Include summary statistics per element. An element reported in more than one
           unit has none. Default: False.
       limit (int | Unset): Maximum facts to return. Applied after deduplication and sorting, so truncation keeps the

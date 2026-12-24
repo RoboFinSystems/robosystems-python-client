@@ -53,8 +53,10 @@ class IngestReportResponse:
       dimensional_facts_not_loaded (int | Unset): Breakdown values left in the stored file and not loaded: one
           reported as nil, or a second statement of a value already loaded. Default: 0.
       replaced_report_ids (list[str] | Unset): Earlier ingests for the same entity, period end and kind, now replaced.
+          On a dry run, the ones a load would replace.
       stale_standardized_report_ids (list[str] | Unset): Standardized reports made from a report this ingest replaced.
-          They keep the values of the replaced report until it is standardized again.
+          They keep the values of the replaced report until it is standardized again. On a dry run, the ones a load would
+          leave so.
       unplaced_concepts (list[str] | Unset): Library concepts with a value that no section places, for a report sent
           as rows. Their values load, but appear on no statement or table.
       conforms_to_library (bool | None | Unset): For a report sent as rows: true when its balance sheet and income

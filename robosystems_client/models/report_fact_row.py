@@ -27,8 +27,9 @@ class ReportFactRow:
       end (datetime.date): The date the value is as of, or the last day of its period.
       start (datetime.date | None | Unset): The first day of the period; omit for a balance at a date.
       unit (None | str | Unset): A currency code (`USD`), `shares` or `pure`. Required for a number.
-      decimals (int | None | Unset): Precision of the number: `0` to the unit, `-3` to the thousand, `2` to the cent.
-          Totals are checked to this precision.
+      decimals (int | None | Unset): Precision of the number, never its scale: `0` to the unit, `-3` to the thousand,
+          `2` to the cent. The value itself goes in full units, so one sent with `-6` must be a whole number of millions;
+          one that is not is refused. Totals are checked to this precision.
       source (None | str | Unset): Where the value was read from: the document, then `#page=3` for a PDF or
           `#sheet=BS&cell=B10` for a workbook, with `&label=` and the line's wording when useful. Kept on the fact.
       dims (ReportFactRowDims | Unset): For a value that belongs to a column or a breakdown: axis qname to member

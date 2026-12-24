@@ -24,10 +24,11 @@ class UpdateUserRequest:
   Changing `email` re-authenticates: a fresh proof (password re-entry or a
   `mgmt`-flow passkey assertion) must accompany the request, exactly as
   passkey enrollment and removal require. Name-only updates need no proof.
+  The new address takes effect once the link sent to it is confirmed.
 
       Attributes:
           name (None | str | Unset): User's display name
-          email (None | str | Unset): User's email address
+          email (None | str | Unset): New email address; held as pending until it is confirmed
           reauth_password (None | str | Unset): Password re-entry, required to change email for a password-holding account
           reauth_assertion (None | Unset | UpdateUserRequestReauthAssertionType0): A fresh mgmt-flow passkey assertion,
               required to change email for a passkey-only account

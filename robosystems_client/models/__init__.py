@@ -91,6 +91,7 @@ from .compute_forecast_response import ComputeForecastResponse
 from .compute_metrics_request import ComputeMetricsRequest
 from .compute_metrics_response import ComputeMetricsResponse
 from .computed_metric_lite import ComputedMetricLite
+from .concept_match import ConceptMatch
 from .confirm_mapping_association_operation import ConfirmMappingAssociationOperation
 from .connection_lite import ConnectionLite
 from .connection_options_response import ConnectionOptionsResponse
@@ -1119,6 +1120,7 @@ from .rendering_lite import RenderingLite
 from .rendering_period_lite import RenderingPeriodLite
 from .rendering_row_lite import RenderingRowLite
 from .reopen_period_operation import ReopenPeriodOperation
+from .replaced_standardized_report import ReplacedStandardizedReport
 from .report_concept_row import ReportConceptRow
 from .report_departure import ReportDeparture
 from .report_departure_kind import ReportDepartureKind
@@ -1126,6 +1128,7 @@ from .report_fact_row import ReportFactRow
 from .report_fact_row_dims import ReportFactRowDims
 from .report_fact_row_typed_dims import ReportFactRowTypedDims
 from .report_line_row import ReportLineRow
+from .report_mapping_ref import ReportMappingRef
 from .report_mapping_response import ReportMappingResponse
 from .report_response import ReportResponse
 from .report_response_rule_summary_type_0 import ReportResponseRuleSummaryType0
@@ -1493,6 +1496,7 @@ __all__ = (
   "ComputeForecastResponse",
   "ComputeMetricsRequest",
   "ComputeMetricsResponse",
+  "ConceptMatch",
   "ConfirmMappingAssociationOperation",
   "ConnectionLite",
   "ConnectionOptionsResponse",
@@ -2141,6 +2145,7 @@ __all__ = (
   "RenderingPeriodLite",
   "RenderingRowLite",
   "ReopenPeriodOperation",
+  "ReplacedStandardizedReport",
   "ReportConceptRow",
   "ReportDeparture",
   "ReportDepartureKind",
@@ -2148,6 +2153,7 @@ __all__ = (
   "ReportFactRowDims",
   "ReportFactRowTypedDims",
   "ReportLineRow",
+  "ReportMappingRef",
   "ReportMappingResponse",
   "ReportResponse",
   "ReportResponseRuleSummaryType0",

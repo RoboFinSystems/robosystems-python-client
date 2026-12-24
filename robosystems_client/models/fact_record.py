@@ -32,8 +32,8 @@ class FactRecord:
           month closed; null otherwise. A live read of the books (live-financial-statement) can differ from it once a
           mapping is reclassified after the close.
       stamped_at (None | str | Unset): When the close stamped the value (ISO 8601); set with 'as_closed'.
-      concept (None | str | Unset): The entry of `canonical_concepts` this value answers; null for a value asked for
-          by element.
+      concept (None | str | Unset): The concept this value answers, as `canonical_concepts` asked for it or as the
+          name given there was matched; null for a value asked for by element.
       source (None | str | Unset): Shared repositories only. 'standardized' for a value on a standardized (`rs-gaap`)
           row, 'filed' for the figure as the company tagged it.
       rows_added (list[str] | None | Unset): The standardized rows summed into this value, when it is more than one.

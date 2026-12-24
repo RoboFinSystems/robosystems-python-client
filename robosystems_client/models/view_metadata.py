@@ -9,6 +9,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+  from ..models.concept_match import ConceptMatch
   from ..models.graph_freshness import GraphFreshness
 
 
@@ -29,6 +30,8 @@ class ViewMetadata:
           recent by period; narrow the filters or raise `limit` to see the rest. Default: False.
       elements_not_found (list[str] | Unset): Requested elements and concepts that no returned fact is on, for any
           entity or period asked for. Empty when the result was truncated, since the facts left out may have been on them.
+      concept_matches (list[ConceptMatch] | Unset): One entry for each name in `canonical_concepts` that is not a
+          concept's own: the concept it was read as. Empty when every name was a concept.
       fiscal_year_note (None | str | Unset): How `fiscal_year` was read for standardized (`rs-gaap`) elements, when
           that can differ from the year the filing gives itself.
       source_note (None | str | Unset): Set when a concept's values come from both sources, standardized rows and the
@@ -45,6 +48,7 @@ class ViewMetadata:
   period_end: None | str | Unset = UNSET
   truncated: bool | Unset = False
   elements_not_found: list[str] | Unset = UNSET
+  concept_matches: list[ConceptMatch] | Unset = UNSET
   fiscal_year_note: None | str | Unset = UNSET
   source_note: None | str | Unset = UNSET
   graph_freshness: GraphFreshness | None | Unset = UNSET
@@ -78,6 +82,13 @@ class ViewMetadata:
     elements_not_found: list[str] | Unset = UNSET
     if not isinstance(self.elements_not_found, Unset):
       elements_not_found = self.elements_not_found
+
+    concept_matches: list[dict[str, Any]] | Unset = UNSET
+    if not isinstance(self.concept_matches, Unset):
+      concept_matches = []
+      for concept_matches_item_data in self.concept_matches:
+        concept_matches_item = concept_matches_item_data.to_dict()
+        concept_matches.append(concept_matches_item)
 
     fiscal_year_note: None | str | Unset
     if isinstance(self.fiscal_year_note, Unset):
@@ -117,6 +128,8 @@ class ViewMetadata:
       field_dict["truncated"] = truncated
     if elements_not_found is not UNSET:
       field_dict["elements_not_found"] = elements_not_found
+    if concept_matches is not UNSET:
+      field_dict["concept_matches"] = concept_matches
     if fiscal_year_note is not UNSET:
       field_dict["fiscal_year_note"] = fiscal_year_note
     if source_note is not UNSET:
@@ -128,6 +141,7 @@ class ViewMetadata:
 
   @classmethod
   def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+    from ..models.concept_match import ConceptMatch
     from ..models.graph_freshness import GraphFreshness
 
     d = dict(src_dict)
@@ -160,6 +174,15 @@ class ViewMetadata:
     truncated = d.pop("truncated", UNSET)
 
     elements_not_found = cast(list[str], d.pop("elements_not_found", UNSET))
+
+    _concept_matches = d.pop("concept_matches", UNSET)
+    concept_matches: list[ConceptMatch] | Unset = UNSET
+    if _concept_matches is not UNSET:
+      concept_matches = []
+      for concept_matches_item_data in _concept_matches:
+        concept_matches_item = ConceptMatch.from_dict(concept_matches_item_data)
+
+        concept_matches.append(concept_matches_item)
 
     def _parse_fiscal_year_note(data: object) -> None | str | Unset:
       if data is None:
@@ -205,6 +228,7 @@ class ViewMetadata:
       period_end=period_end,
       truncated=truncated,
       elements_not_found=elements_not_found,
+      concept_matches=concept_matches,
       fiscal_year_note=fiscal_year_note,
       source_note=source_note,
       graph_freshness=graph_freshness,

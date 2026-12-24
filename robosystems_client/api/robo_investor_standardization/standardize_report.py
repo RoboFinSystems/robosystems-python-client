@@ -117,12 +117,19 @@ def sync_detailed(
   signed sum of the reported lines mapped to it; a framework total is computed from the framework's
   own calculation arcs. Checked before anything is stored: no reported line is counted inside another
   the framework adds to it, the framework's identities hold, each total the company reported ties to
-  the one computed, and every value on the face of the report is accounted for or listed. A check
-  allows the rounding the report's own values state. In a statement the period does not state, a line
-  with no reported value is not available, never zero. A result that passes is stored as a second
-  report on the company, in the framework's names, each fact naming the received facts it was made
-  from. The framework's metrics are computed over the stored values in the same call, for each period
-  stored, and returned.
+  the one computed, and every value on the face of the report is accounted for or listed. The face is
+  the report's primary statements, known by their type or, in a filing, by their titles; where none is
+  found a warning says the first and last of these were not checked. A check allows the rounding the
+  report's own values state. In a statement the period does not state, a line with no reported value
+  is not available, never zero. A result that passes is stored as a second report on the company, in
+  the framework's names, each fact naming the received facts it was made from. The framework's metrics
+  are computed over the stored values in the same call, for each period stored, and returned; a dry
+  run stores nothing and returns none. The company keeps one standardized report for a period and
+  framework: a store replaces the earlier one and names it in `replaced`, with the mapping version it
+  was made through and whether that version has been reviewed, before or after the report was made; a
+  dry run names what a store would replace. Set `replace_reviewed` to false to have the call refused
+  with HTTP 409 when that earlier report was made through a reviewed mapping, with the report named
+  and nothing changed.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -166,12 +173,19 @@ def sync(
   signed sum of the reported lines mapped to it; a framework total is computed from the framework's
   own calculation arcs. Checked before anything is stored: no reported line is counted inside another
   the framework adds to it, the framework's identities hold, each total the company reported ties to
-  the one computed, and every value on the face of the report is accounted for or listed. A check
-  allows the rounding the report's own values state. In a statement the period does not state, a line
-  with no reported value is not available, never zero. A result that passes is stored as a second
-  report on the company, in the framework's names, each fact naming the received facts it was made
-  from. The framework's metrics are computed over the stored values in the same call, for each period
-  stored, and returned.
+  the one computed, and every value on the face of the report is accounted for or listed. The face is
+  the report's primary statements, known by their type or, in a filing, by their titles; where none is
+  found a warning says the first and last of these were not checked. A check allows the rounding the
+  report's own values state. In a statement the period does not state, a line with no reported value
+  is not available, never zero. A result that passes is stored as a second report on the company, in
+  the framework's names, each fact naming the received facts it was made from. The framework's metrics
+  are computed over the stored values in the same call, for each period stored, and returned; a dry
+  run stores nothing and returns none. The company keeps one standardized report for a period and
+  framework: a store replaces the earlier one and names it in `replaced`, with the mapping version it
+  was made through and whether that version has been reviewed, before or after the report was made; a
+  dry run names what a store would replace. Set `replace_reviewed` to false to have the call refused
+  with HTTP 409 when that earlier report was made through a reviewed mapping, with the report named
+  and nothing changed.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -210,12 +224,19 @@ async def asyncio_detailed(
   signed sum of the reported lines mapped to it; a framework total is computed from the framework's
   own calculation arcs. Checked before anything is stored: no reported line is counted inside another
   the framework adds to it, the framework's identities hold, each total the company reported ties to
-  the one computed, and every value on the face of the report is accounted for or listed. A check
-  allows the rounding the report's own values state. In a statement the period does not state, a line
-  with no reported value is not available, never zero. A result that passes is stored as a second
-  report on the company, in the framework's names, each fact naming the received facts it was made
-  from. The framework's metrics are computed over the stored values in the same call, for each period
-  stored, and returned.
+  the one computed, and every value on the face of the report is accounted for or listed. The face is
+  the report's primary statements, known by their type or, in a filing, by their titles; where none is
+  found a warning says the first and last of these were not checked. A check allows the rounding the
+  report's own values state. In a statement the period does not state, a line with no reported value
+  is not available, never zero. A result that passes is stored as a second report on the company, in
+  the framework's names, each fact naming the received facts it was made from. The framework's metrics
+  are computed over the stored values in the same call, for each period stored, and returned; a dry
+  run stores nothing and returns none. The company keeps one standardized report for a period and
+  framework: a store replaces the earlier one and names it in `replaced`, with the mapping version it
+  was made through and whether that version has been reviewed, before or after the report was made; a
+  dry run names what a store would replace. Set `replace_reviewed` to false to have the call refused
+  with HTTP 409 when that earlier report was made through a reviewed mapping, with the report named
+  and nothing changed.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -257,12 +278,19 @@ async def asyncio(
   signed sum of the reported lines mapped to it; a framework total is computed from the framework's
   own calculation arcs. Checked before anything is stored: no reported line is counted inside another
   the framework adds to it, the framework's identities hold, each total the company reported ties to
-  the one computed, and every value on the face of the report is accounted for or listed. A check
-  allows the rounding the report's own values state. In a statement the period does not state, a line
-  with no reported value is not available, never zero. A result that passes is stored as a second
-  report on the company, in the framework's names, each fact naming the received facts it was made
-  from. The framework's metrics are computed over the stored values in the same call, for each period
-  stored, and returned.
+  the one computed, and every value on the face of the report is accounted for or listed. The face is
+  the report's primary statements, known by their type or, in a filing, by their titles; where none is
+  found a warning says the first and last of these were not checked. A check allows the rounding the
+  report's own values state. In a statement the period does not state, a line with no reported value
+  is not available, never zero. A result that passes is stored as a second report on the company, in
+  the framework's names, each fact naming the received facts it was made from. The framework's metrics
+  are computed over the stored values in the same call, for each period stored, and returned; a dry
+  run stores nothing and returns none. The company keeps one standardized report for a period and
+  framework: a store replaces the earlier one and names it in `replaced`, with the mapping version it
+  was made through and whether that version has been reviewed, before or after the report was made; a
+  dry run names what a store would replace. Set `replace_reviewed` to false to have the call refused
+  with HTTP 409 when that earlier report was made through a reviewed mapping, with the report named
+  and nothing changed.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
