@@ -133,12 +133,25 @@ def sync_detailed(
    Available: `analyst` (natural-language questions over the graph — curated financial reads,
   documents, memory, and read-only Cypher; RAG retrieval is one of its capabilities, not a separate
   operator; `cypher` is accepted as its former name), `mapping` (Chart of Accounts → rs-gaap mapping,
-  roboledger graphs only) and `author` (makes the change a request asks for, such as metric and
-  forecast blocks, counterparties, memories, draft reports and inbox classifications, through writes
-  that are reversible or wait on a person's step; needs write access to the graph). `GET
-  /v1/graphs/{graph_id}/operator` lists what is registered. The run executes on the background worker:
-  the default answer is 202 with the operation's `_links` (stream, status, cancel); `?mode=sync` waits
-  up to 50s and answers 200 with the result.
+  roboledger graphs only), `author` (makes the change a request asks for, such as metric and forecast
+  blocks, counterparties, memories, draft reports and inbox classifications, through writes that are
+  reversible or wait on a person's step; needs write access to the graph), `standardize` (maps a
+  received report into a framework; takes `report_id` and `target_taxonomy_id` in `context`;
+  roboinvestor graphs only) and `report-reader` (reads a stored PDF's statements into a received
+  report; takes `document_id` in `context`; roboinvestor graphs only). Neither of those two stores
+  over a person's work unless the request says to. `standardize` is refused, before any model call,
+  for a company whose mapping into the framework has been reviewed, or whose standardized report for
+  the period was made through a reviewed mapping; `replace_reviewed: true` in `context` lets a draft
+  that holds its checks take their place. `report-reader` does not load a reading over a report the
+  company already has for the same period end and kind: the run completes with `outcome:
+  would_replace` and the report named, after the model calls that read the document;
+  `replace_existing: true` in `context` loads it in that report's place. A run that replaces anything
+  names it in its result (`replaced_mappings`, `replaced_standardized_reports`, `replaced_report_ids`,
+  `stale_standardized_report_ids`). A run started again after its worker stopped finishes with what
+  its first attempt stored and says so (`resumed`). `GET /v1/graphs/{graph_id}/operator` lists what is
+  registered. The run executes on the background worker: the default answer is 202 with the
+  operation's `_links` (stream, status, cancel); `?mode=sync` waits up to 50s and answers 200 with the
+  result.
 
   Args:
       graph_id (str):
@@ -184,12 +197,25 @@ def sync(
    Available: `analyst` (natural-language questions over the graph — curated financial reads,
   documents, memory, and read-only Cypher; RAG retrieval is one of its capabilities, not a separate
   operator; `cypher` is accepted as its former name), `mapping` (Chart of Accounts → rs-gaap mapping,
-  roboledger graphs only) and `author` (makes the change a request asks for, such as metric and
-  forecast blocks, counterparties, memories, draft reports and inbox classifications, through writes
-  that are reversible or wait on a person's step; needs write access to the graph). `GET
-  /v1/graphs/{graph_id}/operator` lists what is registered. The run executes on the background worker:
-  the default answer is 202 with the operation's `_links` (stream, status, cancel); `?mode=sync` waits
-  up to 50s and answers 200 with the result.
+  roboledger graphs only), `author` (makes the change a request asks for, such as metric and forecast
+  blocks, counterparties, memories, draft reports and inbox classifications, through writes that are
+  reversible or wait on a person's step; needs write access to the graph), `standardize` (maps a
+  received report into a framework; takes `report_id` and `target_taxonomy_id` in `context`;
+  roboinvestor graphs only) and `report-reader` (reads a stored PDF's statements into a received
+  report; takes `document_id` in `context`; roboinvestor graphs only). Neither of those two stores
+  over a person's work unless the request says to. `standardize` is refused, before any model call,
+  for a company whose mapping into the framework has been reviewed, or whose standardized report for
+  the period was made through a reviewed mapping; `replace_reviewed: true` in `context` lets a draft
+  that holds its checks take their place. `report-reader` does not load a reading over a report the
+  company already has for the same period end and kind: the run completes with `outcome:
+  would_replace` and the report named, after the model calls that read the document;
+  `replace_existing: true` in `context` loads it in that report's place. A run that replaces anything
+  names it in its result (`replaced_mappings`, `replaced_standardized_reports`, `replaced_report_ids`,
+  `stale_standardized_report_ids`). A run started again after its worker stopped finishes with what
+  its first attempt stored and says so (`resumed`). `GET /v1/graphs/{graph_id}/operator` lists what is
+  registered. The run executes on the background worker: the default answer is 202 with the
+  operation's `_links` (stream, status, cancel); `?mode=sync` waits up to 50s and answers 200 with the
+  result.
 
   Args:
       graph_id (str):
@@ -230,12 +256,25 @@ async def asyncio_detailed(
    Available: `analyst` (natural-language questions over the graph — curated financial reads,
   documents, memory, and read-only Cypher; RAG retrieval is one of its capabilities, not a separate
   operator; `cypher` is accepted as its former name), `mapping` (Chart of Accounts → rs-gaap mapping,
-  roboledger graphs only) and `author` (makes the change a request asks for, such as metric and
-  forecast blocks, counterparties, memories, draft reports and inbox classifications, through writes
-  that are reversible or wait on a person's step; needs write access to the graph). `GET
-  /v1/graphs/{graph_id}/operator` lists what is registered. The run executes on the background worker:
-  the default answer is 202 with the operation's `_links` (stream, status, cancel); `?mode=sync` waits
-  up to 50s and answers 200 with the result.
+  roboledger graphs only), `author` (makes the change a request asks for, such as metric and forecast
+  blocks, counterparties, memories, draft reports and inbox classifications, through writes that are
+  reversible or wait on a person's step; needs write access to the graph), `standardize` (maps a
+  received report into a framework; takes `report_id` and `target_taxonomy_id` in `context`;
+  roboinvestor graphs only) and `report-reader` (reads a stored PDF's statements into a received
+  report; takes `document_id` in `context`; roboinvestor graphs only). Neither of those two stores
+  over a person's work unless the request says to. `standardize` is refused, before any model call,
+  for a company whose mapping into the framework has been reviewed, or whose standardized report for
+  the period was made through a reviewed mapping; `replace_reviewed: true` in `context` lets a draft
+  that holds its checks take their place. `report-reader` does not load a reading over a report the
+  company already has for the same period end and kind: the run completes with `outcome:
+  would_replace` and the report named, after the model calls that read the document;
+  `replace_existing: true` in `context` loads it in that report's place. A run that replaces anything
+  names it in its result (`replaced_mappings`, `replaced_standardized_reports`, `replaced_report_ids`,
+  `stale_standardized_report_ids`). A run started again after its worker stopped finishes with what
+  its first attempt stored and says so (`resumed`). `GET /v1/graphs/{graph_id}/operator` lists what is
+  registered. The run executes on the background worker: the default answer is 202 with the
+  operation's `_links` (stream, status, cancel); `?mode=sync` waits up to 50s and answers 200 with the
+  result.
 
   Args:
       graph_id (str):
@@ -279,12 +318,25 @@ async def asyncio(
    Available: `analyst` (natural-language questions over the graph — curated financial reads,
   documents, memory, and read-only Cypher; RAG retrieval is one of its capabilities, not a separate
   operator; `cypher` is accepted as its former name), `mapping` (Chart of Accounts → rs-gaap mapping,
-  roboledger graphs only) and `author` (makes the change a request asks for, such as metric and
-  forecast blocks, counterparties, memories, draft reports and inbox classifications, through writes
-  that are reversible or wait on a person's step; needs write access to the graph). `GET
-  /v1/graphs/{graph_id}/operator` lists what is registered. The run executes on the background worker:
-  the default answer is 202 with the operation's `_links` (stream, status, cancel); `?mode=sync` waits
-  up to 50s and answers 200 with the result.
+  roboledger graphs only), `author` (makes the change a request asks for, such as metric and forecast
+  blocks, counterparties, memories, draft reports and inbox classifications, through writes that are
+  reversible or wait on a person's step; needs write access to the graph), `standardize` (maps a
+  received report into a framework; takes `report_id` and `target_taxonomy_id` in `context`;
+  roboinvestor graphs only) and `report-reader` (reads a stored PDF's statements into a received
+  report; takes `document_id` in `context`; roboinvestor graphs only). Neither of those two stores
+  over a person's work unless the request says to. `standardize` is refused, before any model call,
+  for a company whose mapping into the framework has been reviewed, or whose standardized report for
+  the period was made through a reviewed mapping; `replace_reviewed: true` in `context` lets a draft
+  that holds its checks take their place. `report-reader` does not load a reading over a report the
+  company already has for the same period end and kind: the run completes with `outcome:
+  would_replace` and the report named, after the model calls that read the document;
+  `replace_existing: true` in `context` loads it in that report's place. A run that replaces anything
+  names it in its result (`replaced_mappings`, `replaced_standardized_reports`, `replaced_report_ids`,
+  `stale_standardized_report_ids`). A run started again after its worker stopped finishes with what
+  its first attempt stored and says so (`resumed`). `GET /v1/graphs/{graph_id}/operator` lists what is
+  registered. The run executes on the background worker: the default answer is 202 with the
+  operation's `_links` (stream, status, cancel); `?mode=sync` waits up to 50s and answers 200 with the
+  result.
 
   Args:
       graph_id (str):

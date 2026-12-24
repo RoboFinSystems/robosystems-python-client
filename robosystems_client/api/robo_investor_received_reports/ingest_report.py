@@ -124,11 +124,14 @@ def sync_detailed(
   total foots to its terms, and total assets equal total liabilities and equity. A report that fails
   is refused with each reason and nothing is loaded. One that passes is stored as the record of what
   was received, and its facts become queryable from every holding in the company. A second ingest for
-  the same entity, period end and kind replaces the first. Set `dry_run` to run the checks and see
-  what would load without writing. A value that belongs to a column or a breakdown (a fund, a segment)
-  loads as a fact tied to the axis and member it names, beside the totals, so a report stated wholly
-  in columns, such as a government's statements, loads whole. `check_breakdowns` foots each column as
-  well as the totals.
+  the same entity, period end and kind replaces the first, and the result names the report replaced
+  (`replaced_report_ids`) and the standardized reports made from it (`stale_standardized_report_ids`).
+  Set `replace_existing` to false to have that ingest refused with HTTP 409 instead, with the earlier
+  report named and nothing changed. Set `dry_run` to run the checks and see what would load, and what
+  it would replace, without writing. A value that belongs to a column or a breakdown (a fund, a
+  segment) loads as a fact tied to the axis and member it names, beside the totals, so a report stated
+  wholly in columns, such as a government's statements, loads whole. `check_breakdowns` foots each
+  column as well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -188,11 +191,14 @@ def sync(
   total foots to its terms, and total assets equal total liabilities and equity. A report that fails
   is refused with each reason and nothing is loaded. One that passes is stored as the record of what
   was received, and its facts become queryable from every holding in the company. A second ingest for
-  the same entity, period end and kind replaces the first. Set `dry_run` to run the checks and see
-  what would load without writing. A value that belongs to a column or a breakdown (a fund, a segment)
-  loads as a fact tied to the axis and member it names, beside the totals, so a report stated wholly
-  in columns, such as a government's statements, loads whole. `check_breakdowns` foots each column as
-  well as the totals.
+  the same entity, period end and kind replaces the first, and the result names the report replaced
+  (`replaced_report_ids`) and the standardized reports made from it (`stale_standardized_report_ids`).
+  Set `replace_existing` to false to have that ingest refused with HTTP 409 instead, with the earlier
+  report named and nothing changed. Set `dry_run` to run the checks and see what would load, and what
+  it would replace, without writing. A value that belongs to a column or a breakdown (a fund, a
+  segment) loads as a fact tied to the axis and member it names, beside the totals, so a report stated
+  wholly in columns, such as a government's statements, loads whole. `check_breakdowns` foots each
+  column as well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -247,11 +253,14 @@ async def asyncio_detailed(
   total foots to its terms, and total assets equal total liabilities and equity. A report that fails
   is refused with each reason and nothing is loaded. One that passes is stored as the record of what
   was received, and its facts become queryable from every holding in the company. A second ingest for
-  the same entity, period end and kind replaces the first. Set `dry_run` to run the checks and see
-  what would load without writing. A value that belongs to a column or a breakdown (a fund, a segment)
-  loads as a fact tied to the axis and member it names, beside the totals, so a report stated wholly
-  in columns, such as a government's statements, loads whole. `check_breakdowns` foots each column as
-  well as the totals.
+  the same entity, period end and kind replaces the first, and the result names the report replaced
+  (`replaced_report_ids`) and the standardized reports made from it (`stale_standardized_report_ids`).
+  Set `replace_existing` to false to have that ingest refused with HTTP 409 instead, with the earlier
+  report named and nothing changed. Set `dry_run` to run the checks and see what would load, and what
+  it would replace, without writing. A value that belongs to a column or a breakdown (a fund, a
+  segment) loads as a fact tied to the axis and member it names, beside the totals, so a report stated
+  wholly in columns, such as a government's statements, loads whole. `check_breakdowns` foots each
+  column as well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -309,11 +318,14 @@ async def asyncio(
   total foots to its terms, and total assets equal total liabilities and equity. A report that fails
   is refused with each reason and nothing is loaded. One that passes is stored as the record of what
   was received, and its facts become queryable from every holding in the company. A second ingest for
-  the same entity, period end and kind replaces the first. Set `dry_run` to run the checks and see
-  what would load without writing. A value that belongs to a column or a breakdown (a fund, a segment)
-  loads as a fact tied to the axis and member it names, beside the totals, so a report stated wholly
-  in columns, such as a government's statements, loads whole. `check_breakdowns` foots each column as
-  well as the totals.
+  the same entity, period end and kind replaces the first, and the result names the report replaced
+  (`replaced_report_ids`) and the standardized reports made from it (`stale_standardized_report_ids`).
+  Set `replace_existing` to false to have that ingest refused with HTTP 409 instead, with the earlier
+  report named and nothing changed. Set `dry_run` to run the checks and see what would load, and what
+  it would replace, without writing. A value that belongs to a column or a breakdown (a fund, a
+  segment) loads as a fact tied to the axis and member it names, beside the totals, so a report stated
+  wholly in columns, such as a government's statements, loads whole. `check_breakdowns` foots each
+  column as well as the totals.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.

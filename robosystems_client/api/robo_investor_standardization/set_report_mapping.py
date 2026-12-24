@@ -119,7 +119,11 @@ def sync_detailed(
   A framework line with no terms says why: the company has none, or states it somewhere not read yet.
   `ties` name the totals the company reported that the framework also computes, which must agree.
   Setting a mapping again replaces the company's earlier one for the framework and counts its version
-  up. A version is a draft until a person reviews it (`review-report-mapping`).
+  up; the new version has a new `mapping_id` and the earlier id no longer names a mapping. A version
+  is a draft until a person reviews it (`review-report-mapping`). The result names the mapping
+  replaced, whether it had been reviewed and the standardized reports made through it (`replaced`).
+  Set `replace_reviewed` to false to have the call refused with HTTP 409 when the earlier mapping has
+  been reviewed, with that mapping named and nothing changed.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -165,7 +169,11 @@ def sync(
   A framework line with no terms says why: the company has none, or states it somewhere not read yet.
   `ties` name the totals the company reported that the framework also computes, which must agree.
   Setting a mapping again replaces the company's earlier one for the framework and counts its version
-  up. A version is a draft until a person reviews it (`review-report-mapping`).
+  up; the new version has a new `mapping_id` and the earlier id no longer names a mapping. A version
+  is a draft until a person reviews it (`review-report-mapping`). The result names the mapping
+  replaced, whether it had been reviewed and the standardized reports made through it (`replaced`).
+  Set `replace_reviewed` to false to have the call refused with HTTP 409 when the earlier mapping has
+  been reviewed, with that mapping named and nothing changed.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -206,7 +214,11 @@ async def asyncio_detailed(
   A framework line with no terms says why: the company has none, or states it somewhere not read yet.
   `ties` name the totals the company reported that the framework also computes, which must agree.
   Setting a mapping again replaces the company's earlier one for the framework and counts its version
-  up. A version is a draft until a person reviews it (`review-report-mapping`).
+  up; the new version has a new `mapping_id` and the earlier id no longer names a mapping. A version
+  is a draft until a person reviews it (`review-report-mapping`). The result names the mapping
+  replaced, whether it had been reviewed and the standardized reports made through it (`replaced`).
+  Set `replace_reviewed` to false to have the call refused with HTTP 409 when the earlier mapping has
+  been reviewed, with that mapping named and nothing changed.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -250,7 +262,11 @@ async def asyncio(
   A framework line with no terms says why: the company has none, or states it somewhere not read yet.
   `ties` name the totals the company reported that the framework also computes, which must agree.
   Setting a mapping again replaces the company's earlier one for the framework and counts its version
-  up. A version is a draft until a person reviews it (`review-report-mapping`).
+  up; the new version has a new `mapping_id` and the earlier id no longer names a mapping. A version
+  is a draft until a person reviews it (`review-report-mapping`). The result names the mapping
+  replaced, whether it had been reviewed and the standardized reports made through it (`replaced`).
+  Set `replace_reviewed` to false to have the call refused with HTTP 409 when the earlier mapping has
+  been reviewed, with that mapping named and nothing changed.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.

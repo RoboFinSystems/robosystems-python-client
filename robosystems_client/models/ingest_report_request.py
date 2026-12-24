@@ -47,11 +47,14 @@ class IngestReportRequest:
               members beneath it (a total column against its parts), and a value with no name on a typed axis against the
               values that have one.
           record_footing_differences (bool | Unset): Load a report whose only failures are totals that differ from the
-              terms its calculation lists. For a filing taken as filed, whose own arithmetic is the filer's. Each such total
-              is then a failed check on the section it is in (`totals_failed`), so the report loads and says where it is
-              broken. Every other check still refuses, a balance sheet that does not balance and members that do not sum
-              included. Default: False.
+              terms its calculation lists. For a filing taken as filed, by name (`filing`) or as an uploaded file
+              (`upload_id`), whose own arithmetic is the filer's. Each such total is then a failed check on the section it is
+              in (`totals_failed`), so the report loads and says where it is broken. Every other check still refuses, a
+              balance sheet that does not balance and members that do not sum included. Default: False.
           dry_run (bool | Unset): Check the report and say what would load, without writing anything. Default: False.
+          replace_existing (bool | Unset): Replace the report the entity already holds for the same period end and kind.
+              Set it false to have the report refused instead, with nothing changed: for a caller that loads reports with
+              nobody watching. Default: True.
   """
 
   entity_id: str
@@ -66,6 +69,7 @@ class IngestReportRequest:
   sum_member_axes: list[str] | Unset = UNSET
   record_footing_differences: bool | Unset = False
   dry_run: bool | Unset = False
+  replace_existing: bool | Unset = True
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
@@ -126,6 +130,8 @@ class IngestReportRequest:
 
     dry_run = self.dry_run
 
+    replace_existing = self.replace_existing
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -155,6 +161,8 @@ class IngestReportRequest:
       field_dict["record_footing_differences"] = record_footing_differences
     if dry_run is not UNSET:
       field_dict["dry_run"] = dry_run
+    if replace_existing is not UNSET:
+      field_dict["replace_existing"] = replace_existing
 
     return field_dict
 
@@ -246,6 +254,8 @@ class IngestReportRequest:
 
     dry_run = d.pop("dry_run", UNSET)
 
+    replace_existing = d.pop("replace_existing", UNSET)
+
     ingest_report_request = cls(
       entity_id=entity_id,
       holon=holon,
@@ -259,6 +269,7 @@ class IngestReportRequest:
       sum_member_axes=sum_member_axes,
       record_footing_differences=record_footing_differences,
       dry_run=dry_run,
+      replace_existing=replace_existing,
     )
 
     ingest_report_request.additional_properties = d

@@ -16,9 +16,9 @@ class DocumentLimits:
   """Knowledge-base document usage against the tier's cap.
 
   Attributes:
-      current_count (int): Uploaded documents currently stored for this graph
+      current_count (int): Documents counted against the cap: text documents, plus stored files whose search is on
       approaching_limit (bool): Whether approaching document limit (>80%)
-      max_documents (int | None | Unset): Maximum uploaded documents for this tier (null when uncapped)
+      max_documents (int | None | Unset): Maximum counted documents for this tier (null when uncapped)
   """
 
   current_count: int

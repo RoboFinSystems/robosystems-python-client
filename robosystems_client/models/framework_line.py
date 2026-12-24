@@ -18,7 +18,9 @@ class FrameworkLine:
       element (str): The framework element's qname.
       kind (str): `line` (filled by the mapping) or `total`.
       status (str): How the value was reached, or why there is none: `mapped`, `computed`, `remainder`, `none
-          reported`, `not read yet`, `not stated`, `no rule`, or `not available: needs …`.
+          reported` (the rule says the company has none, in a statement the period states), `not read yet` (the rule names
+          no reported line), `not stated` (the period does not state the statement and not every reported line of the rule
+          has a value), `no rule`, or `not available: needs …`.
       name (None | str | Unset): Its label.
       value (float | None | Unset): Null when the value is not available.
   """

@@ -97,7 +97,8 @@ def sync_detailed(
 
   Args:
       graph_id (str):
-      operator_type (str): Operator type identifier: 'analyst', 'mapping' or 'author'
+      operator_type (str): Operator type identifier, as `GET /v1/graphs/{graph_id}/operator`
+          lists it: for example `analyst` or `report-reader`
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -129,7 +130,8 @@ def sync(
 
   Args:
       graph_id (str):
-      operator_type (str): Operator type identifier: 'analyst', 'mapping' or 'author'
+      operator_type (str): Operator type identifier, as `GET /v1/graphs/{graph_id}/operator`
+          lists it: for example `analyst` or `report-reader`
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -156,7 +158,8 @@ async def asyncio_detailed(
 
   Args:
       graph_id (str):
-      operator_type (str): Operator type identifier: 'analyst', 'mapping' or 'author'
+      operator_type (str): Operator type identifier, as `GET /v1/graphs/{graph_id}/operator`
+          lists it: for example `analyst` or `report-reader`
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -186,7 +189,8 @@ async def asyncio(
 
   Args:
       graph_id (str):
-      operator_type (str): Operator type identifier: 'analyst', 'mapping' or 'author'
+      operator_type (str): Operator type identifier, as `GET /v1/graphs/{graph_id}/operator`
+          lists it: for example `analyst` or `report-reader`
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

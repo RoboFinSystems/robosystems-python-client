@@ -27,12 +27,18 @@ class StandardizeReportRequest:
           precision most of the period's values state, and to 1 where none says. A check allows half of it for each value
           summed.
       face_sections (list[str] | Unset): Names of the report's primary statements, for a report whose sections do not
-          say which they are.
+          say which they are. A section typed as a statement, or titled as one the way a filing's are, is found without
+          being named. With no primary statement found, `coverage` and `left` are empty and a warning says they were not
+          checked.
       store_with_failures (bool | Unset): Store the result even when a check fails. Default: False.
       all_periods (bool | Unset): Also standardize each earlier period the report states, into the same stored report,
           one column per period. An earlier period is kept when the mapping fills at least one of the framework's
           statements whole; its checks are returned and do not stop the report being stored. Default: False.
       dry_run (bool | Unset): Check and report, storing nothing. Default: False.
+      replace_reviewed (bool | Unset): Replace the standardized report the company already has for the period and
+          framework when it was made through a reviewed mapping. Set it false to have the call refused instead, with
+          nothing changed: for a caller that standardizes with nobody watching. A report made through a draft is replaced
+          either way. Default: True.
   """
 
   report_id: str
@@ -45,6 +51,7 @@ class StandardizeReportRequest:
   store_with_failures: bool | Unset = False
   all_periods: bool | Unset = False
   dry_run: bool | Unset = False
+  replace_reviewed: bool | Unset = True
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
@@ -90,6 +97,8 @@ class StandardizeReportRequest:
 
     dry_run = self.dry_run
 
+    replace_reviewed = self.replace_reviewed
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -114,6 +123,8 @@ class StandardizeReportRequest:
       field_dict["all_periods"] = all_periods
     if dry_run is not UNSET:
       field_dict["dry_run"] = dry_run
+    if replace_reviewed is not UNSET:
+      field_dict["replace_reviewed"] = replace_reviewed
 
     return field_dict
 
@@ -184,6 +195,8 @@ class StandardizeReportRequest:
 
     dry_run = d.pop("dry_run", UNSET)
 
+    replace_reviewed = d.pop("replace_reviewed", UNSET)
+
     standardize_report_request = cls(
       report_id=report_id,
       mapping_id=mapping_id,
@@ -195,6 +208,7 @@ class StandardizeReportRequest:
       store_with_failures=store_with_failures,
       all_periods=all_periods,
       dry_run=dry_run,
+      replace_reviewed=replace_reviewed,
     )
 
     standardize_report_request.additional_properties = d

@@ -43,6 +43,11 @@ def _parse_response(
 
     return response_400
 
+  if response.status_code == 409:
+    response_409 = ErrorResponse.from_dict(response.json())
+
+    return response_409
+
   if response.status_code == 422:
     response_422 = ErrorResponse.from_dict(response.json())
 
@@ -82,8 +87,12 @@ def sync_detailed(
 ) -> Response[AuthResponse | ErrorResponse]:
   """Verify Email
 
-   Verify email address with token from email link, while signed in to the account. Without a session
-  for that account it returns 403 and the token stays usable. Returns a renewed JWT.
+   Verify an email address with the token from an email link, while signed in to the account. Without a
+  session for that account it returns 403 and the token stays usable. Returns a renewed JWT.
+
+  The link sent for a requested email change is confirmed here too: the account moves to the new
+  address, verified, and a notice goes to the address it left. If another account has taken the
+  address in the meantime it returns 409, the account keeps its address and the link stops working.
 
   Args:
       body (EmailVerificationRequest): Email verification request model.
@@ -114,8 +123,12 @@ def sync(
 ) -> AuthResponse | ErrorResponse | None:
   """Verify Email
 
-   Verify email address with token from email link, while signed in to the account. Without a session
-  for that account it returns 403 and the token stays usable. Returns a renewed JWT.
+   Verify an email address with the token from an email link, while signed in to the account. Without a
+  session for that account it returns 403 and the token stays usable. Returns a renewed JWT.
+
+  The link sent for a requested email change is confirmed here too: the account moves to the new
+  address, verified, and a notice goes to the address it left. If another account has taken the
+  address in the meantime it returns 409, the account keeps its address and the link stops working.
 
   Args:
       body (EmailVerificationRequest): Email verification request model.
@@ -141,8 +154,12 @@ async def asyncio_detailed(
 ) -> Response[AuthResponse | ErrorResponse]:
   """Verify Email
 
-   Verify email address with token from email link, while signed in to the account. Without a session
-  for that account it returns 403 and the token stays usable. Returns a renewed JWT.
+   Verify an email address with the token from an email link, while signed in to the account. Without a
+  session for that account it returns 403 and the token stays usable. Returns a renewed JWT.
+
+  The link sent for a requested email change is confirmed here too: the account moves to the new
+  address, verified, and a notice goes to the address it left. If another account has taken the
+  address in the meantime it returns 409, the account keeps its address and the link stops working.
 
   Args:
       body (EmailVerificationRequest): Email verification request model.
@@ -171,8 +188,12 @@ async def asyncio(
 ) -> AuthResponse | ErrorResponse | None:
   """Verify Email
 
-   Verify email address with token from email link, while signed in to the account. Without a session
-  for that account it returns 403 and the token stays usable. Returns a renewed JWT.
+   Verify an email address with the token from an email link, while signed in to the account. Without a
+  session for that account it returns 403 and the token stays usable. Returns a renewed JWT.
+
+  The link sent for a requested email change is confirmed here too: the account moves to the new
+  address, verified, and a notice goes to the address it left. If another account has taken the
+  address in the meantime it returns 409, the account keeps its address and the link stops working.
 
   Args:
       body (EmailVerificationRequest): Email verification request model.

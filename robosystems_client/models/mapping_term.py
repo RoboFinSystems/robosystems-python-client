@@ -17,7 +17,9 @@ class MappingTerm:
 
   Attributes:
       element (str): The as-reported element's qname.
-      weight (float | Unset): 1 adds, -1 subtracts. Never 0. Default: 1.0.
+      weight (float | Unset): 1 adds, -1 subtracts. Never 0. It applies to the value as the report states it.
+          `information-block` shows a `negated` row with its sign reversed, so take a line's direction from the block's
+          calculation weights, not from the sign a negated row is shown with. Default: 1.0.
   """
 
   element: str
