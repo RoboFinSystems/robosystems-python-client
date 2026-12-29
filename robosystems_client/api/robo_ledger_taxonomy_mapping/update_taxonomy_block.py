@@ -125,7 +125,8 @@ def sync_detailed(
   landed history in a closed month, or a `balance_type` / `period_type` / `trait` change on such an
   account, is refused (422, `protected_facts`) naming the months to reopen first. An envelope that
   removes an account's arc and adds one on the same primary statement moves it: a reclassification,
-  allowed.
+  allowed. The Received Reports vocabulary is refused (422): it holds what received reports brought
+  and changes when a report is loaded, replaced or deleted.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -139,6 +140,10 @@ def sync_detailed(
           row itself. The delta lists mutate atoms incrementally — the validator
           re-runs every create-time check across the projected post-update
           state before anything commits.
+
+          Each list is bounded as the create request's are: 5,000 elements, 100
+          structures, 20,000 associations and 500 rules per list. A larger change
+          is sent as several updates.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -182,7 +187,8 @@ def sync(
   landed history in a closed month, or a `balance_type` / `period_type` / `trait` change on such an
   account, is refused (422, `protected_facts`) naming the months to reopen first. An envelope that
   removes an account's arc and adds one on the same primary statement moves it: a reclassification,
-  allowed.
+  allowed. The Received Reports vocabulary is refused (422): it holds what received reports brought
+  and changes when a report is loaded, replaced or deleted.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -196,6 +202,10 @@ def sync(
           row itself. The delta lists mutate atoms incrementally — the validator
           re-runs every create-time check across the projected post-update
           state before anything commits.
+
+          Each list is bounded as the create request's are: 5,000 elements, 100
+          structures, 20,000 associations and 500 rules per list. A larger change
+          is sent as several updates.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -234,7 +244,8 @@ async def asyncio_detailed(
   landed history in a closed month, or a `balance_type` / `period_type` / `trait` change on such an
   account, is refused (422, `protected_facts`) naming the months to reopen first. An envelope that
   removes an account's arc and adds one on the same primary statement moves it: a reclassification,
-  allowed.
+  allowed. The Received Reports vocabulary is refused (422): it holds what received reports brought
+  and changes when a report is loaded, replaced or deleted.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -248,6 +259,10 @@ async def asyncio_detailed(
           row itself. The delta lists mutate atoms incrementally — the validator
           re-runs every create-time check across the projected post-update
           state before anything commits.
+
+          Each list is bounded as the create request's are: 5,000 elements, 100
+          structures, 20,000 associations and 500 rules per list. A larger change
+          is sent as several updates.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -289,7 +304,8 @@ async def asyncio(
   landed history in a closed month, or a `balance_type` / `period_type` / `trait` change on such an
   account, is refused (422, `protected_facts`) naming the months to reopen first. An envelope that
   removes an account's arc and adds one on the same primary statement moves it: a reclassification,
-  allowed.
+  allowed. The Received Reports vocabulary is refused (422): it holds what received reports brought
+  and changes when a report is loaded, replaced or deleted.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -303,6 +319,10 @@ async def asyncio(
           row itself. The delta lists mutate atoms incrementally — the validator
           re-runs every create-time check across the projected post-update
           state before anything commits.
+
+          Each list is bounded as the create request's are: 5,000 elements, 100
+          structures, 20,000 associations and 500 rules per list. A larger change
+          is sent as several updates.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

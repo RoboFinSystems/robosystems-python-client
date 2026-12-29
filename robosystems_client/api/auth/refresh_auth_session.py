@@ -67,7 +67,7 @@ def sync_detailed(
   """Refresh Session
 
    Revokes the current token and issues a new one. Accepts recently-expired tokens within the grace
-  period.
+  period. A session can be refreshed for 24 hours after sign-in; after that the user signs in again.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -93,7 +93,7 @@ def sync(
   """Refresh Session
 
    Revokes the current token and issues a new one. Accepts recently-expired tokens within the grace
-  period.
+  period. A session can be refreshed for 24 hours after sign-in; after that the user signs in again.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -115,7 +115,7 @@ async def asyncio_detailed(
   """Refresh Session
 
    Revokes the current token and issues a new one. Accepts recently-expired tokens within the grace
-  period.
+  period. A session can be refreshed for 24 hours after sign-in; after that the user signs in again.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -139,7 +139,7 @@ async def asyncio(
   """Refresh Session
 
    Revokes the current token and issues a new one. Accepts recently-expired tokens within the grace
-  period.
+  period. A session can be refreshed for 24 hours after sign-in; after that the user signs in again.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

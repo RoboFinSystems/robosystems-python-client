@@ -30,27 +30,33 @@ class TaxonomyBlockEnvelope:
   `reporting_extension` blocks), and bundled atoms (elements,
   structures, associations, rules, verification results).
 
+  A write answers with every section whole. A read answers with a page of
+  each section it was asked for, and the four counts are the whole block's.
+
       Attributes:
-          id (str): Taxonomy row id.
-          name (str):
-          taxonomy_type (str): Block-type discriminator — 'reporting_standard' | 'reporting_extension' |
-              'chart_of_accounts' | 'custom_ontology'.
-          display_name (str): Registry-sourced display label.
-          category (str): Registry-sourced sidebar grouping.
-          parent_taxonomy_id (None | str | Unset):
-          parent_taxonomy_name (None | str | Unset):
-          version (None | str | Unset):
-          standard (None | str | Unset):
-          namespace_uri (None | str | Unset):
-          is_locked (bool | Unset):  Default: False.
+          id (str): The taxonomy's id.
+          name (str): The taxonomy's name.
+          taxonomy_type (str): The block type: `reporting_standard`, `reporting_extension`, `chart_of_accounts`,
+              `custom_ontology` or `schedule`.
+          display_name (str): The block type's label, e.g. `Chart of Accounts`.
+          category (str): The group the block type is listed under: `Chart`, `Reporting`, `Library`, `Custom` or `Close`.
+          parent_taxonomy_id (None | str | Unset): The library taxonomy a reporting extension extends, when it has one.
+          parent_taxonomy_name (None | str | Unset): That parent taxonomy's name.
+          version (None | str | Unset): The taxonomy's version label, when it carries one.
+          standard (None | str | Unset): The reporting standard the taxonomy belongs to, e.g. `rs-gaap`.
+          namespace_uri (None | str | Unset): The namespace the taxonomy's own concepts are named in.
+          is_locked (bool | Unset): True for a library taxonomy, which no graph can change. Default: False.
+          element_count (int | Unset): Elements the taxonomy holds, however many were read. Default: 0.
+          structure_count (int | Unset): Structures the block holds: the taxonomy's own, and for a chart of accounts those
+              of the mappings it owns. Default: 0.
+          association_count (int | Unset): Associations in those structures. Default: 0.
+          rule_count (int | Unset): Rules that target the taxonomy, one of its structures or one of its elements. Default:
+              0.
           elements (list[TaxonomyBlockElement] | Unset):
           structures (list[TaxonomyBlockStructure] | Unset):
           associations (list[TaxonomyBlockAssociation] | Unset):
           rules (list[TaxonomyBlockRule] | Unset):
           verification_results (list[TaxonomyBlockEnvelopeVerificationResultsItem] | Unset):
-          element_count (int | Unset):  Default: 0.
-          structure_count (int | Unset):  Default: 0.
-          association_count (int | Unset):  Default: 0.
   """
 
   id: str
@@ -64,6 +70,10 @@ class TaxonomyBlockEnvelope:
   standard: None | str | Unset = UNSET
   namespace_uri: None | str | Unset = UNSET
   is_locked: bool | Unset = False
+  element_count: int | Unset = 0
+  structure_count: int | Unset = 0
+  association_count: int | Unset = 0
+  rule_count: int | Unset = 0
   elements: list[TaxonomyBlockElement] | Unset = UNSET
   structures: list[TaxonomyBlockStructure] | Unset = UNSET
   associations: list[TaxonomyBlockAssociation] | Unset = UNSET
@@ -71,9 +81,6 @@ class TaxonomyBlockEnvelope:
   verification_results: list[TaxonomyBlockEnvelopeVerificationResultsItem] | Unset = (
     UNSET
   )
-  element_count: int | Unset = 0
-  structure_count: int | Unset = 0
-  association_count: int | Unset = 0
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
@@ -119,6 +126,14 @@ class TaxonomyBlockEnvelope:
 
     is_locked = self.is_locked
 
+    element_count = self.element_count
+
+    structure_count = self.structure_count
+
+    association_count = self.association_count
+
+    rule_count = self.rule_count
+
     elements: list[dict[str, Any]] | Unset = UNSET
     if not isinstance(self.elements, Unset):
       elements = []
@@ -154,12 +169,6 @@ class TaxonomyBlockEnvelope:
         verification_results_item = verification_results_item_data.to_dict()
         verification_results.append(verification_results_item)
 
-    element_count = self.element_count
-
-    structure_count = self.structure_count
-
-    association_count = self.association_count
-
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -183,6 +192,14 @@ class TaxonomyBlockEnvelope:
       field_dict["namespace_uri"] = namespace_uri
     if is_locked is not UNSET:
       field_dict["is_locked"] = is_locked
+    if element_count is not UNSET:
+      field_dict["element_count"] = element_count
+    if structure_count is not UNSET:
+      field_dict["structure_count"] = structure_count
+    if association_count is not UNSET:
+      field_dict["association_count"] = association_count
+    if rule_count is not UNSET:
+      field_dict["rule_count"] = rule_count
     if elements is not UNSET:
       field_dict["elements"] = elements
     if structures is not UNSET:
@@ -193,12 +210,6 @@ class TaxonomyBlockEnvelope:
       field_dict["rules"] = rules
     if verification_results is not UNSET:
       field_dict["verification_results"] = verification_results
-    if element_count is not UNSET:
-      field_dict["element_count"] = element_count
-    if structure_count is not UNSET:
-      field_dict["structure_count"] = structure_count
-    if association_count is not UNSET:
-      field_dict["association_count"] = association_count
 
     return field_dict
 
@@ -272,6 +283,14 @@ class TaxonomyBlockEnvelope:
 
     is_locked = d.pop("is_locked", UNSET)
 
+    element_count = d.pop("element_count", UNSET)
+
+    structure_count = d.pop("structure_count", UNSET)
+
+    association_count = d.pop("association_count", UNSET)
+
+    rule_count = d.pop("rule_count", UNSET)
+
     _elements = d.pop("elements", UNSET)
     elements: list[TaxonomyBlockElement] | Unset = UNSET
     if _elements is not UNSET:
@@ -323,12 +342,6 @@ class TaxonomyBlockEnvelope:
 
         verification_results.append(verification_results_item)
 
-    element_count = d.pop("element_count", UNSET)
-
-    structure_count = d.pop("structure_count", UNSET)
-
-    association_count = d.pop("association_count", UNSET)
-
     taxonomy_block_envelope = cls(
       id=id,
       name=name,
@@ -341,14 +354,15 @@ class TaxonomyBlockEnvelope:
       standard=standard,
       namespace_uri=namespace_uri,
       is_locked=is_locked,
+      element_count=element_count,
+      structure_count=structure_count,
+      association_count=association_count,
+      rule_count=rule_count,
       elements=elements,
       structures=structures,
       associations=associations,
       rules=rules,
       verification_results=verification_results,
-      element_count=element_count,
-      structure_count=structure_count,
-      association_count=association_count,
     )
 
     taxonomy_block_envelope.additional_properties = d
