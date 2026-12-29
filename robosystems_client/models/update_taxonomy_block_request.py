@@ -31,6 +31,10 @@ class UpdateTaxonomyBlockRequest:
   re-runs every create-time check across the projected post-update
   state before anything commits.
 
+  Each list is bounded as the create request's are: 5,000 elements, 100
+  structures, 20,000 associations and 500 rules per list. A larger change
+  is sent as several updates.
+
       Attributes:
           taxonomy_id (str):
           name (None | str | Unset):

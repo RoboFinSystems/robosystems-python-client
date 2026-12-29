@@ -117,7 +117,8 @@ def sync_detailed(
 
    Delete a taxonomy block and return a thin confirmation. `cascade_facts=True` also deletes Fact rows
   that reference the taxonomy's elements; default False fails the delete if such facts exist. Library-
-  origin block types surface 501.
+  origin block types surface 501. The Received Reports vocabulary is refused (422): delete its
+  reports, and each takes what it brought with it.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -164,7 +165,8 @@ def sync(
 
    Delete a taxonomy block and return a thin confirmation. `cascade_facts=True` also deletes Fact rows
   that reference the taxonomy's elements; default False fails the delete if such facts exist. Library-
-  origin block types surface 501.
+  origin block types surface 501. The Received Reports vocabulary is refused (422): delete its
+  reports, and each takes what it brought with it.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -206,7 +208,8 @@ async def asyncio_detailed(
 
    Delete a taxonomy block and return a thin confirmation. `cascade_facts=True` also deletes Fact rows
   that reference the taxonomy's elements; default False fails the delete if such facts exist. Library-
-  origin block types surface 501.
+  origin block types surface 501. The Received Reports vocabulary is refused (422): delete its
+  reports, and each takes what it brought with it.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.
@@ -251,7 +254,8 @@ async def asyncio(
 
    Delete a taxonomy block and return a thin confirmation. `cascade_facts=True` also deletes Fact rows
   that reference the taxonomy's elements; default False fails the delete if such facts exist. Library-
-  origin block types surface 501.
+  origin block types surface 501. The Received Reports vocabulary is refused (422): delete its
+  reports, and each takes what it brought with it.
 
   **Idempotency**: supply an `Idempotency-Key` header to make safe retries; replays within 24 hours
   return the same envelope. Reusing the key with a different body returns HTTP 409 Conflict.

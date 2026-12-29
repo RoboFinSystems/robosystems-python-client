@@ -822,7 +822,14 @@ type Query {
     entityId: String = null
   ): ClosingBookStructures
 
-  """List one entity's report definitions, newest first."""
+  """
+  List one entity's report definitions, newest first.
+  
+  Each report's `structures` (its sections) are read only when the query
+  selects them. A received report brings about a hundred, so a list that
+  does not show them is much lighter without the field; one report's
+  sections come from `report`.
+  """
   reports(
     """
     `CURRENT` (the default) leaves out archived reports, `ARCHIVED` returns only those, `ALL` returns every report.
@@ -1146,14 +1153,34 @@ type Query {
     entityId: String = null
   ): [InformationBlockSummary!]!
 
-  """Fetch a single Taxonomy Block envelope by id."""
+  """
+  Fetch a single Taxonomy Block envelope by id, a page at a time.
+  
+  `limit` and `offset` cut each of `elements`, `structures`, `associations`
+  and `rules` that the query selects; a section it does not select is not
+  read. With no `limit`, each selected section returns its first 1000 rows.
+  `elementCount`, `structureCount`, `associationCount` and `ruleCount` are
+  the whole block's, so a section with more rows than came back has another
+  page at `offset` + `limit`.
+  """
   taxonomyBlock(
     """The taxonomy block's structure id."""
     id: ID!
+
+    """
+    Maximum rows to return, 1-1000. Omit to use this field's own default; out of range raises `INVALID_PAGINATION`.
+    """
+    limit: Int = null
+
+    """
+    Rows to skip before returning, 0 or greater. Out of range raises `INVALID_PAGINATION`.
+    """
+    offset: Int = null
   ): TaxonomyBlock
 
   """
-  List Taxonomy Blocks with optional filters.
+  List Taxonomy Blocks with optional filters: each block's header and
+  counts. Read one block's rows with `taxonomyBlock`.
   
   `taxonomyType` narrows to one registered type (e.g.
   `'chart_of_accounts'`). `parentTaxonomyId` narrows to extensions
@@ -1182,7 +1209,7 @@ type Query {
     Rows to skip before returning, 0 or greater. Out of range raises `INVALID_PAGINATION`.
     """
     offset: Int = null
-  ): [TaxonomyBlock!]!
+  ): [TaxonomyBlockSummary!]!
 
   """
   List taxonomies visible to this graph.
@@ -1337,13 +1364,16 @@ type Query {
   Pass `structureId` to scope the walk to one presentation
   structure — required when the element participates in multiple
   statement variants (e.g. classified vs unclassified balance sheet)
-  and a blended tree would misrepresent any single layout.
+  and a blended tree would misrepresent any single layout. Without it a
+  child appears once under its parent however many structures repeat the
+  arc. A tree larger than 25,000 nodes is refused: pass `structureId` or
+  lower `maxDepth`.
   """
   libraryElementTree(
     """The element to walk down from."""
     id: ID!
 
-    """How many arc levels to follow. Omit for unbounded."""
+    """How many arc levels to follow, from 1 to 10. Defaults to 5."""
     maxDepth: Int = null
 
     """
@@ -5836,6 +5866,7 @@ type TaxonomyBlock {
   elementCount: Int!
   structureCount: Int!
   associationCount: Int!
+  ruleCount: Int!
 }
 
 type TaxonomyBlockElement {
@@ -5881,6 +5912,61 @@ type TaxonomyBlockRule {
   origin: String!
   targetKind: String
   targetRef: String
+}
+
+type TaxonomyBlockSummary {
+  """The taxonomy's id."""
+  id: ID!
+
+  """The taxonomy's name."""
+  name: String!
+
+  """
+  The block type: `reporting_standard`, `reporting_extension`, `chart_of_accounts`, `custom_ontology` or `schedule`.
+  """
+  taxonomyType: String!
+
+  """The block type's label, e.g. `Chart of Accounts`."""
+  displayName: String!
+
+  """
+  The group the block type is listed under: `Chart`, `Reporting`, `Library`, `Custom` or `Close`.
+  """
+  category: String!
+
+  """The library taxonomy a reporting extension extends, when it has one."""
+  parentTaxonomyId: String
+
+  """That parent taxonomy's name."""
+  parentTaxonomyName: String
+
+  """The taxonomy's version label, when it carries one."""
+  version: String
+
+  """The reporting standard the taxonomy belongs to, e.g. `rs-gaap`."""
+  standard: String
+
+  """The namespace the taxonomy's own concepts are named in."""
+  namespaceUri: String
+
+  """True for a library taxonomy, which no graph can change."""
+  isLocked: Boolean!
+
+  """Elements the taxonomy holds, however many were read."""
+  elementCount: Int!
+
+  """
+  Structures the block holds: the taxonomy's own, and for a chart of accounts those of the mappings it owns.
+  """
+  structureCount: Int!
+
+  """Associations in those structures."""
+  associationCount: Int!
+
+  """
+  Rules that target the taxonomy, one of its structures or one of its elements.
+  """
+  ruleCount: Int!
 }
 
 """A library taxonomy (fac, us-gaap, rs-gaap, …)."""
