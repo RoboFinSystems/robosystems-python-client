@@ -1,4 +1,8 @@
-query ListLedgerReports($lifecycle: ReportLifecycle, $entityId: String) {
+query ListLedgerReports(
+  $lifecycle: ReportLifecycle
+  $entityId: String
+  $structures: Boolean = false
+) {
   reports(lifecycle: $lifecycle, entityId: $entityId) {
     reports {
       id entityId name taxonomyId generationStatus filingStatus periodType
@@ -6,7 +10,7 @@ query ListLedgerReports($lifecycle: ReportLifecycle, $entityId: String) {
       createdAt lastGenerated entityName
       sourceGraphId sourceReportId sharedAt origin
       periods { start end label }
-      structures { id name blockType }
+      structures @include(if: $structures) { id name blockType }
     }
   }
 }

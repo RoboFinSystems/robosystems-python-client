@@ -3842,6 +3842,7 @@ class LedgerClient:
     graph_id: str,
     lifecycle: str | None = None,
     entity_id: str | None = None,
+    structures: bool = False,
   ) -> list[ListLedgerReportsReportsReports]:
     """List reports for a graph (includes received shared reports).
 
@@ -3852,13 +3853,26 @@ class LedgerClient:
             report. The enum names ``"CURRENT"`` / ``"ARCHIVED"`` /
             ``"ALL"`` are also accepted.
         entity_id: one entity's reports; the group parent's when omitted.
+        structures: also return each report's sections. Left out by default
+            (each report's ``structures`` is then an empty list): a received
+            report brings about a hundred, so a list that only names its
+            reports should not carry them. One report's sections come from
+            ``get_report``.
     """
     variables = strip_none_vars(
-      {"lifecycle": lifecycle.upper() if lifecycle else None, "entityId": entity_id}
+      {
+        "lifecycle": lifecycle.upper() if lifecycle else None,
+        "entityId": entity_id,
+        "structures": True if structures else None,
+      }
     )
     data = self._query(graph_id, LIST_LEDGER_REPORTS_GQL, variables or None)
     page = ListLedgerReports.model_validate(data).reports
-    return page.reports if page else []
+    reports = page.reports if page else []
+    for report in reports:
+      if report.structures is None:
+        report.structures = []
+    return reports
 
   def get_report(self, graph_id: str, report_id: str) -> LedgerReport | None:
     """Get a single report with its period list + available structures."""
