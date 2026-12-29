@@ -2687,7 +2687,7 @@ query ListLedgerReportShares($reportId: String, $includeRevoked: Boolean! = fals
 """
 
 LIST_LEDGER_REPORTS_GQL = """
-query ListLedgerReports($lifecycle: ReportLifecycle, $entityId: String) {
+query ListLedgerReports($lifecycle: ReportLifecycle, $entityId: String, $structures: Boolean = false) {
   reports(lifecycle: $lifecycle, entityId: $entityId) {
     reports {
       id
@@ -2714,7 +2714,7 @@ query ListLedgerReports($lifecycle: ReportLifecycle, $entityId: String) {
         end
         label
       }
-      structures {
+      structures @include(if: $structures) {
         id
         name
         blockType

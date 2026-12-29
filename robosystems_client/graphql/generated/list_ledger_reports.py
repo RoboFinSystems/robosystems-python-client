@@ -34,7 +34,7 @@ class ListLedgerReportsReportsReports(BaseModel):
   shared_at: Optional[str] = Field(alias="sharedAt")
   origin: str
   periods: Optional[list["ListLedgerReportsReportsReportsPeriods"]]
-  structures: list["ListLedgerReportsReportsReportsStructures"]
+  structures: Optional[list["ListLedgerReportsReportsReportsStructures"]] = None
 
 
 class ListLedgerReportsReportsReportsPeriods(BaseModel):

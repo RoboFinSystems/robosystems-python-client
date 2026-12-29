@@ -1237,9 +1237,14 @@ class Client(BaseClient):
     self,
     lifecycle: Union[Optional[ReportLifecycle], UnsetType] = UNSET,
     entity_id: Union[Optional[str], UnsetType] = UNSET,
+    structures: Union[Optional[bool], UnsetType] = UNSET,
     **kwargs: Any,
   ) -> ListLedgerReports:
-    variables: dict[str, object] = {"lifecycle": lifecycle, "entityId": entity_id}
+    variables: dict[str, object] = {
+      "lifecycle": lifecycle,
+      "entityId": entity_id,
+      "structures": structures,
+    }
     response = self.execute(
       query=LIST_LEDGER_REPORTS_GQL,
       operation_name="ListLedgerReports",

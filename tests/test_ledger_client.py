@@ -229,6 +229,51 @@ class TestLedgerReads:
     assert "filingStatus" in query
     assert not variables
 
+  @patch("robosystems_client.graphql.client.GraphQLClient.execute")
+  def test_list_reports_leaves_sections_out_unless_asked(
+    self, mock_execute, mock_config, graph_id
+  ):
+    row = {
+      "id": "rpt_1",
+      "entityId": None,
+      "name": "FY2025",
+      "taxonomyId": "tax_1",
+      "generationStatus": "published",
+      "filingStatus": "draft",
+      "periodType": "annual",
+      "periodStart": None,
+      "periodEnd": None,
+      "comparative": False,
+      "mappingId": None,
+      "aiGenerated": False,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "lastGenerated": None,
+      "entityName": "Acme",
+      "sourceGraphId": None,
+      "sourceReportId": None,
+      "sharedAt": None,
+      "origin": "uploaded",
+      "periods": None,
+    }
+    section = {"id": "str_1", "name": "Balance Sheet", "blockType": "balance_sheet"}
+    client = LedgerClient(mock_config)
+
+    mock_execute.return_value = {"reports": {"reports": [dict(row)]}}
+    reports = client.list_reports(graph_id)
+    query, variables = mock_execute.call_args[0][1], mock_execute.call_args[0][2]
+    # The document switches the field on a variable whose default is false.
+    assert "$structures: Boolean = false" in query
+    assert "structures @include(if: $structures)" in query
+    assert not variables
+    assert reports[0].structures == []
+
+    mock_execute.return_value = {
+      "reports": {"reports": [{**row, "structures": [section]}]}
+    }
+    reports = client.list_reports(graph_id, structures=True)
+    assert mock_execute.call_args[0][2] == {"structures": True}
+    assert [s.id for s in reports[0].structures] == ["str_1"]
+
   @pytest.mark.parametrize(
     ("lifecycle", "sent"),
     [("archived", "ARCHIVED"), ("ALL", "ALL"), ("current", "CURRENT")],
