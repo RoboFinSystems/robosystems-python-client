@@ -11,12 +11,12 @@ T = TypeVar("T", bound="RateLimits")
 
 @_attrs_define
 class RateLimits:
-  """API rate limits.
+  """The Cypher query budget; `query_surfaces` has every surface's.
 
   Attributes:
-      requests_per_minute (int): Requests per minute limit
-      requests_per_hour (int): Requests per hour limit
-      burst_capacity (int): Burst capacity for short spikes
+      requests_per_minute (int): Cypher queries allowed in each one-minute window
+      requests_per_hour (int): The per-minute budget over an hour, not a separate ceiling
+      burst_capacity (int): Same as the per-minute budget, not a separate allowance
   """
 
   requests_per_minute: int

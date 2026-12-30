@@ -1069,6 +1069,7 @@ from .propose_consolidation_entries_response import ProposeConsolidationEntriesR
 from .publish_list_member_response import PublishListMemberResponse
 from .publish_list_response import PublishListResponse
 from .query_limits import QueryLimits
+from .query_surface_limits import QuerySurfaceLimits
 from .quick_books_connection_config import QuickBooksConnectionConfig
 from .rate_limits import RateLimits
 from .read_text_request import ReadTextRequest
@@ -1273,6 +1274,8 @@ from .subgraph_summary import SubgraphSummary
 from .subgraph_type import SubgraphType
 from .success_response import SuccessResponse
 from .success_response_data_type_0 import SuccessResponseDataType0
+from .surface_limits import SurfaceLimits
+from .surface_limits_counted_per import SurfaceLimitsCountedPer
 from .sync_connection_request import SyncConnectionRequest
 from .sync_connection_request_sync_options_type_0 import (
   SyncConnectionRequestSyncOptionsType0,
@@ -2102,6 +2105,7 @@ __all__ = (
   "PublishListMemberResponse",
   "PublishListResponse",
   "QueryLimits",
+  "QuerySurfaceLimits",
   "QuickBooksConnectionConfig",
   "RateLimits",
   "ReadTextRequest",
@@ -2274,6 +2278,8 @@ __all__ = (
   "SubgraphType",
   "SuccessResponse",
   "SuccessResponseDataType0",
+  "SurfaceLimits",
+  "SurfaceLimitsCountedPer",
   "SyncConnectionRequest",
   "SyncConnectionRequestSyncOptionsType0",
   "TableInfo",
