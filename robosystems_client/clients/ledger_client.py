@@ -1705,7 +1705,12 @@ class LedgerClient:
   def get_mapping_coverage(
     self, graph_id: str, mapping_id: str
   ) -> MappingCoverage | None:
-    """Mapping coverage stats — how many CoA elements are mapped."""
+    """Mapping coverage stats — how many CoA elements are mapped.
+
+    ``coverage_percent`` counts every mapped element. ``unreachable`` lists the
+    mapped ones whose target no statement rolls up, so 100% coverage with a
+    nonzero ``unreachable_count`` still leaves accounts off the statements.
+    """
     data = self._query(
       graph_id, GET_LEDGER_MAPPING_COVERAGE_GQL, {"mappingId": mapping_id}
     )

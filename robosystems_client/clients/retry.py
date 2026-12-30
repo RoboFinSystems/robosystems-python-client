@@ -37,15 +37,27 @@ MAX_BACKOFF_SECONDS = 30.0
 DEFAULT_TIMEOUT_SECONDS = 60.0
 
 
-def request_timeout(config: dict[str, Any] | None = None) -> httpx.Timeout:
+# Added to a server-side time limit so its answer arrives before the read gives up.
+READ_TIMEOUT_MARGIN_SECONDS = 10.0
+
+
+def request_timeout(
+  config: dict[str, Any] | None = None, server_limit: float | None = None
+) -> httpx.Timeout:
   """The facades' per-request timeout: ``config["timeout"]`` seconds, else 60.
 
   Every REST call carries it, so a server that accepts the connection and
   then stalls raises ``httpx.TimeoutException`` instead of blocking forever.
   It bounds each connect, read and write, not the whole call.
+
+  ``server_limit`` is the time the request asks the server to take, in
+  seconds; the read waits at least that long.
   """
-  seconds = (config or {}).get("timeout") or DEFAULT_TIMEOUT_SECONDS
-  return httpx.Timeout(float(seconds))
+  seconds = float((config or {}).get("timeout") or DEFAULT_TIMEOUT_SECONDS)
+  if server_limit is None:
+    return httpx.Timeout(seconds)
+  read = max(seconds, float(server_limit) + READ_TIMEOUT_MARGIN_SECONDS)
+  return httpx.Timeout(seconds, read=read)
 
 
 def retry_after_seconds(response: httpx.Response) -> float | None:
@@ -226,6 +238,7 @@ def retrying_client(
   base_url: str,
   headers: dict[str, str] | None = None,
   config: dict[str, Any] | None = None,
+  server_limit: float | None = None,
 ) -> Client:
   """A plain :class:`Client` whose transport replays 429s.
 
@@ -235,11 +248,16 @@ def retrying_client(
   ``AuthenticatedClient`` stamp it. Those paths are rate-limited like
   any other — Cypher queries, operator runs and operation-status polls
   each draw on their own category budget — so they need the same replay.
+
+  ``server_limit`` lengthens the read timeout as :func:`request_timeout` does.
   """
+  timeout = request_timeout(config, server_limit)
   return Client(
     base_url=base_url,
     headers=dict(headers or {}),
-    timeout=request_timeout(config),
+    timeout=timeout,
   ).set_httpx_client(
-    build_httpx_client(base_url=base_url, headers=headers or {}, config=config)
+    build_httpx_client(
+      base_url=base_url, headers=headers or {}, timeout=timeout, config=config
+    )
   )

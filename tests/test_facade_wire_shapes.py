@@ -343,6 +343,7 @@ class TestQueuedQuery:
       "columns": ["n"],
       "row_count": 1,
       "execution_time_ms": 5,
+      "truncated": False,
     }
 
   def test_authenticated_clients_cypher_follows_a_202(self, httpx_mock):

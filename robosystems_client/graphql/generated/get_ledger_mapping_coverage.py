@@ -20,6 +20,19 @@ class GetLedgerMappingCoverageMappingCoverage(BaseModel):
   high_confidence: int = Field(alias="highConfidence")
   medium_confidence: int = Field(alias="mediumConfidence")
   low_confidence: int = Field(alias="lowConfidence")
+  unreachable_count: int = Field(alias="unreachableCount")
+  unreachable: list["GetLedgerMappingCoverageMappingCoverageUnreachable"]
+
+
+class GetLedgerMappingCoverageMappingCoverageUnreachable(BaseModel):
+  coa_element_id: str = Field(alias="coaElementId")
+  coa_qname: Optional[str] = Field(alias="coaQname")
+  coa_code: Optional[str] = Field(alias="coaCode")
+  coa_name: Optional[str] = Field(alias="coaName")
+  target_element_id: str = Field(alias="targetElementId")
+  target_qname: Optional[str] = Field(alias="targetQname")
+  target_name: Optional[str] = Field(alias="targetName")
 
 
 GetLedgerMappingCoverage.model_rebuild()
+GetLedgerMappingCoverageMappingCoverage.model_rebuild()

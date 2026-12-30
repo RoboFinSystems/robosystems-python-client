@@ -1,5 +1,7 @@
 """Shared test fixtures for RoboSystems extension tests."""
 
+from unittest.mock import patch
+
 import pytest
 from io import BytesIO
 from typing import Dict, Any
@@ -126,3 +128,35 @@ def mock_operation_status_response() -> Dict[str, Any]:
     "message": "Operation completed successfully",
     "result": {"rows_processed": 1000},
   }
+
+
+class FakeClock:
+  """``time.sleep`` moves ``time.monotonic``; nothing waits."""
+
+  def __init__(self) -> None:
+    self.now = 1000.0
+    self.started = self.now
+
+  @property
+  def elapsed(self) -> float:
+    return self.now - self.started
+
+  def sleep(self, seconds: float) -> None:
+    self.now += seconds
+
+  async def async_sleep(self, seconds: float) -> None:
+    self.now += seconds
+
+
+@pytest.fixture
+def clock():
+  """A fake clock for the waits on ``/status``."""
+  fake = FakeClock()
+  with (
+    patch("time.sleep", fake.sleep),
+    patch("time.monotonic", lambda: fake.now),
+    patch(
+      "robosystems_client.clients.operation_client.asyncio.sleep", fake.async_sleep
+    ),
+  ):
+    yield fake

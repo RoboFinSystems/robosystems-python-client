@@ -104,7 +104,8 @@ class AuthenticatedClients(RoboSystemsClients):
     """Execute Cypher query using authenticated SDK client.
 
     A query the API queues (202) is followed over its SSE stream to the
-    result, as :meth:`QueryClient.execute_query` does.
+    result, as :meth:`QueryClient.execute_query` does. ``truncated`` is true
+    when the server stopped at its row cap, so more rows may exist.
     """
     from ..api.query.execute_cypher import sync_detailed
     from ..models.cypher_statement_request import CypherStatementRequest
@@ -135,6 +136,7 @@ class AuthenticatedClients(RoboSystemsClients):
       "columns": outcome.columns,
       "row_count": outcome.row_count,
       "execution_time_ms": outcome.execution_time_ms,
+      "truncated": outcome.truncated,
     }
 
 

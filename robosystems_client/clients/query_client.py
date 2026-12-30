@@ -4,6 +4,7 @@ Provides intelligent query execution with automatic strategy selection.
 """
 
 import json
+import warnings
 from dataclasses import dataclass
 from typing import (
   Dict,
@@ -15,6 +16,7 @@ from typing import (
   Union,
   Generator,
   List,
+  Set,
 )
 from datetime import datetime
 
@@ -22,6 +24,15 @@ from ..api.query.execute_cypher import sync_detailed as execute_cypher_query
 from ..api.query.execute_cypher import asyncio_detailed as execute_cypher_query_async
 from ..models.cypher_statement_request import CypherStatementRequest
 from ..client import Client
+from .operation_client import (
+  AsyncOperationClient,
+  MonitorOptions,
+  OperationClient,
+  OperationOutcomeUnknownError,
+  OperationResult,
+  OperationStatus,
+  Wait,
+)
 from .retry import request_timeout, retrying_client
 from .sse_client import (
   SSEClient,
@@ -35,6 +46,10 @@ from ..models.cypher_statement_request_parameters_type_0 import (
   CypherStatementRequestParametersType0,
 )
 from ..types import UNSET
+
+
+# The longest the server lets one query run.
+_MAX_QUERY_SECONDS = 300
 
 
 def _status_code(response: Any) -> Optional[int]:
@@ -61,6 +76,7 @@ class QueryRequest:
 
   query: str
   parameters: Optional[Dict[str, Any]] = None
+  # Seconds the server may spend on the query, 300 at most; None leaves its default.
   timeout: Optional[int] = None
 
 
@@ -86,6 +102,8 @@ class QueryResult:
   execution_time_ms: int
   graph_id: Optional[str] = None
   timestamp: Optional[str] = None
+  # The server stopped at its row cap, so more rows may exist.
+  truncated: bool = False
 
 
 @dataclass
@@ -107,6 +125,19 @@ class QueuedQueryError(Exception):
     self.queue_info = queue_info
 
 
+class TruncatedResultWarning(UserWarning):
+  """Rows iterated from a query stop at the server's row cap; more may exist."""
+
+
+def _warn_truncated(rows: int) -> None:
+  warnings.warn(
+    f"Query result stopped at the server's row cap after {rows} rows; "
+    "more rows may exist",
+    TruncatedResultWarning,
+    stacklevel=3,
+  )
+
+
 class _QueryFailed(Exception):
   """A definitive answer from the endpoint that is not a result: raised as is."""
 
@@ -122,6 +153,123 @@ def _cypher_kwargs(
     "chunk_size": options.chunk_size if options.chunk_size else 1000,
     "test_mode": options.test_mode if options.test_mode else False,
   }
+
+
+def _statement_request(request: QueryRequest) -> CypherStatementRequest:
+  body = CypherStatementRequest(
+    query=request.query,
+    parameters=CypherStatementRequestParametersType0.from_dict(
+      request.parameters or {}
+    ),
+  )
+  if request.timeout is not None and request.timeout > 0:
+    # The server refuses a limit outside its range.
+    body.timeout = max(1, min(_MAX_QUERY_SECONDS, int(request.timeout)))
+  return body
+
+
+def _queued_result(payload: Dict[str, Any]) -> QueryResult:
+  """The result a queued query's operation carries."""
+  rows = payload.get("data", [])
+  return QueryResult(
+    data=rows,
+    columns=payload.get("columns", []),
+    row_count=payload.get("row_count", len(rows)),
+    execution_time_ms=payload.get("execution_time_ms", 0),
+    graph_id=payload.get("graph_id"),
+    timestamp=payload.get("timestamp", datetime.now().isoformat()),
+    truncated=payload.get("truncated") is True,
+  )
+
+
+class _QueryFollower:
+  """What a queued query's stream has said so far.
+
+  Only a terminal event is a verdict. A stream that is refused, dropped or
+  ended says nothing about the query, which runs on: `/status` decides.
+  """
+
+  def __init__(self, operation_id: str, options: QueryOptions):
+    self.operation_id = operation_id
+    self.options = options
+    self.rows: List[Any] = []
+    self.result: Optional[Dict[str, Any]] = None
+    self.error: Optional[Exception] = None
+    self.stream_error: Any = None
+    self.closed_by_caller = False
+
+  def listen(self, sse_client: Union[SSEClient, AsyncSSEClient]) -> None:
+    sse_client.on(EventType.DATA_CHUNK.value, self._on_data_chunk)
+    sse_client.on(EventType.QUEUE_UPDATE.value, self._on_queue_update)
+    sse_client.on(EventType.OPERATION_PROGRESS.value, self._on_progress)
+    sse_client.on(EventType.OPERATION_COMPLETED.value, self._on_completed)
+    sse_client.on(EventType.OPERATION_ERROR.value, self._on_error)
+    sse_client.on(EventType.OPERATION_CANCELLED.value, self._on_cancelled)
+    sse_client.on("error", self._on_stream_error)
+    sse_client.on("max_retries_exceeded", self._on_stream_error)
+    sse_client.on("closed", self._on_closed)
+
+  def _on_data_chunk(self, data: Any) -> None:
+    if isinstance(data.get("rows"), list):
+      self.rows.extend(data["rows"])
+    elif isinstance(data.get("data"), list):
+      self.rows.extend(data["data"])
+
+  def _on_queue_update(self, data: Any) -> None:
+    if self.options.on_queue_update:
+      self.options.on_queue_update(
+        data.get("position", 0), data.get("estimated_wait_seconds", 0)
+      )
+
+  def _on_progress(self, data: Any) -> None:
+    if self.options.on_progress:
+      self.options.on_progress(data.get("message", "Processing..."))
+
+  def _on_completed(self, data: Any) -> None:
+    self.result = data.get("result", data) or {}
+
+  def _on_error(self, err: Any) -> None:
+    self.error = Exception(event_error_message(err))
+
+  def _on_cancelled(self, _data: Any = None) -> None:
+    self.error = Exception("Query cancelled")
+
+  def _on_stream_error(self, err: Any) -> None:
+    self.stream_error = err
+
+  def _on_closed(self, _data: Any = None) -> None:
+    # The stream also closes itself, but only after reporting why.
+    self.closed_by_caller = self.stream_error is None
+
+  def has_verdict(self) -> bool:
+    """Whether the stream settled the query; raises what it settled as.
+
+    A stream the caller closed has none, and is not followed further.
+    """
+    if self.error is not None:
+      raise self.error
+    if self.result is None and self.closed_by_caller:
+      raise OperationOutcomeUnknownError(
+        f"Query stream for operation {self.operation_id} ended before a result"
+      )
+    return self.result is not None
+
+  def settle(self, outcome: OperationResult) -> None:
+    """Take the verdict `/status` gave. Its result is whole, so rows already
+    streamed are dropped rather than repeated."""
+    if outcome.status is OperationStatus.CANCELLED:
+      raise Exception("Query cancelled")
+    if outcome.status is OperationStatus.FAILED:
+      raise Exception(outcome.error or "Query failed")
+    self.rows = []
+    self.result = outcome.result or {}
+
+  def all_rows(self) -> List[Any]:
+    result = self.result or {}
+    rows = self.rows + (result.get("data") or [])
+    if result.get("truncated") is True:
+      _warn_truncated(len(rows))
+    return rows
 
 
 def _wrap_query_error(error: Exception) -> Exception:
@@ -176,6 +324,7 @@ def _interpret_response(
           execution_time_ms=data.get("execution_time_ms", 0),
           graph_id=graph_id,
           timestamp=data.get("timestamp", datetime.now().isoformat()),
+          truncated=data.get("truncated") is True,
         )
       if data.get("status") == "queued" and "operation_id" in data:
         return QueuedQueryResponse(
@@ -207,6 +356,7 @@ def _interpret_response(
         timestamp=(
           data.timestamp if data.timestamp is not UNSET else datetime.now().isoformat()
         ),
+        truncated=getattr(data, "truncated", False) is True,
       )
     elif (
       hasattr(data, "status")
@@ -261,6 +411,7 @@ def _parse_ndjson_response(response: Any, graph_id: str) -> QueryResult:
   total_rows = 0
   execution_time_ms = 0
   completed = False
+  truncated = False
   headers = getattr(response, "headers", None) or {}
   is_ndjson = (
     "application/x-ndjson" in str(headers.get("content-type") or "")
@@ -292,6 +443,9 @@ def _parse_ndjson_response(response: Any, graph_id: str) -> QueryResult:
     if isinstance(chunk, dict) and chunk.get("complete") is True:
       completed = True
 
+    if isinstance(chunk, dict) and chunk.get("truncated") is True:
+      truncated = True
+
     # Extract columns from first chunk
     if columns is None and "columns" in chunk:
       columns = chunk["columns"]
@@ -321,6 +475,7 @@ def _parse_ndjson_response(response: Any, graph_id: str) -> QueryResult:
     execution_time_ms=execution_time_ms,
     graph_id=graph_id,
     timestamp=datetime.now().isoformat(),
+    truncated=truncated,
   )
 
 
@@ -334,8 +489,9 @@ class QueryClient:
     # Get token from config if passed by parent
     self.token = config.get("token")
     self.sse_client: Optional[SSEClient] = None
+    self._waits: Set[Wait] = set()
 
-  def _rest_client(self) -> Client:
+  def _rest_client(self, server_limit: Optional[float] = None) -> Client:
     """A REST client for one call, carrying the credential current now."""
     if not resolve_config_token(self.config):
       raise Exception("No API key provided. Set X-API-Key in headers.")
@@ -343,6 +499,7 @@ class QueryClient:
       base_url=self.base_url,
       headers=resolve_auth_headers(self.config),
       config=self.config,
+      server_limit=server_limit,
     )
 
   def _sse_config(self) -> SSEConfig:
@@ -356,17 +513,11 @@ class QueryClient:
     if options is None:
       options = QueryOptions()
 
-    # Build request data
-    query_request = CypherStatementRequest(
-      query=request.query,
-      parameters=CypherStatementRequestParametersType0.from_dict(
-        request.parameters or {}
-      ),
-    )
+    query_request = _statement_request(request)
 
     # Execute the query through the generated client, with the credential
     # current now (`token_provider` wins over the static token).
-    client = self._rest_client()
+    client = self._rest_client(request.timeout)
 
     try:
       response = execute_cypher_query(
@@ -381,7 +532,7 @@ class QueryClient:
         return self._stream_query_results(outcome.operation_id, options)
       return self._wait_for_query_completion(outcome.operation_id, options)
 
-    except (QueuedQueryError, _QueryFailed):
+    except (QueuedQueryError, _QueryFailed, OperationOutcomeUnknownError):
       raise
     except Exception as e:
       raise _wrap_query_error(e) from e
@@ -390,169 +541,48 @@ class QueryClient:
     """Parse NDJSON streaming response and aggregate into QueryResult"""
     return _parse_ndjson_response(response, graph_id)
 
+  def _follow(self, operation_id: str, options: QueryOptions) -> _QueryFollower:
+    """Follow a queued query to its verdict: over the stream, else `/status`."""
+    follower = _QueryFollower(operation_id, options)
+    # Headers are resolved per connect so a rotated JWT reaches the stream.
+    sse_client = SSEClient(self._sse_config())
+    self.sse_client = sse_client
+    follower.listen(sse_client)
+
+    # connect() is blocking: it returns once the stream has ended (or never
+    # opened).
+    try:
+      sse_client.connect(operation_id)
+      if follower.has_verdict():
+        return follower
+    finally:
+      sse_client.close()
+      if self.sse_client is sse_client:
+        self.sse_client = None
+
+    outcome = OperationResult(operation_id, OperationStatus.PENDING)
+    wait = Wait()
+    self._waits.add(wait)
+    try:
+      OperationClient(self.config)._follow_status(
+        operation_id, outcome, MonitorOptions(), None, follower.stream_error, wait
+      )
+    finally:
+      self._waits.discard(wait)
+    follower.settle(outcome)
+    return follower
+
   def _stream_query_results(
     self, operation_id: str, options: QueryOptions
   ) -> Iterator[Any]:
-    """Stream query results using SSE"""
-    buffer = []
-    completed = False
-    error = None
-
-    # Set up SSE connection; headers resolved per connect so a rotated JWT
-    # reaches the stream.
-    self.sse_client = SSEClient(self._sse_config())
-
-    # Set up event handlers
-    def on_data_chunk(data):
-      nonlocal buffer
-      if isinstance(data.get("rows"), list):
-        buffer.extend(data["rows"])
-      elif isinstance(data.get("data"), list):
-        buffer.extend(data["data"])
-
-    def on_queue_update(data):
-      if options.on_queue_update:
-        options.on_queue_update(
-          data.get("position", 0), data.get("estimated_wait_seconds", 0)
-        )
-
-    def on_progress(data):
-      if options.on_progress:
-        options.on_progress(data.get("message", "Processing..."))
-
-    def on_completed(data):
-      nonlocal completed, buffer
-      if data.get("result", {}).get("data"):
-        buffer.extend(data["result"]["data"])
-      completed = True
-
-    def on_error(err):
-      # Terminal events carry dicts; a stream that could not open (or whose
-      # reconnects ran out) emits the transport Exception itself.
-      nonlocal error, completed
-      error = err if isinstance(err, Exception) else Exception(event_error_message(err))
-      completed = True
-
-    # Register event handlers
-    self.sse_client.on(EventType.DATA_CHUNK.value, on_data_chunk)
-    self.sse_client.on(EventType.QUEUE_UPDATE.value, on_queue_update)
-    self.sse_client.on(EventType.OPERATION_PROGRESS.value, on_progress)
-    self.sse_client.on(EventType.OPERATION_COMPLETED.value, on_completed)
-    self.sse_client.on(EventType.OPERATION_ERROR.value, on_error)
-    # Transport failures (bad status, retries exhausted) must end the wait too.
-    self.sse_client.on("error", on_error)
-    self.sse_client.on("max_retries_exceeded", on_error)
-
-    # Connect and start streaming. connect() is blocking: the stream has
-    # ended (or never opened) by the time it returns.
-    self.sse_client.connect(operation_id)
-
-    # No terminal event means no verdict — say so rather than spin below.
-    if not completed and error is None:
-      error = Exception(
-        f"Query stream for operation {operation_id} ended before a result"
-      )
-      completed = True
-    if error is not None:
-      self.sse_client.close()
-      self.sse_client = None
-      raise error
-
-    # Yield buffered results
-    while not completed or buffer:
-      if error:
-        raise error
-
-      if buffer:
-        chunk_size = options.chunk_size or 100
-        chunk = buffer[:chunk_size]
-        buffer = buffer[chunk_size:]
-        for item in chunk:
-          yield item
-      elif not completed:
-        # Wait for more data
-        import time
-
-        time.sleep(0.1)
-
-    # Clean up
-    if self.sse_client:
-      self.sse_client.close()
-      self.sse_client = None
+    """Yield a queued query's rows once its stream has ended."""
+    yield from self._follow(operation_id, options).all_rows()
 
   def _wait_for_query_completion(
     self, operation_id: str, options: QueryOptions
   ) -> QueryResult:
-    """Wait for query completion and return final result"""
-    result = None
-    error = None
-    completed = False
-
-    # Set up SSE connection. Headers carry the auth SSEClient.connect merges in;
-    # omitting them made this stream anonymous, so every queued query 401'd.
-    # Resolved per connect so a rotated JWT reaches the stream.
-    sse_client = SSEClient(self._sse_config())
-
-    def on_queue_update(data):
-      if options.on_queue_update:
-        options.on_queue_update(
-          data.get("position", 0), data.get("estimated_wait_seconds", 0)
-        )
-
-    def on_progress(data):
-      if options.on_progress:
-        options.on_progress(data.get("message", "Processing..."))
-
-    def on_completed(data):
-      nonlocal result, completed
-      query_result = data.get("result", data)
-      result = QueryResult(
-        data=query_result.get("data", []),
-        columns=query_result.get("columns", []),
-        row_count=query_result.get("row_count", 0),
-        execution_time_ms=query_result.get("execution_time_ms", 0),
-        graph_id=query_result.get("graph_id"),
-        timestamp=query_result.get("timestamp", datetime.now().isoformat()),
-      )
-      completed = True
-
-    def on_error(err):
-      # Terminal events carry dicts; a stream that could not open (or whose
-      # reconnects ran out) emits the transport Exception itself.
-      nonlocal error, completed
-      error = err if isinstance(err, Exception) else Exception(event_error_message(err))
-      completed = True
-
-    def on_cancelled(_data=None):
-      nonlocal error, completed
-      error = Exception("Query cancelled")
-      completed = True
-
-    # Register event handlers
-    sse_client.on(EventType.QUEUE_UPDATE.value, on_queue_update)
-    sse_client.on(EventType.OPERATION_PROGRESS.value, on_progress)
-    sse_client.on(EventType.OPERATION_COMPLETED.value, on_completed)
-    sse_client.on(EventType.OPERATION_ERROR.value, on_error)
-    sse_client.on(EventType.OPERATION_CANCELLED.value, on_cancelled)
-    # Transport failures (bad status, retries exhausted) must end the wait too.
-    sse_client.on("error", on_error)
-    sse_client.on("max_retries_exceeded", on_error)
-
-    # Connect and wait. connect() is blocking: the stream has ended (or
-    # never opened) by the time it returns, so the verdict is in by now.
-    try:
-      sse_client.connect(operation_id)
-    finally:
-      sse_client.close()
-
-    if error is not None:
-      raise error
-    if result is None:
-      # No terminal event means no verdict — say so rather than return None.
-      raise Exception(
-        f"Query stream for operation {operation_id} ended before a result"
-      )
-    return result
+    """Wait for a queued query's completion and return its result."""
+    return _queued_result(self._follow(operation_id, options).result or {})
 
   def query(
     self, graph_id: str, cypher: str, parameters: Optional[Dict[str, Any]] = None
@@ -586,7 +616,8 @@ class QueryClient:
 
     Not incremental: the whole result is collected first, from the NDJSON
     response or a queued query's SSE stream, and then yielded row by row,
-    so memory use is the size of the full result.
+    so memory use is the size of the full result. A result the server cut at
+    its row cap ends with a :class:`TruncatedResultWarning`.
 
     Args:
         graph_id: Graph ID to query
@@ -629,6 +660,8 @@ class QueryClient:
         if on_progress:
           on_progress(count, total)
         yield item
+      if result.truncated:
+        _warn_truncated(total)
 
   def query_batch(
     self,
@@ -673,7 +706,9 @@ class QueryClient:
     return results
 
   def close(self):
-    """Cancel any active SSE connections"""
+    """End any queued query's wait, and its stream"""
+    for wait in list(self._waits):
+      wait.stop()
     if self.sse_client:
       self.sse_client.close()
       self.sse_client = None
@@ -688,14 +723,17 @@ class AsyncQueryClient:
     self.headers = config.get("headers", {})
     self.token = config.get("token")
     self.sse_client: Optional[AsyncSSEClient] = None
+    self._waits: Set[Wait] = set()
 
-  def _rest_client(self) -> Client:
+  def _rest_client(self, server_limit: Optional[float] = None) -> Client:
     """A REST client for one call, carrying the credential current now."""
     headers = resolve_auth_headers(self.config)
     if not has_auth_header(headers):
       raise Exception("No API key provided. Set X-API-Key in headers.")
     return Client(
-      base_url=self.base_url, headers=headers, timeout=request_timeout(self.config)
+      base_url=self.base_url,
+      headers=headers,
+      timeout=request_timeout(self.config, server_limit),
     )
 
   def _sse_config(self) -> SSEConfig:
@@ -714,15 +752,10 @@ class AsyncQueryClient:
     if options is None:
       options = QueryOptions()
 
-    query_request = CypherStatementRequest(
-      query=request.query,
-      parameters=CypherStatementRequestParametersType0.from_dict(
-        request.parameters or {}
-      ),
-    )
+    query_request = _statement_request(request)
 
     try:
-      async with self._rest_client() as client:
+      async with self._rest_client(request.timeout) as client:
         response = await execute_cypher_query_async(
           **_cypher_kwargs(graph_id, client, query_request, options)
         )
@@ -735,92 +768,51 @@ class AsyncQueryClient:
         return self._stream_query_results(outcome.operation_id, options)
       return await self._wait_for_query_completion(outcome.operation_id, options)
 
-    except (QueuedQueryError, _QueryFailed):
+    except (QueuedQueryError, _QueryFailed, OperationOutcomeUnknownError):
       raise
     except Exception as e:
       raise _wrap_query_error(e) from e
 
-  async def _follow(self, operation_id: str, options: QueryOptions) -> Dict[str, Any]:
-    """Follow a queued query's stream to its end; the verdict and any rows."""
-    state: Dict[str, Any] = {"rows": [], "result": None, "error": None}
-
-    def on_data_chunk(data):
-      if isinstance(data.get("rows"), list):
-        state["rows"].extend(data["rows"])
-      elif isinstance(data.get("data"), list):
-        state["rows"].extend(data["data"])
-
-    def on_queue_update(data):
-      if options.on_queue_update:
-        options.on_queue_update(
-          data.get("position", 0), data.get("estimated_wait_seconds", 0)
-        )
-
-    def on_progress(data):
-      if options.on_progress:
-        options.on_progress(data.get("message", "Processing..."))
-
-    def on_completed(data):
-      state["result"] = data.get("result", data) or {}
-
-    def on_error(err):
-      state["error"] = (
-        err if isinstance(err, Exception) else Exception(event_error_message(err))
-      )
-
-    def on_cancelled(_data=None):
-      state["error"] = Exception("Query cancelled")
-
+  async def _follow(self, operation_id: str, options: QueryOptions) -> _QueryFollower:
+    """Follow a queued query to its verdict: over the stream, else `/status`."""
+    follower = _QueryFollower(operation_id, options)
     sse_client = AsyncSSEClient(self._sse_config())
     self.sse_client = sse_client
-    sse_client.on(EventType.DATA_CHUNK.value, on_data_chunk)
-    sse_client.on(EventType.QUEUE_UPDATE.value, on_queue_update)
-    sse_client.on(EventType.OPERATION_PROGRESS.value, on_progress)
-    sse_client.on(EventType.OPERATION_COMPLETED.value, on_completed)
-    sse_client.on(EventType.OPERATION_ERROR.value, on_error)
-    sse_client.on(EventType.OPERATION_CANCELLED.value, on_cancelled)
-    sse_client.on("error", on_error)
-    sse_client.on("max_retries_exceeded", on_error)
+    follower.listen(sse_client)
 
     # connect() returns once the stream has ended (or never opened).
     try:
       await sse_client.connect(operation_id)
+      if follower.has_verdict():
+        return follower
     finally:
       await sse_client.close()
       if self.sse_client is sse_client:
         self.sse_client = None
 
-    if state["error"] is not None:
-      raise state["error"]
-    if state["result"] is None:
-      raise Exception(
-        f"Query stream for operation {operation_id} ended before a result"
+    outcome = OperationResult(operation_id, OperationStatus.PENDING)
+    wait = Wait()
+    self._waits.add(wait)
+    try:
+      await AsyncOperationClient(self.config)._follow_status(
+        operation_id, outcome, MonitorOptions(), None, follower.stream_error, wait
       )
-    return state
+    finally:
+      self._waits.discard(wait)
+    follower.settle(outcome)
+    return follower
 
   async def _wait_for_query_completion(
     self, operation_id: str, options: QueryOptions
   ) -> QueryResult:
     """Wait for a queued query's completion and return its result."""
-    state = await self._follow(operation_id, options)
-    query_result = state["result"]
-    return QueryResult(
-      data=query_result.get("data", []),
-      columns=query_result.get("columns", []),
-      row_count=query_result.get("row_count", 0),
-      execution_time_ms=query_result.get("execution_time_ms", 0),
-      graph_id=query_result.get("graph_id"),
-      timestamp=query_result.get("timestamp", datetime.now().isoformat()),
-    )
+    return _queued_result((await self._follow(operation_id, options)).result or {})
 
   async def _stream_query_results(
     self, operation_id: str, options: QueryOptions
   ) -> AsyncIterator[Any]:
     """Yield a queued query's rows once its stream has ended."""
-    state = await self._follow(operation_id, options)
-    for item in state["rows"]:
-      yield item
-    for item in state["result"].get("data") or []:
+    for item in (await self._follow(operation_id, options)).all_rows():
       yield item
 
   async def query(
@@ -861,12 +853,16 @@ class AsyncQueryClient:
     if isinstance(result, QueryResult):
       for item in result.data:
         yield item
+      if result.truncated:
+        _warn_truncated(len(result.data))
     else:
       async for item in result:
         yield item
 
   async def close(self):
-    """Cancel any active SSE connections"""
+    """End any queued query's wait, and its stream"""
+    for wait in list(self._waits):
+      wait.stop()
     if self.sse_client:
       await self.sse_client.close()
       self.sse_client = None

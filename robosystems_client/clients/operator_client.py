@@ -4,9 +4,10 @@ Provides intelligent operator execution with automatic strategy selection.
 """
 
 import json
+import threading
 import time
 from dataclasses import dataclass
-from typing import Dict, Any, List, Optional, Callable, cast
+from typing import Dict, Any, List, Optional, Callable, Set, cast
 from datetime import datetime
 
 from ..api.operator.auto_select_operator import sync_detailed as auto_select_operator
@@ -17,6 +18,14 @@ from ..api.operations.get_operation_status import (
   sync_detailed as get_operation_status,
 )
 from ..client import AuthenticatedClient
+from .operation_client import (
+  OperationOutcomeUnknownError,
+  StatusOutage,
+  Wait,
+  closed_error,
+  is_definite_refusal,
+  run_until,
+)
 from .retry import as_authenticated, retrying_client
 from ..models.operator_mode import OperatorMode
 from ..models.operator_request import OperatorRequest
@@ -30,10 +39,6 @@ from .token_utils import resolve_auth_headers, resolve_config_token
 # Seconds between `/status` polls while following a run whose stream gave
 # no verdict. Mirrors the TypeScript client's `pollIntervalMs` default.
 DEFAULT_POLL_INTERVAL_SECONDS = 2.0
-
-# Consecutive `/status` failures tolerated before the fallback gives up: one
-# transient network error must not lose a run that is still going.
-MAX_CONSECUTIVE_POLL_FAILURES = 3
 
 
 @dataclass
@@ -234,6 +239,7 @@ class OperatorClient:
     self.headers = config.get("headers", {})
     self.token = config.get("token")
     self.sse_client: Optional[SSEClient] = None
+    self._waits: Set[Wait] = set()
 
   def _rest_client(self) -> AuthenticatedClient:
     """A REST client for one call, carrying the credential current now.
@@ -395,12 +401,22 @@ class OperatorClient:
       )
       if options.max_wait == 0:
         raise QueuedOperatorError(queued_response)
-      return self._wait_for_operator_completion(queued_response.operation_id, options)
+      wait = Wait()
+      self._waits.add(wait)
+      try:
+        return self._wait_for_operator_completion(
+          queued_response.operation_id, options, wait
+        )
+      finally:
+        self._waits.discard(wait)
 
     raise Exception("Unexpected response format from operator endpoint")
 
   def _wait_for_operator_completion(
-    self, operation_id: str, options: OperatorOptions
+    self,
+    operation_id: str,
+    options: OperatorOptions,
+    wait: Optional[Wait] = None,
   ) -> OperatorResult:
     """Follow a queued run to its result: over the stream, else over `/status`."""
     deadline = time.monotonic() + options.max_wait if options.max_wait else None
@@ -408,6 +424,8 @@ class OperatorClient:
     error: Optional[Exception] = None
     completed = False
     transport_error: Optional[Exception] = None
+    # Set by a verdict, or once the stream has ended without one.
+    settled = threading.Event()
 
     # Headers are resolved per connect so a rotated JWT reaches the stream.
     sse_client = SSEClient(self._sse_config())
@@ -432,6 +450,7 @@ class OperatorClient:
       nonlocal result, completed
       result = _operator_result(data, operation_id)
       completed = True
+      settled.set()
 
     def on_completed(data):
       nonlocal result, completed
@@ -439,6 +458,7 @@ class OperatorClient:
         # Fallback to generic completion event
         result = _operator_result(data.get("result") or data, operation_id)
         completed = True
+        settled.set()
 
     def on_error(err):
       # The run itself failed — a verdict, not a transport problem.
@@ -448,6 +468,7 @@ class OperatorClient:
         event_error_message(err), "failed", _read_writes(details), operation_id
       )
       completed = True
+      settled.set()
 
     def on_cancelled(_data=None):
       nonlocal error, completed
@@ -455,6 +476,7 @@ class OperatorClient:
         "Operator execution cancelled", "cancelled", [], operation_id
       )
       completed = True
+      settled.set()
 
     def on_transport_error(err):
       # The stream could not open (401/403/404/429) or its reconnects ran
@@ -476,10 +498,26 @@ class OperatorClient:
     sse_client.on("error", on_transport_error)
     sse_client.on("max_retries_exceeded", on_transport_error)
 
+    def read_stream():
+      nonlocal transport_error
+      try:
+        sse_client.connect(operation_id)
+      except Exception as err:
+        transport_error = err
+      finally:
+        settled.set()
+
     # connect() is blocking: it returns once the stream has ended, or right
-    # away when the stream never opened.
+    # away when the stream never opened. Closing it from another thread does
+    # not wake its read, so under a deadline it runs on a worker and the
+    # deadline is kept here.
     try:
-      sse_client.connect(operation_id)
+      if deadline is None:
+        sse_client.connect(operation_id)
+      else:
+        threading.Thread(target=read_stream, daemon=True).start()
+        if not settled.wait(max(0.0, deadline - time.monotonic())):
+          raise self._still_running(operation_id, options)
     finally:
       sse_client.close()
       if self.sse_client is sse_client:
@@ -493,7 +531,13 @@ class OperatorClient:
     # No verdict from the stream: it never opened, its reconnects ran out, or
     # it ended before a terminal event. The run is already queued and
     # finishes regardless, so follow it over `/status` instead of losing it.
-    return self._poll_for_completion(operation_id, options, transport_error, deadline)
+    return run_until(
+      deadline,
+      lambda: self._poll_for_completion(
+        operation_id, options, transport_error, deadline, wait
+      ),
+      lambda: self._still_running(operation_id, options),
+    )
 
   def _poll_for_completion(
     self,
@@ -501,6 +545,7 @@ class OperatorClient:
     options: OperatorOptions,
     stream_error: Optional[Exception],
     deadline: Optional[float] = None,
+    wait: Optional[Wait] = None,
   ) -> OperatorResult:
     """Follow a queued run over `/v1/operations/{id}/status` until it settles.
 
@@ -515,12 +560,15 @@ class OperatorClient:
     stream_detail = (
       str(stream_error) if stream_error else "stream ended before a terminal event"
     )
-    consecutive_failures = 0
+    outage = StatusOutage()
 
     if options.on_progress:
       options.on_progress("Live progress unavailable — waiting for the result", None)
 
     while True:
+      if wait is not None and wait.stopped:
+        raise closed_error(operation_id)
+      asked_at = time.monotonic()
       try:
         response = get_operation_status(
           operation_id=operation_id, client=self._rest_client()
@@ -531,7 +579,7 @@ class OperatorClient:
           detail = _response_detail(response)
           # A definitive 4xx (expired, not ours, unauthenticated) ends the
           # wait; anything else is treated as transient and retried below.
-          if 400 <= code < 500 and code != 429:
+          if is_definite_refusal(code):
             raise _PollAbort(
               f"Operator stream failed ({stream_detail}); "
               f"status check failed ({code}: {detail})"
@@ -542,13 +590,14 @@ class OperatorClient:
           if hasattr(parsed, "to_dict")
           else cast(Dict[str, Any], parsed)
         )
-        consecutive_failures = 0
+        if not isinstance(status.get("status"), str):
+          raise RuntimeError("the answer carries no status")
+        outage.answered()
       except _PollAbort as abort:
-        raise Exception(str(abort)) from None
+        raise OperationOutcomeUnknownError(str(abort)) from None
       except Exception as poll_error:
-        consecutive_failures += 1
-        if consecutive_failures >= MAX_CONSECUTIVE_POLL_FAILURES:
-          raise Exception(
+        if outage.failed(asked_at):
+          raise OperationOutcomeUnknownError(
             f"Operator stream failed ({stream_detail}); "
             f"status polling failed ({poll_error})"
           ) from poll_error
@@ -577,6 +626,12 @@ class OperatorClient:
       time.sleep(self._poll_delay(operation_id, options, interval, deadline))
 
   @staticmethod
+  def _still_running(operation_id: str, options: OperatorOptions) -> TimeoutError:
+    return TimeoutError(
+      f"Operator run {operation_id} still running after {options.max_wait}s"
+    )
+
+  @staticmethod
   def _poll_delay(
     operation_id: str,
     options: OperatorOptions,
@@ -588,9 +643,7 @@ class OperatorClient:
       return interval
     remaining = deadline - time.monotonic()
     if remaining <= 0:
-      raise TimeoutError(
-        f"Operator run {operation_id} still running after {options.max_wait}s"
-      )
+      raise OperatorClient._still_running(operation_id, options)
     return min(interval, remaining)
 
   def query(
@@ -601,7 +654,9 @@ class OperatorClient:
     return self.execute_query(graph_id, request, OperatorOptions(mode="auto"))
 
   def close(self):
-    """Cancel any active SSE connections"""
+    """End any queued run's wait, and its stream"""
+    for wait in list(self._waits):
+      wait.stop()
     if self.sse_client:
       self.sse_client.close()
       self.sse_client = None

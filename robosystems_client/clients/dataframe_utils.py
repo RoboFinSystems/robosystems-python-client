@@ -48,7 +48,8 @@ def query_result_to_dataframe(
       parse_dates: Automatically parse date/datetime strings
 
   Returns:
-      Pandas DataFrame with query results
+      Pandas DataFrame with query results. ``df.attrs["truncated"]`` is True
+      when the server stopped at its row cap, so more rows may exist.
 
   Example:
       >>> result = query_client.query(graph_id, "MATCH (c:Company) RETURN c")
@@ -65,10 +66,12 @@ def query_result_to_dataframe(
   ):
     data = result.data
     columns = result.columns
+    truncated = getattr(result, "truncated", False)
   # Handle dict result
   elif isinstance(result, dict):
     data = result.get("data", [])
     columns = result.get("columns", [])
+    truncated = result.get("truncated", False)
   else:
     raise ValueError("Invalid result format")
 
@@ -86,6 +89,7 @@ def query_result_to_dataframe(
   if parse_dates and not df.empty:
     df = parse_datetime_columns(df)
 
+  df.attrs["truncated"] = truncated is True
   return df
 
 
@@ -374,7 +378,8 @@ class DataFrameQueryClient:
         parse_dates: Parse datetime columns
 
     Returns:
-        Query results as pandas DataFrame
+        Query results as pandas DataFrame; ``df.attrs["truncated"]`` is True
+        when the server stopped at its row cap
 
     Example:
         >>> df_client = DataFrameQueryClient(query_client)

@@ -188,6 +188,7 @@ from .get_ledger_mapping import (
 from .get_ledger_mapping_coverage import (
   GetLedgerMappingCoverage,
   GetLedgerMappingCoverageMappingCoverage,
+  GetLedgerMappingCoverageMappingCoverageUnreachable,
 )
 from .get_ledger_period_close_status import (
   GetLedgerPeriodCloseStatus,
@@ -753,6 +754,7 @@ __all__ = [
   "GetLedgerMapping",
   "GetLedgerMappingCoverage",
   "GetLedgerMappingCoverageMappingCoverage",
+  "GetLedgerMappingCoverageMappingCoverageUnreachable",
   "GetLedgerMappingMapping",
   "GetLedgerMappingMappingAssociations",
   "GetLedgerPeriodCloseStatus",

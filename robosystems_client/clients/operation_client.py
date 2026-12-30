@@ -8,7 +8,7 @@ import logging
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Dict, Any, Optional, Callable, List, cast
+from typing import Dict, Any, Optional, Callable, List, Set, TypeVar, cast
 from datetime import datetime
 from enum import Enum
 
@@ -18,6 +18,8 @@ from .sse_client import SSEClient, AsyncSSEClient, SSEConfig, EventType
 from .token_utils import resolve_auth_headers
 
 logger = logging.getLogger(__name__)
+
+_T = TypeVar("_T")
 
 
 class OperationStatus(Enum):
@@ -98,7 +100,20 @@ def _progress_percent(data: Dict[str, Any]) -> Optional[float]:
   return percent if percent is not None else data.get("percentage")
 
 
-def _status_result(operation_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+def _status_result(operation_id: str, response: Any) -> Dict[str, Any]:
+  """A ``/status`` response as a dict. An error answer carries ``http_status``."""
+  payload = _parsed_dict(response.parsed)
+  code = getattr(response, "status_code", None)
+  if isinstance(code, int) and code >= 400:
+    detail = (payload or {}).get("detail") or "no detail"
+    return {
+      "operation_id": operation_id,
+      "status": "unknown",
+      "error": f"{int(code)}: {detail}",
+      "http_status": int(code),
+    }
+  if payload is None:
+    return {"operation_id": operation_id, "status": "unknown"}
   return {
     "operation_id": operation_id,
     "status": payload.get("status", "unknown"),
@@ -109,13 +124,107 @@ def _status_result(operation_id: str, payload: Dict[str, Any]) -> Dict[str, Any]
 
 
 DEFAULT_STATUS_POLL_SECONDS = 2.0
-MAX_STATUS_FAILURES = 3
+
+# `/status` has to keep failing for this long, over at least this many tries,
+# before the outcome counts as unknown: a network gap must not lose an operation
+# that is still going, and a machine that slept must get to ask again.
+MAX_STATUS_FAILURE_SECONDS = 60.0
+MIN_STATUS_FAILURES = 3
 
 _TERMINAL_STATES = {
   "completed": OperationStatus.COMPLETED,
   "failed": OperationStatus.FAILED,
   "cancelled": OperationStatus.CANCELLED,
 }
+
+
+class OperationOutcomeUnknownError(Exception):
+  """Neither the stream nor ``/status`` gave the outcome; the operation may
+  still be running."""
+
+
+class StatusOutage:
+  """How long ``/status`` has gone without one readable answer."""
+
+  def __init__(self) -> None:
+    self._failures = 0
+    self._since = 0.0
+
+  def answered(self) -> None:
+    self._failures = 0
+
+  def failed(self, asked_at: float) -> bool:
+    """Count a failed check; True once the outage has lasted long enough."""
+    if self._failures == 0:
+      self._since = asked_at
+    self._failures += 1
+    return (
+      self._failures >= MIN_STATUS_FAILURES
+      and time.monotonic() - self._since >= MAX_STATUS_FAILURE_SECONDS
+    )
+
+
+def is_definite_refusal(http_status: Any) -> bool:
+  """A 4xx (expired, not ours, unauthenticated) that asking again won't change."""
+  return (
+    isinstance(http_status, int)
+    and 400 <= http_status < 500
+    and http_status not in (408, 429)
+  )
+
+
+@dataclass(eq=False)
+class Wait:
+  """One wait for an outcome, which the caller can stop between checks."""
+
+  stopped: bool = False
+  cancelled: bool = False
+
+  def stop(self, cancelled: bool = False) -> None:
+    self.cancelled = self.cancelled or cancelled
+    self.stopped = True
+
+  def ends(self, result: OperationResult) -> bool:
+    """Whether a cancel settled ``result``; raises if the wait was closed."""
+    if self.cancelled:
+      result.status = OperationStatus.CANCELLED
+      result.completed_at = datetime.now()
+      return True
+    if self.stopped:
+      raise closed_error(result.operation_id)
+    return False
+
+
+def closed_error(operation_id: str) -> OperationOutcomeUnknownError:
+  return OperationOutcomeUnknownError(
+    f"The wait for operation {operation_id} was closed before a result"
+  )
+
+
+def run_until(
+  deadline: Optional[float], work: Callable[[], _T], expired: Callable[[], Exception]
+) -> _T:
+  """``work()``, or ``expired()`` raised at the deadline, even if a call hangs."""
+  if deadline is None:
+    return work()
+  done = threading.Event()
+  value: List[_T] = []
+  errors: List[Exception] = []
+
+  def run() -> None:
+    try:
+      value.append(work())
+    except Exception as error:
+      errors.append(error)
+    finally:
+      done.set()
+
+  threading.Thread(target=run, daemon=True).start()
+  if not done.wait(max(0.0, deadline - time.monotonic())):
+    raise expired()
+  if errors:
+    raise errors[0]
+  return value[0]
 
 
 def _settle_from_status(result: OperationResult, status: Dict[str, Any]) -> bool:
@@ -134,7 +243,7 @@ def _settle_from_status(result: OperationResult, status: Dict[str, Any]) -> bool
 def _raise_if_awaiting_input(operation_id: str, status: Dict[str, Any]) -> None:
   """An operation waiting on a person will not settle by being polled."""
   if status.get("status") == "awaiting_input":
-    raise Exception(
+    raise OperationOutcomeUnknownError(
       f"Operation {operation_id} stream ended before a terminal event: "
       "the operation is awaiting input"
     )
@@ -148,11 +257,15 @@ def _status_failure(status: Dict[str, Any]) -> bool:
 def _no_verdict_error(
   operation_id: str, stream_error: Any, status: Dict[str, Any]
 ) -> Exception:
-  return Exception(
+  return OperationOutcomeUnknownError(
     f"Operation {operation_id} stream ended before a terminal event "
     f"({stream_error or 'no terminal event'}); status check failed: "
     f"{status.get('error') or status.get('status')}"
   )
+
+
+def _timed_out(operation_id: str, options: "MonitorOptions") -> TimeoutError:
+  return TimeoutError(f"Operation {operation_id} timed out after {options.timeout}s")
 
 
 def _next_poll_delay(
@@ -164,7 +277,7 @@ def _next_poll_delay(
     return delay
   remaining = deadline - time.monotonic()
   if remaining <= 0:
-    raise TimeoutError(f"Operation {operation_id} timed out after {options.timeout}s")
+    raise _timed_out(operation_id, options)
   return min(delay, remaining)
 
 
@@ -177,6 +290,18 @@ def _is_cancelled(response: Any, payload: Dict[str, Any] | None) -> bool:
   if isinstance(code, int) and code != 200:
     return False
   return payload is not None and payload.get("status") == "cancelled"
+
+
+def _stop_waits(waits: Optional[Set[Wait]], cancelled: bool = False) -> None:
+  for wait in waits or ():
+    wait.stop(cancelled)
+
+
+def _forget(waits: Dict[str, Set[Wait]], operation_id: str, wait: Wait) -> None:
+  remaining = waits.get(operation_id, set())
+  remaining.discard(wait)
+  if not remaining:
+    waits.pop(operation_id, None)
 
 
 class OperationClient:
@@ -194,6 +319,7 @@ class OperationClient:
     if self.token and "X-API-Key" not in self.headers:
       self.headers["X-API-Key"] = self.token
     self.active_operations: Dict[str, SSEClient] = {}
+    self._waits: Dict[str, Set[Wait]] = {}
     # Thread safety for operations tracking
     self._lock = threading.Lock()
 
@@ -216,6 +342,7 @@ class OperationClient:
     deadline = time.monotonic() + options.timeout if options.timeout else None
     # Set by a terminal event, or when the stream ends without one.
     settled = threading.Event()
+    wait = Wait()
 
     # Set up SSE connection with event replay from the beginning
     # This handles the race condition where the operation may have already completed.
@@ -302,6 +429,7 @@ class OperationClient:
     try:
       with self._lock:
         self.active_operations[operation_id] = sse_client
+        self._waits.setdefault(operation_id, set()).add(wait)
       if options.timeout:
         # connect() blocks on the socket, and closing the stream from another
         # thread does not wake that read, so the stream is read on a worker
@@ -317,11 +445,18 @@ class OperationClient:
       if not completed:
         # The stream ended without a verdict (dropped, refused, out of
         # retries); the operation runs on regardless, so `/status` decides.
-        self._follow_status(operation_id, result, options, deadline, stream_error)
+        run_until(
+          deadline,
+          lambda: self._follow_status(
+            operation_id, result, options, deadline, stream_error, wait
+          ),
+          lambda: _timed_out(operation_id, options),
+        )
 
     finally:
       # Clean up with thread safety
       with self._lock:
+        _forget(self._waits, operation_id, wait)
         if operation_id in self.active_operations:
           self.active_operations[operation_id].close()
           del self.active_operations[operation_id]
@@ -335,17 +470,21 @@ class OperationClient:
     options: MonitorOptions,
     deadline: Optional[float],
     stream_error: Any,
+    wait: Optional[Wait] = None,
   ) -> None:
-    """Poll ``/status`` until the operation settles, the deadline passes, or
-    the status check itself keeps failing."""
-    failures = 0
-    while True:
+    """Poll ``/status`` until the operation settles, the deadline passes, the
+    caller stops the wait, or the check is refused or fails for too long."""
+    outage = StatusOutage()
+    wait = wait or Wait()
+    while not wait.ends(result):
+      asked_at = time.monotonic()
       status = self.get_operation_status(operation_id)
       if _settle_from_status(result, status):
         return
       _raise_if_awaiting_input(operation_id, status)
-      failures = failures + 1 if _status_failure(status) else 0
-      if failures >= MAX_STATUS_FAILURES:
+      if not _status_failure(status):
+        outage.answered()
+      elif is_definite_refusal(status.get("http_status")) or outage.failed(asked_at):
         raise _no_verdict_error(operation_id, stream_error, status)
       time.sleep(_next_poll_delay(operation_id, options, deadline))
 
@@ -376,16 +515,12 @@ class OperationClient:
       response = get_operation_status(
         operation_id=operation_id, client=as_authenticated(client)
       )
-      payload = _parsed_dict(response.parsed)
-      if payload is not None:
-        return _status_result(operation_id, payload)
+      return _status_result(operation_id, response)
     except Exception as e:
       # Logged rather than silently shaped into a result: swallowing here is
       # what hid the TypeError above for as long as it lived.
       logger.warning("Failed to get status for operation %s: %s", operation_id, e)
       return {"operation_id": operation_id, "status": "error", "error": str(e)}
-
-    return {"operation_id": operation_id, "status": "unknown"}
 
   def cancel_operation(self, operation_id: str) -> bool:
     """Cancel an operation"""
@@ -416,6 +551,8 @@ class OperationClient:
     # needs it — the cancel actually landed — was the one case that skipped
     # it, leaking the stream.
     with self._lock:
+      if cancelled:
+        _stop_waits(self._waits.get(operation_id), cancelled)
       if operation_id in self.active_operations:
         self.active_operations[operation_id].close()
         del self.active_operations[operation_id]
@@ -430,6 +567,8 @@ class OperationClient:
   def close_all(self):
     """Close all active operation monitors"""
     with self._lock:
+      for waits in self._waits.values():
+        _stop_waits(waits)
       for sse_client in self.active_operations.values():
         sse_client.close()
       self.active_operations.clear()
@@ -437,6 +576,7 @@ class OperationClient:
   def close_operation(self, operation_id: str):
     """Close monitoring for a specific operation"""
     with self._lock:
+      _stop_waits(self._waits.get(operation_id))
       if operation_id in self.active_operations:
         self.active_operations[operation_id].close()
         del self.active_operations[operation_id]
@@ -453,6 +593,7 @@ class AsyncOperationClient:
     if self.token and "X-API-Key" not in self.headers:
       self.headers["X-API-Key"] = self.token
     self.active_operations: Dict[str, AsyncSSEClient] = {}
+    self._waits: Dict[str, Set[Wait]] = {}
 
   async def monitor_operation(
     self, operation_id: str, options: Optional[MonitorOptions] = None
@@ -466,6 +607,7 @@ class AsyncOperationClient:
     error = None
     stream_error: Any = None
     deadline = time.monotonic() + options.timeout if options.timeout else None
+    wait = Wait()
 
     # Set up SSE connection; headers resolved per connect so a rotated JWT
     # reaches the stream.
@@ -539,6 +681,7 @@ class AsyncOperationClient:
     # Connect and monitor; connect() returns once the stream has ended.
     try:
       self.active_operations[operation_id] = sse_client
+      self._waits.setdefault(operation_id, set()).add(wait)
       try:
         await asyncio.wait_for(sse_client.connect(operation_id), options.timeout)
       except asyncio.TimeoutError:
@@ -548,10 +691,19 @@ class AsyncOperationClient:
 
       if not completed:
         # No verdict from the stream; the operation runs on, so ask `/status`.
-        await self._follow_status(operation_id, result, options, deadline, stream_error)
+        try:
+          await asyncio.wait_for(
+            self._follow_status(
+              operation_id, result, options, deadline, stream_error, wait
+            ),
+            None if deadline is None else max(0.0, deadline - time.monotonic()),
+          )
+        except asyncio.TimeoutError:
+          raise _timed_out(operation_id, options) from None
 
     finally:
       # Clean up
+      _forget(self._waits, operation_id, wait)
       if operation_id in self.active_operations:
         await self.active_operations[operation_id].close()
         del self.active_operations[operation_id]
@@ -575,17 +727,21 @@ class AsyncOperationClient:
     options: MonitorOptions,
     deadline: Optional[float],
     stream_error: Any,
+    wait: Optional[Wait] = None,
   ) -> None:
-    """Poll ``/status`` until the operation settles, the deadline passes, or
-    the status check itself keeps failing."""
-    failures = 0
-    while True:
+    """Poll ``/status`` until the operation settles, the deadline passes, the
+    caller stops the wait, or the check is refused or fails for too long."""
+    outage = StatusOutage()
+    wait = wait or Wait()
+    while not wait.ends(result):
+      asked_at = time.monotonic()
       status = await self.get_operation_status(operation_id)
       if _settle_from_status(result, status):
         return
       _raise_if_awaiting_input(operation_id, status)
-      failures = failures + 1 if _status_failure(status) else 0
-      if failures >= MAX_STATUS_FAILURES:
+      if not _status_failure(status):
+        outage.answered()
+      elif is_definite_refusal(status.get("http_status")) or outage.failed(asked_at):
         raise _no_verdict_error(operation_id, stream_error, status)
       await asyncio.sleep(_next_poll_delay(operation_id, options, deadline))
 
@@ -596,14 +752,10 @@ class AsyncOperationClient:
     try:
       async with self._rest_client() as client:
         response = await asyncio_detailed(operation_id=operation_id, client=client)
-      payload = _parsed_dict(response.parsed)
-      if payload is not None:
-        return _status_result(operation_id, payload)
+      return _status_result(operation_id, response)
     except Exception as e:
       logger.warning("Failed to get status for operation %s: %s", operation_id, e)
       return {"operation_id": operation_id, "status": "error", "error": str(e)}
-
-    return {"operation_id": operation_id, "status": "unknown"}
 
   async def cancel_operation(self, operation_id: str) -> bool:
     """Cancel an operation (async)"""
@@ -617,6 +769,8 @@ class AsyncOperationClient:
       logger.warning("Failed to cancel operation %s: %s", operation_id, e)
       return False
 
+    if cancelled:
+      _stop_waits(self._waits.get(operation_id), cancelled)
     if operation_id in self.active_operations:
       await self.active_operations[operation_id].close()
       del self.active_operations[operation_id]
@@ -625,12 +779,15 @@ class AsyncOperationClient:
 
   async def close_all(self):
     """Close all active operation monitors (async)"""
+    for waits in self._waits.values():
+      _stop_waits(waits)
     for sse_client in self.active_operations.values():
       await sse_client.close()
     self.active_operations.clear()
 
   async def close_operation(self, operation_id: str):
     """Close monitoring for a specific operation (async)"""
+    _stop_waits(self._waits.get(operation_id))
     if operation_id in self.active_operations:
       await self.active_operations[operation_id].close()
       del self.active_operations[operation_id]
