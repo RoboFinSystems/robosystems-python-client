@@ -1458,6 +1458,16 @@ query GetLedgerMappingCoverage($mappingId: String!) {
     highConfidence
     mediumConfidence
     lowConfidence
+    unreachableCount
+    unreachable {
+      coaElementId
+      coaQname
+      coaCode
+      coaName
+      targetElementId
+      targetQname
+      targetName
+    }
   }
 }
 """

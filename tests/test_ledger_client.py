@@ -2094,6 +2094,18 @@ class TestLedgerReadsAdditional:
         "highConfidence": 70,
         "mediumConfidence": 10,
         "lowConfidence": 0,
+        "unreachableCount": 1,
+        "unreachable": [
+          {
+            "coaElementId": "elem_1",
+            "coaQname": "coa:6100",
+            "coaCode": "6100",
+            "coaName": "Rent",
+            "targetElementId": "elem_9",
+            "targetQname": "rs-gaap:Orphan",
+            "targetName": "Orphan",
+          }
+        ],
       }
     }
     client = LedgerClient(mock_config)
@@ -2101,6 +2113,10 @@ class TestLedgerReadsAdditional:
     assert result is not None
     assert result.coverage_percent == 80.0
     assert result.unmapped_count == 20
+    assert result.unreachable_count == 1
+    assert result.unreachable[0].coa_code == "6100"
+    assert result.unreachable[0].target_qname == "rs-gaap:Orphan"
+    assert "unreachableCount" in mock_execute.call_args[0][1]
     variables = mock_execute.call_args[0][2]
     assert variables["mappingId"] == "map_1"
 

@@ -5,6 +5,8 @@ from unittest.mock import Mock, patch
 import tempfile
 import os
 
+from robosystems_client.clients.query_client import QueryResult
+
 # Make pandas optional for tests
 try:
   import pandas as pd
@@ -91,6 +93,32 @@ class TestQueryResultToDataFrame:
 
     assert pd.api.types.is_datetime64_any_dtype(df["created_at"])
     assert df.iloc[0]["created_at"].year == 2023
+
+
+class TestTruncatedAttr:
+  """A DataFrame says when the server cut the rows it holds."""
+
+  @pytest.mark.parametrize("truncated", [True, False])
+  @pytest.mark.parametrize("data", [[{"n": 1, "at": "2024-01-01"}], []])
+  def test_query_df(self, truncated, data):
+    result = QueryResult(
+      data=data,
+      columns=["n", "at"],
+      row_count=len(data),
+      execution_time_ms=1,
+      truncated=truncated,
+    )
+    client = Mock(
+      query=Mock(return_value=result), query_batch=Mock(return_value=[result])
+    )
+    frames = DataFrameQueryClient(client)
+    assert frames.query_df("kg1", "MATCH (n) RETURN n").attrs["truncated"] is truncated
+    assert frames.query_batch_df("kg1", ["q"])[0].attrs["truncated"] is truncated
+
+  @pytest.mark.parametrize("result", [{"truncated": True}, {}])
+  def test_a_result_dict(self, result):
+    df = query_result_to_dataframe({"data": [{"n": 1}], "columns": ["n"], **result})
+    assert df.attrs["truncated"] is bool(result)
 
 
 class TestParseDateTimeColumns:

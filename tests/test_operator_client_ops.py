@@ -241,15 +241,16 @@ class TestOperatorQueuedRuns:
     assert mock_status.call_count == 3
 
   def test_polling_gives_up_after_repeated_failures(
-    self, mock_auto, MockSSE, mock_status, mock_sleep, mock_config, graph_id
+    self, mock_auto, MockSSE, mock_status, mock_sleep, mock_config, graph_id, clock
   ):
+    mock_sleep.side_effect = clock.sleep
     mock_auto.return_value = _queued()
     MockSSE.return_value = _fake_sse(lambda ls: ls["error"](RuntimeError("HTTP 401")))
     mock_status.side_effect = ConnectionError("network down")
 
     with pytest.raises(Exception, match=r"status polling failed \(network down\)"):
-      _run(OperatorClient(mock_config), graph_id, OperatorOptions(poll_interval=0))
-    assert mock_status.call_count == 3
+      _run(OperatorClient(mock_config), graph_id, OperatorOptions(poll_interval=5))
+    assert 60 <= clock.elapsed < 70
 
 
 @pytest.mark.unit

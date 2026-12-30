@@ -13,6 +13,7 @@ from .query_client import (
   QueryRequest,
   QueryOptions,
   QueuedQueryError,
+  TruncatedResultWarning,
 )
 from .operator_client import (
   OperatorClient,
@@ -25,6 +26,7 @@ from .operator_client import (
 )
 from .operation_client import (
   OperationClient,
+  OperationOutcomeUnknownError,
   OperationStatus,
   OperationProgress,
   OperationResult,
@@ -138,6 +140,7 @@ __all__ = [
   "QueryRequest",
   "QueryOptions",
   "QueuedQueryError",
+  "TruncatedResultWarning",
   # AI Operator Client
   "OperatorClient",
   "OperatorResult",
@@ -148,6 +151,7 @@ __all__ = [
   "OperatorRunError",
   # Operation Client
   "OperationClient",
+  "OperationOutcomeUnknownError",
   "OperationStatus",
   "OperationProgress",
   "OperationResult",

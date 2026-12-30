@@ -73,9 +73,11 @@ The package reads no environment variables on its own. `extract_token_from_envir
 
 ## Cypher queries
 
-`clients.execute_query(graph_id, query, parameters=None)` and `clients.query.query(...)` return a `QueryResult` with `data`, `columns`, `row_count`, `execution_time_ms`, `graph_id` and `timestamp`. Each row is a dict keyed by column, so `RETURN e.name` gives `row["e.name"]` and `RETURN e.name AS name` gives `row["name"]`. A failed query raises `Exception` with the status and detail in its message.
+`clients.execute_query(graph_id, query, parameters=None)` and `clients.query.query(...)` return a `QueryResult` with `data`, `columns`, `row_count`, `execution_time_ms`, `graph_id`, `timestamp` and `truncated`. Each row is a dict keyed by column, so `RETURN e.name` gives `row["e.name"]` and `RETURN e.name AS name` gives `row["name"]`. A failed query raises `Exception` with the status and detail in its message. For a query that needs longer than the server's default, set `QueryRequest(query=..., timeout=300)`: seconds, up to 300, and the request waits at least that long for the answer.
 
-**Queued queries.** When the API queues a query, those calls block on the operation's SSE stream until it ends. To get control back, call `QueryClient.execute_query` with `max_wait=0`, the only path that raises `QueuedQueryError`. No other `max_wait` value has an effect.
+**Row cap.** The server stops at a row cap, 10,000 rows for a result returned whole. `truncated` is true when it did, so more rows may exist: page with `SKIP`/`LIMIT`, or use `stream_query`, which has a higher cap. Iterated rows have nowhere to carry the flag, so `stream_query` ends a cut result with a `TruncatedResultWarning`, and a DataFrame carries it as `df.attrs["truncated"]`. `clients.execute_cypher_query` returns it as a key.
+
+**Queued queries.** When the API queues a query, those calls block on the operation's SSE stream until it ends. If the stream is lost, `GET /v1/operations/{id}/status` gives the verdict, as it does for `monitor_operation`. To get control back, call `QueryClient.execute_query` with `max_wait=0`, the only path that raises `QueuedQueryError`. No other `max_wait` value has an effect.
 
 ```python
 from robosystems_client.clients import QueryOptions, QueryRequest, QueuedQueryError
@@ -107,7 +109,7 @@ result = clients.execute_query("sec", query, params)
 
 ## Long-running operations
 
-`monitor_operation` follows `GET /v1/operations/{id}/stream`, replayed from the start, and returns an `OperationResult`. A failed or cancelled operation comes back as a `status`, not an exception. When the stream ends without a terminal event (dropped past its reconnects, or ended by the server), it asks `GET /v1/operations/{id}/status` for the verdict, and raises only if that check keeps failing or the operation is awaiting input. The optional callback receives an `OperationProgress`, with `message` and `percentage`.
+`monitor_operation` follows `GET /v1/operations/{id}/stream`, replayed from the start, and returns an `OperationResult`. A failed or cancelled operation comes back as a `status`, not an exception. When the stream ends without a terminal event (dropped past its reconnects, or ended by the server), it asks `GET /v1/operations/{id}/status` for the verdict, and raises `OperationOutcomeUnknownError` only if the API refuses that check (a `404`, `401` or `403`), a minute passes without one readable answer, or the operation is awaiting input. That error is not a failure: the operation may still be running, so check before starting it again. Queued queries and operator runs follow the same rule. `close_operation` and `close_all` end the wait. The optional callback receives an `OperationProgress`, with `message` and `percentage`.
 
 ```python
 result = clients.monitor_operation(operation_id, on_progress)
@@ -143,7 +145,7 @@ except OperatorRunError as run:
   print(run.status, run.message, run.writes)  # writes made before the run stopped
 ```
 
-Reuse a `thread_id` of your choosing, such as a UUID, for follow-up questions. A queued run is followed over SSE, then over `/v1/operations/{id}/status` if the stream gives no verdict; `OperatorOptions(poll_interval=5)`, passed as the third argument, sets the seconds between polls. `OperatorOptions(max_wait=0)` raises `QueuedOperatorError` instead of waiting.
+Reuse a `thread_id` of your choosing, such as a UUID, for follow-up questions. A queued run is followed over SSE, then over `/v1/operations/{id}/status` if the stream gives no verdict; `OperatorOptions(poll_interval=5)`, passed as the third argument, sets the seconds between polls. `OperatorOptions(max_wait=600)` raises `TimeoutError` after that many seconds, whether the stream is still open or being polled; the run carries on. `OperatorOptions(max_wait=0)` raises `QueuedOperatorError` instead of waiting.
 
 ## Ledger
 
