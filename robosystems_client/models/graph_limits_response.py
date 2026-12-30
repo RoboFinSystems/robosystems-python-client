@@ -16,6 +16,7 @@ if TYPE_CHECKING:
   from ..models.document_limits import DocumentLimits
   from ..models.instance_usage import InstanceUsage
   from ..models.query_limits import QueryLimits
+  from ..models.query_surface_limits import QuerySurfaceLimits
   from ..models.rate_limits import RateLimits
   from ..models.storage_limits import StorageLimits
   from ..models.subgraph_limits import SubgraphLimits
@@ -34,10 +35,11 @@ class GraphLimitsResponse:
       graph_tier (str): Graph's database tier
       is_shared_repository (bool): Whether this is a shared repository
       queries (QueryLimits): Query operation limits.
-      rate_limits (RateLimits): API rate limits.
+      rate_limits (RateLimits): The Cypher query budget; `query_surfaces` has every surface's.
       storage (None | StorageLimits | Unset): Storage limits and usage (user graphs only)
       copy_operations (CopyOperationLimits | None | Unset): File upload limits (user graphs only)
       backups (BackupLimits | None | Unset): Backup operation limits (user graphs only)
+      query_surfaces (None | QuerySurfaceLimits | Unset): Request, row and time limits for Cypher, MCP and SQL
       credits_ (CreditLimits | None | Unset): AI credit limits (if applicable)
       documents (DocumentLimits | None | Unset): Knowledge-base document usage and tier cap (user graphs only)
       subgraphs (None | SubgraphLimits | Unset): Subgraph count and tier cap (parent user graphs only)
@@ -54,6 +56,7 @@ class GraphLimitsResponse:
   storage: None | StorageLimits | Unset = UNSET
   copy_operations: CopyOperationLimits | None | Unset = UNSET
   backups: BackupLimits | None | Unset = UNSET
+  query_surfaces: None | QuerySurfaceLimits | Unset = UNSET
   credits_: CreditLimits | None | Unset = UNSET
   documents: DocumentLimits | None | Unset = UNSET
   subgraphs: None | SubgraphLimits | Unset = UNSET
@@ -68,6 +71,7 @@ class GraphLimitsResponse:
     from ..models.credit_limits import CreditLimits
     from ..models.document_limits import DocumentLimits
     from ..models.instance_usage import InstanceUsage
+    from ..models.query_surface_limits import QuerySurfaceLimits
     from ..models.storage_limits import StorageLimits
     from ..models.subgraph_limits import SubgraphLimits
 
@@ -106,6 +110,14 @@ class GraphLimitsResponse:
       backups = self.backups.to_dict()
     else:
       backups = self.backups
+
+    query_surfaces: dict[str, Any] | None | Unset
+    if isinstance(self.query_surfaces, Unset):
+      query_surfaces = UNSET
+    elif isinstance(self.query_surfaces, QuerySurfaceLimits):
+      query_surfaces = self.query_surfaces.to_dict()
+    else:
+      query_surfaces = self.query_surfaces
 
     credits_: dict[str, Any] | None | Unset
     if isinstance(self.credits_, Unset):
@@ -165,6 +177,8 @@ class GraphLimitsResponse:
       field_dict["copy_operations"] = copy_operations
     if backups is not UNSET:
       field_dict["backups"] = backups
+    if query_surfaces is not UNSET:
+      field_dict["query_surfaces"] = query_surfaces
     if credits_ is not UNSET:
       field_dict["credits"] = credits_
     if documents is not UNSET:
@@ -187,6 +201,7 @@ class GraphLimitsResponse:
     from ..models.document_limits import DocumentLimits
     from ..models.instance_usage import InstanceUsage
     from ..models.query_limits import QueryLimits
+    from ..models.query_surface_limits import QuerySurfaceLimits
     from ..models.rate_limits import RateLimits
     from ..models.storage_limits import StorageLimits
     from ..models.subgraph_limits import SubgraphLimits
@@ -254,6 +269,23 @@ class GraphLimitsResponse:
       return cast(BackupLimits | None | Unset, data)
 
     backups = _parse_backups(d.pop("backups", UNSET))
+
+    def _parse_query_surfaces(data: object) -> None | QuerySurfaceLimits | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      try:
+        if not isinstance(data, dict):
+          raise TypeError()
+        query_surfaces_type_0 = QuerySurfaceLimits.from_dict(data)
+
+        return query_surfaces_type_0
+      except (TypeError, ValueError, AttributeError, KeyError):
+        pass
+      return cast(None | QuerySurfaceLimits | Unset, data)
+
+    query_surfaces = _parse_query_surfaces(d.pop("query_surfaces", UNSET))
 
     def _parse_credits_(data: object) -> CreditLimits | None | Unset:
       if data is None:
@@ -350,6 +382,7 @@ class GraphLimitsResponse:
       storage=storage,
       copy_operations=copy_operations,
       backups=backups,
+      query_surfaces=query_surfaces,
       credits_=credits_,
       documents=documents,
       subgraphs=subgraphs,

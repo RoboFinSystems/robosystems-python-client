@@ -14,7 +14,7 @@ class QueryLimits:
   """Query operation limits.
 
   Attributes:
-      max_timeout_seconds (int): Per-query time ceiling the graph engine enforces, in seconds
+      max_timeout_seconds (int): Longest a Cypher query may run before it is stopped, in seconds
       chunk_size (int): Default rows per streamed chunk (a request may set chunk_size, 10-10,000)
       max_rows_per_query (int): Rows a non-streaming Cypher query returns before it stops (the response sets
           `truncated`); a streamed query returns up to 1,000,000

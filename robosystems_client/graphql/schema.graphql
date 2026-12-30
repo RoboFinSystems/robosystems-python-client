@@ -1161,10 +1161,12 @@ type Query {
   read. With no `limit`, each selected section returns its first 1000 rows.
   `elementCount`, `structureCount`, `associationCount` and `ruleCount` are
   the whole block's, so a section with more rows than came back has another
-  page at `offset` + `limit`.
+  page at `offset` + `limit`. Each count is counted only when selected, and
+  a page costs its own rows and those before it: on a very large block,
+  select the counts once and not on every page.
   """
   taxonomyBlock(
-    """The taxonomy block's structure id."""
+    """The taxonomy block's id, which is its taxonomy's id."""
     id: ID!
 
     """

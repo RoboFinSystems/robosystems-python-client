@@ -25,7 +25,8 @@ class CypherStatementRequest:
           injection attacks.
       parameters (CypherStatementRequestParametersType0 | None | Unset): Query parameters for safe value substitution.
           ALWAYS use parameters instead of string interpolation.
-      timeout (int | None | Unset): Query timeout in seconds (1-300) Default: 60.
+      timeout (int | None | Unset): Request timeout in seconds (1-300). It cannot extend a query past the platform's
+          ceiling, `queries.max_timeout_seconds` on the graph's limits Default: 60.
   """
 
   query: str
