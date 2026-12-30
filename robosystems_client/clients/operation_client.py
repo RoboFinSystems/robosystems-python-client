@@ -167,7 +167,9 @@ class StatusOutage:
 def is_definite_refusal(http_status: Any) -> bool:
   """A 4xx (expired, not ours, unauthenticated) that asking again won't change."""
   return (
-    isinstance(http_status, int) and 400 <= http_status < 500 and http_status != 429
+    isinstance(http_status, int)
+    and 400 <= http_status < 500
+    and http_status not in (408, 429)
   )
 
 

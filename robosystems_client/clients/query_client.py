@@ -170,10 +170,11 @@ def _statement_request(request: QueryRequest) -> CypherStatementRequest:
 
 def _queued_result(payload: Dict[str, Any]) -> QueryResult:
   """The result a queued query's operation carries."""
+  rows = payload.get("data", [])
   return QueryResult(
-    data=payload.get("data", []),
+    data=rows,
     columns=payload.get("columns", []),
-    row_count=payload.get("row_count", 0),
+    row_count=payload.get("row_count", len(rows)),
     execution_time_ms=payload.get("execution_time_ms", 0),
     graph_id=payload.get("graph_id"),
     timestamp=payload.get("timestamp", datetime.now().isoformat()),
@@ -248,7 +249,7 @@ class _QueryFollower:
     if self.error is not None:
       raise self.error
     if self.result is None and self.closed_by_caller:
-      raise Exception(
+      raise OperationOutcomeUnknownError(
         f"Query stream for operation {self.operation_id} ended before a result"
       )
     return self.result is not None

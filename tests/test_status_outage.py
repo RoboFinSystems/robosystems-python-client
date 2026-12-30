@@ -115,8 +115,15 @@ class TestOutage:
   @EVERY
   @pytest.mark.parametrize(
     "failure",
-    [DOWN, (503, None), (429, {"detail": "slow down"}), (200, {}), (200, None)],
-    ids=["network", "503", "429", "no status", "no body"],
+    [
+      DOWN,
+      (503, None),
+      (408, None),
+      (429, {"detail": "slow down"}),
+      (200, {}),
+      (200, None),
+    ],
+    ids=["network", "503", "408", "429", "no status", "no body"],
   )
   def test_a_gap_under_a_minute_is_ridden_out(self, status, mock_config, wait, failure):
     status.answer = lambda elapsed: failure if elapsed < 50 else DONE

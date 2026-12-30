@@ -18,6 +18,7 @@ import pytest
 
 from robosystems_client.clients import TruncatedResultWarning
 from robosystems_client.clients.auth_integration import AuthenticatedClients
+from robosystems_client.clients.operation_client import OperationOutcomeUnknownError
 from robosystems_client.clients.operator_client import (
   OperatorClient,
   OperatorOptions,
@@ -333,13 +334,26 @@ class TestLostStream:
       execute(config, QueryRequest(query=CYPHER), QueryOptions(mode=mode))
     assert server.status_checks == 0
 
+  @BOTH
+  def test_a_stream_ended_by_the_server_without_a_result(self, server, config, execute):
+    server.queued()
+    server.frames = [_frame("stream_end", {"status": "completed"})]
+    server.status = {"status": "completed", "result": PAYLOAD}
+    assert execute(config, QueryRequest(query=CYPHER)).data == ROWS
+
+  @BOTH
+  def test_a_result_without_a_row_count_counts_its_rows(self, server, config, execute):
+    server.queued()
+    server.frames = [_frame("operation_completed", {"result": {"data": ROWS}})]
+    assert execute(config, QueryRequest(query=CYPHER)).row_count == 2
+
   def test_closing_the_client_ends_the_wait(self, server, config):
     server.queued()
     server.frames = [_frame("operation_progress", {"message": "working"})]
     server.live = True
     client = QueryClient(config)
     options = QueryOptions(mode="stream", on_progress=lambda _message: client.close())
-    with pytest.raises(Exception, match="ended before a result"):
+    with pytest.raises(OperationOutcomeUnknownError, match="ended before a result"):
       list(client.execute_query("kg1", QueryRequest(query=CYPHER), options))
     assert server.status_checks == 0
 
