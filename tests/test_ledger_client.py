@@ -464,6 +464,22 @@ class TestLedgerReads:
     assert cal.stranded_obligation_count == 0
     assert cal.reconciling_item_count == 0
     assert cal.reconciling_item_sample == []
+    assert cal.settlement_off_account_count == 0
+
+    # A payment that settles a bill off its account is counted and named.
+    sample = "2026-03-12: evt_pay settles evt_bill, posts 0.00"
+    mock_execute.return_value["fiscalCalendar"].update(
+      {
+        "closeableNow": False,
+        "blockers": ["settlements_off_account"],
+        "settlementOffAccountCount": 1,
+        "settlementOffAccountSample": [sample],
+      }
+    )
+    blocked = client.get_fiscal_calendar(graph_id)
+    assert blocked is not None
+    assert blocked.settlement_off_account_count == 1
+    assert blocked.settlement_off_account_sample == [sample]
 
   @patch("robosystems_client.graphql.client.GraphQLClient.execute")
   def test_get_fiscal_calendar_names_blocking_obligations(
