@@ -17,7 +17,8 @@ class DeleteFileOp:
 
   Attributes:
       file_id (str): File id to delete
-      cascade (bool | Unset): Also delete the file's rows from DuckDB tables and mark the graph stale Default: False.
+      cascade (bool | Unset): Accepted for compatibility and ignored: a delete always removes the file's rows from
+          staging Default: False.
   """
 
   file_id: str

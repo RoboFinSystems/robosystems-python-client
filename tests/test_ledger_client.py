@@ -440,6 +440,8 @@ class TestLedgerReads:
         "scheduleMismatchSample": [],
         "heldBankLineCount": 0,
         "heldBankLineSample": [],
+        "settlementOffAccountCount": 0,
+        "settlementOffAccountSample": [],
         "unmappedAccountCount": 0,
         "unmappedAccountSample": [],
         "groupOpenEntities": [],
@@ -505,6 +507,8 @@ class TestLedgerReads:
         "scheduleMismatchSample": ["1500 Equipment: ledger 100.00, schedules 90.00"],
         "heldBankLineCount": 0,
         "heldBankLineSample": [],
+        "settlementOffAccountCount": 0,
+        "settlementOffAccountSample": [],
         "unmappedAccountCount": 0,
         "unmappedAccountSample": [],
         "groupOpenEntities": [],
@@ -3895,7 +3899,14 @@ class TestReceivablesAndPayables:
         "kind": "receivables",
         "amountCents": 10000,
         "classifiedToControl": True,
-        "candidates": [_OPEN_ITEM],
+        "candidates": [
+          {
+            **_OPEN_ITEM,
+            "accounts": [
+              {"elementId": "el_ap", "code": "2000", "name": "Accounts Payable"}
+            ],
+          }
+        ],
       }
     }
     client = LedgerClient(mock_config)
@@ -3903,6 +3914,13 @@ class TestReceivablesAndPayables:
     assert candidates is not None
     assert candidates.classified_to_control
     assert candidates.candidates[0].event_id == "evt_1"
+    account = candidates.candidates[0].accounts[0]
+    assert (account.element_id, account.code, account.name) == (
+      "el_ap",
+      "2000",
+      "Accounts Payable",
+    )
+    assert "accounts {" in mock_execute.call_args[0][1]
     mock_execute.return_value = {"dischargeCandidates": None}
     assert client.get_discharge_candidates(graph_id, "evt_x") is None
 

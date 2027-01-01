@@ -15,7 +15,7 @@ def _get_kwargs(
   graph_id: str,
   backup_id: str,
   *,
-  expires_in: int | Unset = 3600,
+  expires_in: int | Unset = 900,
 ) -> dict[str, Any]:
 
   params: dict[str, Any] = {}
@@ -83,7 +83,7 @@ def sync_detailed(
   backup_id: str,
   *,
   client: AuthenticatedClient,
-  expires_in: int | Unset = 3600,
+  expires_in: int | Unset = 900,
 ) -> Response[Any | BackupDownloadUrlResponse | ErrorResponse]:
   """Get temporary download URL for backup
 
@@ -95,7 +95,8 @@ def sync_detailed(
   Args:
       graph_id (str):
       backup_id (str): Backup identifier
-      expires_in (int | Unset): URL expiration time in seconds Default: 3600.
+      expires_in (int | Unset): URL expiration time in seconds. A value above 900 is reduced to
+          900; the response carries the lifetime the URL was issued with. Default: 900.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -123,7 +124,7 @@ def sync(
   backup_id: str,
   *,
   client: AuthenticatedClient,
-  expires_in: int | Unset = 3600,
+  expires_in: int | Unset = 900,
 ) -> Any | BackupDownloadUrlResponse | ErrorResponse | None:
   """Get temporary download URL for backup
 
@@ -135,7 +136,8 @@ def sync(
   Args:
       graph_id (str):
       backup_id (str): Backup identifier
-      expires_in (int | Unset): URL expiration time in seconds Default: 3600.
+      expires_in (int | Unset): URL expiration time in seconds. A value above 900 is reduced to
+          900; the response carries the lifetime the URL was issued with. Default: 900.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -158,7 +160,7 @@ async def asyncio_detailed(
   backup_id: str,
   *,
   client: AuthenticatedClient,
-  expires_in: int | Unset = 3600,
+  expires_in: int | Unset = 900,
 ) -> Response[Any | BackupDownloadUrlResponse | ErrorResponse]:
   """Get temporary download URL for backup
 
@@ -170,7 +172,8 @@ async def asyncio_detailed(
   Args:
       graph_id (str):
       backup_id (str): Backup identifier
-      expires_in (int | Unset): URL expiration time in seconds Default: 3600.
+      expires_in (int | Unset): URL expiration time in seconds. A value above 900 is reduced to
+          900; the response carries the lifetime the URL was issued with. Default: 900.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -196,7 +199,7 @@ async def asyncio(
   backup_id: str,
   *,
   client: AuthenticatedClient,
-  expires_in: int | Unset = 3600,
+  expires_in: int | Unset = 900,
 ) -> Any | BackupDownloadUrlResponse | ErrorResponse | None:
   """Get temporary download URL for backup
 
@@ -208,7 +211,8 @@ async def asyncio(
   Args:
       graph_id (str):
       backup_id (str): Backup identifier
-      expires_in (int | Unset): URL expiration time in seconds Default: 3600.
+      expires_in (int | Unset): URL expiration time in seconds. A value above 900 is reduced to
+          900; the response carries the lifetime the URL was issued with. Default: 900.
 
   Raises:
       errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

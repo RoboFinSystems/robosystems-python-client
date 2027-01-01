@@ -18,7 +18,7 @@ class BackupLimits:
   Attributes:
       backup_retention_days (int): Backup retention period in days
       max_backups_per_day (int): Maximum user-initiated backups per day (-1 for unlimited)
-      max_downloads_per_month (int | None | Unset): Backup downloads allowed per user per calendar month (UTC)
+      max_downloads_per_month (int | None | Unset): Backup downloads allowed on the graph per calendar month (UTC)
   """
 
   backup_retention_days: int

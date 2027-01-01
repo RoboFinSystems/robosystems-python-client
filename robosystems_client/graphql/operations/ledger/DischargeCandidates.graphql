@@ -19,6 +19,11 @@ query DischargeCandidates($eventId: String!) {
       dueDateBasis
       daysPastDue
       bucket
+      accounts {
+        elementId
+        code
+        name
+      }
     }
   }
 }

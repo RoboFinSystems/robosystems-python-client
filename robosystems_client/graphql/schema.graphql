@@ -2884,9 +2884,26 @@ type OpenItem {
   daysPastDue: Int!
 
   """
+  On a settlement candidate, the accounts the document stands on: a payment settles it by posting there. Empty elsewhere.
+  """
+  accounts: [ControlAccount!]!
+
+  """
   The aging bucket: `current`, `one_to_thirty`, `thirty_one_to_sixty`, `sixty_one_to_ninety`, `over_ninety`, or `unapplied_credit` when overpaid.
   """
   bucket: String!
+}
+
+"""An account the open items are tied out against."""
+type ControlAccount {
+  """The account's element id."""
+  elementId: String!
+
+  """The account code."""
+  code: String
+
+  """The account name."""
+  name: String!
 }
 
 """
@@ -2944,18 +2961,6 @@ type ControlTieOut {
   differenceCents: BigInt
 }
 
-"""An account the open items are tied out against."""
-type ControlAccount {
-  """The account's element id."""
-  elementId: String!
-
-  """The account code."""
-  code: String
-
-  """The account name."""
-  name: String!
-}
-
 """The open invoices or bills a payment may settle, best match first."""
 type DischargeCandidates {
   """The payment or bank line."""
@@ -2970,7 +2975,7 @@ type DischargeCandidates {
   amountCents: BigInt!
 
   """
-  Whether the line is classified to a receivables or payables control account, where a settlement is expected.
+  Whether the line is classified to a receivables or payables control account, or to one a candidate stands on, where a settlement is expected.
   """
   classifiedToControl: Boolean!
 
@@ -4343,7 +4348,7 @@ type FiscalCalendar {
   closeableNow: Boolean!
 
   """
-  Structured blocker codes when closeable_now is False: 'sequence_violation', 'period_incomplete', 'sync_stale', 'calendar_not_initialized', 'period_already_closed', 'pending_obligations', 'stranded_obligations', 'reconciling_items', 'unposted_source_events', 'unreconciled_accounts', 'schedule_mismatches', 'unmapped_accounts', 'held_bank_lines'; on the consolidation entity, whose close is the group's, also 'entity_open', 'adjustments_unposted', 'residual_unexplained', 'consolidated_does_not_foot'
+  Structured blocker codes when closeable_now is False: 'sequence_violation', 'period_incomplete', 'sync_stale', 'calendar_not_initialized', 'period_already_closed', 'pending_obligations', 'stranded_obligations', 'reconciling_items', 'unposted_source_events', 'unreconciled_accounts', 'schedule_mismatches', 'unmapped_accounts', 'held_bank_lines', 'settlements_off_account'; on the consolidation entity, whose close is the group's, also 'entity_open', 'adjustments_unposted', 'residual_unexplained', 'consolidated_does_not_foot'
   """
   blockers: [String!]!
 
@@ -4436,6 +4441,16 @@ type FiscalCalendar {
   Code and name of up to 5 of those accounts, so the blocker names what is holding the close.
   """
   unmappedAccountSample: [String!]!
+
+  """
+  Payments that settle a bill or an invoice without posting to the account it stands on, so the document reads as paid while its balance stays and the amount is booked twice. Correct the payment's account, or clear the settlement with update-event-block (an empty discharges_event_id). No override lifts it.
+  """
+  settlementOffAccountCount: Int!
+
+  """
+  Up to 5 of those payments, oldest first: the date, event id, what it settles and what it posts to the document's accounts.
+  """
+  settlementOffAccountSample: [String!]!
 
   """
   The group close: the entities the month consolidates, the parent and its equity-method members included, that have not closed it. Close each first.

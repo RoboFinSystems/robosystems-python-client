@@ -45,6 +45,11 @@ class ScheduleMechanics:
               schedule, which no edit may rewrite.
           edit_warning (None | str | Unset): Set once an entry has posted: what deleting, rebuilding or recreating the
               schedule would do to that history, and the path an edit takes instead.
+          outdated_draft_periods (list[str] | Unset): The months (YYYY-MM) whose unposted closing entry differs from
+              `entry_template`: its accounts, entry type, memo or auto-reversal. An edit to the template does not redraft a
+              month already drafted.
+          draft_warning (None | str | Unset): Set while `outdated_draft_periods` names a month: what closing it would
+              post, and how to bring the draft over.
   """
 
   entry_template: EntryTemplateRequest
@@ -57,6 +62,8 @@ class ScheduleMechanics:
   end_date: datetime.date | None | Unset = UNSET
   posted_periods: list[str] | Unset = UNSET
   edit_warning: None | str | Unset = UNSET
+  outdated_draft_periods: list[str] | Unset = UNSET
+  draft_warning: None | str | Unset = UNSET
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
   def to_dict(self) -> dict[str, Any]:
@@ -116,6 +123,16 @@ class ScheduleMechanics:
     else:
       edit_warning = self.edit_warning
 
+    outdated_draft_periods: list[str] | Unset = UNSET
+    if not isinstance(self.outdated_draft_periods, Unset):
+      outdated_draft_periods = self.outdated_draft_periods
+
+    draft_warning: None | str | Unset
+    if isinstance(self.draft_warning, Unset):
+      draft_warning = UNSET
+    else:
+      draft_warning = self.draft_warning
+
     field_dict: dict[str, Any] = {}
     field_dict.update(self.additional_properties)
     field_dict.update(
@@ -141,6 +158,10 @@ class ScheduleMechanics:
       field_dict["posted_periods"] = posted_periods
     if edit_warning is not UNSET:
       field_dict["edit_warning"] = edit_warning
+    if outdated_draft_periods is not UNSET:
+      field_dict["outdated_draft_periods"] = outdated_draft_periods
+    if draft_warning is not UNSET:
+      field_dict["draft_warning"] = draft_warning
 
     return field_dict
 
@@ -248,6 +269,17 @@ class ScheduleMechanics:
 
     edit_warning = _parse_edit_warning(d.pop("edit_warning", UNSET))
 
+    outdated_draft_periods = cast(list[str], d.pop("outdated_draft_periods", UNSET))
+
+    def _parse_draft_warning(data: object) -> None | str | Unset:
+      if data is None:
+        return data
+      if isinstance(data, Unset):
+        return data
+      return cast(None | str | Unset, data)
+
+    draft_warning = _parse_draft_warning(d.pop("draft_warning", UNSET))
+
     schedule_mechanics = cls(
       entry_template=entry_template,
       kind=kind,
@@ -259,6 +291,8 @@ class ScheduleMechanics:
       end_date=end_date,
       posted_periods=posted_periods,
       edit_warning=edit_warning,
+      outdated_draft_periods=outdated_draft_periods,
+      draft_warning=draft_warning,
     )
 
     schedule_mechanics.additional_properties = d

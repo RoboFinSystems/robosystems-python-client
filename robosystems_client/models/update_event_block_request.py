@@ -58,12 +58,14 @@ class UpdateEventBlockRequest:
               reclassifying after the fact.
           obligated_by_event_id (None | str | Unset): Set/update the forward-materialization link.
           discharges_event_id (None | str | Unset): Set the settlement link: the one invoice or bill this payment settles,
-              at its full amount; an empty string clears it. Replaces any `discharge_allocations`. Checked as they are.
+              at its full amount; an empty string clears it. Replaces any `discharge_allocations`. Checked as they are, and
+              refused on an event with no `amount`.
           discharge_allocations (list[DischargeAllocation] | None | Unset): What this payment settles, document by
               document: one row per invoice or bill with the positive cents applied to it, together at most the payment's
               amount (the rest is unapplied). Replaces any held; an empty list clears them, and the settlement link becomes
               the first row's. Each must be an obligation of this event's entity, not voided: an invoice for money in, a bill
-              for money out; a journal entry, which moves no cash, may settle either (bills converted into a note). A person
+              for money out; a journal entry, which moves no cash, may settle either (bills converted into a note). Once
+              posted, the payment must post at least what it settles to the accounts those documents stand on. A person
               chooses them; the open items a bank line may settle are `list-discharge-candidates` over MCP and
               `dischargeCandidates` over GraphQL.
           document_id (None | str | Unset): Set or replace the stored document the event rests on; an empty string

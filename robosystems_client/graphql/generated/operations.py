@@ -768,6 +768,11 @@ query DischargeCandidates($eventId: String!) {
       dueDateBasis
       daysPastDue
       bucket
+      accounts {
+        elementId
+        code
+        name
+      }
     }
   }
 }
@@ -1373,6 +1378,8 @@ query GetLedgerFiscalCalendar($entityId: String) {
     scheduleMismatchSample
     heldBankLineCount
     heldBankLineSample
+    settlementOffAccountCount
+    settlementOffAccountSample
     unmappedAccountCount
     unmappedAccountSample
     groupOpenEntities
