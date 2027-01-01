@@ -440,6 +440,8 @@ class TestLedgerReads:
         "scheduleMismatchSample": [],
         "heldBankLineCount": 0,
         "heldBankLineSample": [],
+        "settlementOffAccountCount": 0,
+        "settlementOffAccountSample": [],
         "unmappedAccountCount": 0,
         "unmappedAccountSample": [],
         "groupOpenEntities": [],
@@ -462,6 +464,22 @@ class TestLedgerReads:
     assert cal.stranded_obligation_count == 0
     assert cal.reconciling_item_count == 0
     assert cal.reconciling_item_sample == []
+    assert cal.settlement_off_account_count == 0
+
+    # A payment that settles a bill off its account is counted and named.
+    sample = "2026-03-12: evt_pay settles evt_bill, posts 0.00"
+    mock_execute.return_value["fiscalCalendar"].update(
+      {
+        "closeableNow": False,
+        "blockers": ["settlements_off_account"],
+        "settlementOffAccountCount": 1,
+        "settlementOffAccountSample": [sample],
+      }
+    )
+    blocked = client.get_fiscal_calendar(graph_id)
+    assert blocked is not None
+    assert blocked.settlement_off_account_count == 1
+    assert blocked.settlement_off_account_sample == [sample]
 
   @patch("robosystems_client.graphql.client.GraphQLClient.execute")
   def test_get_fiscal_calendar_names_blocking_obligations(
@@ -505,6 +523,8 @@ class TestLedgerReads:
         "scheduleMismatchSample": ["1500 Equipment: ledger 100.00, schedules 90.00"],
         "heldBankLineCount": 0,
         "heldBankLineSample": [],
+        "settlementOffAccountCount": 0,
+        "settlementOffAccountSample": [],
         "unmappedAccountCount": 0,
         "unmappedAccountSample": [],
         "groupOpenEntities": [],
@@ -3895,7 +3915,14 @@ class TestReceivablesAndPayables:
         "kind": "receivables",
         "amountCents": 10000,
         "classifiedToControl": True,
-        "candidates": [_OPEN_ITEM],
+        "candidates": [
+          {
+            **_OPEN_ITEM,
+            "accounts": [
+              {"elementId": "el_ap", "code": "2000", "name": "Accounts Payable"}
+            ],
+          }
+        ],
       }
     }
     client = LedgerClient(mock_config)
@@ -3903,6 +3930,13 @@ class TestReceivablesAndPayables:
     assert candidates is not None
     assert candidates.classified_to_control
     assert candidates.candidates[0].event_id == "evt_1"
+    account = candidates.candidates[0].accounts[0]
+    assert (account.element_id, account.code, account.name) == (
+      "el_ap",
+      "2000",
+      "Accounts Payable",
+    )
+    assert "accounts {" in mock_execute.call_args[0][1]
     mock_execute.return_value = {"dischargeCandidates": None}
     assert client.get_discharge_candidates(graph_id, "evt_x") is None
 

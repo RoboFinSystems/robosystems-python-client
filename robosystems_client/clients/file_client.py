@@ -427,12 +427,17 @@ class FileClient:
 
   def delete(self, graph_id: str, file_id: str, cascade: bool = False) -> bool:
     """
-    Delete a file from all layers.
+    Delete an uploaded file and take its rows out of staging.
+
+    The file's staging table is rebuilt from the files that remain, or
+    dropped when none do, and the graph is marked stale; the graph keeps the
+    rows until it is rebuilt. A file that is still being loaded is refused.
 
     Args:
         graph_id: Graph database identifier
         file_id: File ID to delete
-        cascade: If True, delete from all layers including DuckDB and graph
+        cascade: Accepted for compatibility and ignored; the file's rows
+            always leave staging
 
     Returns:
         True if deletion succeeded, False otherwise

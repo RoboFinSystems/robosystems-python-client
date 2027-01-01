@@ -84,7 +84,8 @@ class CreateEventBlockRequest:
       obligated_by_event_id (None | str | Unset): Forward-materialization link: the event that scheduled or obligated
           this one (e.g. depreciation entries point at the asset_acquired event).
       discharges_event_id (None | str | Unset): Settlement link: the obligation this event discharges (e.g.
-          cash_received pointing at the originating sale_invoiced).
+          cash_received pointing at the originating sale_invoiced). Needs an `amount`, and the entry must post at least
+          that much to the account the invoice or bill stands on.
       document_id (None | str | Unset): The stored document this event rests on, as evidence: the invoice PDF, the
           vendor bill, the receipt photo (upload it with create-document-upload and complete-document-upload). Must be a
           document on this graph. While the event is live, the document cannot be deleted.

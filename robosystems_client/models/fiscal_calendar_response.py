@@ -37,8 +37,9 @@ class FiscalCalendarResponse:
       blockers (list[str] | Unset): Structured blocker codes when closeable_now is False: 'sequence_violation',
           'period_incomplete', 'sync_stale', 'calendar_not_initialized', 'period_already_closed', 'pending_obligations',
           'stranded_obligations', 'reconciling_items', 'unposted_source_events', 'unreconciled_accounts',
-          'schedule_mismatches', 'unmapped_accounts', 'held_bank_lines'; on the consolidation entity, whose close is the
-          group's, also 'entity_open', 'adjustments_unposted', 'residual_unexplained', 'consolidated_does_not_foot'
+          'schedule_mismatches', 'unmapped_accounts', 'held_bank_lines', 'settlements_off_account'; on the consolidation
+          entity, whose close is the group's, also 'entity_open', 'adjustments_unposted', 'residual_unexplained',
+          'consolidated_does_not_foot'
       pending_obligation_count (int | Unset): Number of pending schedule_entry_due events blocking close. Non-zero
           only when `pending_obligations` is in `blockers`. Default: 0.
       pending_obligation_sample (list[PendingObligationDetailResponse] | Unset): Sample of up to 5 pending obligations
@@ -89,6 +90,12 @@ class FiscalCalendarResponse:
           until each is mapped: suggest-mapping, then create-mapping-association. No override lifts it. Default: 0.
       unmapped_account_sample (list[str] | Unset): Code and name of up to 5 of those accounts, so the blocker names
           what is holding the close.
+      settlement_off_account_count (int | Unset): Payments that settle a bill or an invoice without posting to the
+          account it stands on, so the document reads as paid while its balance stays and the amount is booked twice.
+          Correct the payment's account, or clear the settlement with update-event-block (an empty discharges_event_id).
+          No override lifts it. Default: 0.
+      settlement_off_account_sample (list[str] | Unset): Up to 5 of those payments, oldest first: the date, event id,
+          what it settles and what it posts to the document's accounts.
       group_open_entities (list[str] | Unset): The group close: the entities the month consolidates, the parent and
           its equity-method members included, that have not closed it. Close each first.
       group_pending_adjustments (list[str] | Unset): The group close: the consolidating entries the consolidation
@@ -132,6 +139,8 @@ class FiscalCalendarResponse:
   schedule_mismatch_sample: list[str] | Unset = UNSET
   unmapped_account_count: int | Unset = 0
   unmapped_account_sample: list[str] | Unset = UNSET
+  settlement_off_account_count: int | Unset = 0
+  settlement_off_account_sample: list[str] | Unset = UNSET
   group_open_entities: list[str] | Unset = UNSET
   group_pending_adjustments: list[str] | Unset = UNSET
   group_unexplained: list[str] | Unset = UNSET
@@ -243,6 +252,12 @@ class FiscalCalendarResponse:
     if not isinstance(self.unmapped_account_sample, Unset):
       unmapped_account_sample = self.unmapped_account_sample
 
+    settlement_off_account_count = self.settlement_off_account_count
+
+    settlement_off_account_sample: list[str] | Unset = UNSET
+    if not isinstance(self.settlement_off_account_sample, Unset):
+      settlement_off_account_sample = self.settlement_off_account_sample
+
     group_open_entities: list[str] | Unset = UNSET
     if not isinstance(self.group_open_entities, Unset):
       group_open_entities = self.group_open_entities
@@ -348,6 +363,10 @@ class FiscalCalendarResponse:
       field_dict["unmapped_account_count"] = unmapped_account_count
     if unmapped_account_sample is not UNSET:
       field_dict["unmapped_account_sample"] = unmapped_account_sample
+    if settlement_off_account_count is not UNSET:
+      field_dict["settlement_off_account_count"] = settlement_off_account_count
+    if settlement_off_account_sample is not UNSET:
+      field_dict["settlement_off_account_sample"] = settlement_off_account_sample
     if group_open_entities is not UNSET:
       field_dict["group_open_entities"] = group_open_entities
     if group_pending_adjustments is not UNSET:
@@ -488,6 +507,12 @@ class FiscalCalendarResponse:
 
     unmapped_account_sample = cast(list[str], d.pop("unmapped_account_sample", UNSET))
 
+    settlement_off_account_count = d.pop("settlement_off_account_count", UNSET)
+
+    settlement_off_account_sample = cast(
+      list[str], d.pop("settlement_off_account_sample", UNSET)
+    )
+
     group_open_entities = cast(list[str], d.pop("group_open_entities", UNSET))
 
     group_pending_adjustments = cast(
@@ -586,6 +611,8 @@ class FiscalCalendarResponse:
       schedule_mismatch_sample=schedule_mismatch_sample,
       unmapped_account_count=unmapped_account_count,
       unmapped_account_sample=unmapped_account_sample,
+      settlement_off_account_count=settlement_off_account_count,
+      settlement_off_account_sample=settlement_off_account_sample,
       group_open_entities=group_open_entities,
       group_pending_adjustments=group_pending_adjustments,
       group_unexplained=group_unexplained,

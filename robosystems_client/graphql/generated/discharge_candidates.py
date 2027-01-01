@@ -34,7 +34,15 @@ class DischargeCandidatesDischargeCandidatesCandidates(BaseModel):
   due_date_basis: str = Field(alias="dueDateBasis")
   days_past_due: int = Field(alias="daysPastDue")
   bucket: str
+  accounts: list["DischargeCandidatesDischargeCandidatesCandidatesAccounts"]
+
+
+class DischargeCandidatesDischargeCandidatesCandidatesAccounts(BaseModel):
+  element_id: str = Field(alias="elementId")
+  code: Optional[str]
+  name: str
 
 
 DischargeCandidates.model_rebuild()
 DischargeCandidatesDischargeCandidates.model_rebuild()
+DischargeCandidatesDischargeCandidatesCandidates.model_rebuild()

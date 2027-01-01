@@ -32,6 +32,7 @@ from .discharge_candidates import (
   DischargeCandidates,
   DischargeCandidatesDischargeCandidates,
   DischargeCandidatesDischargeCandidatesCandidates,
+  DischargeCandidatesDischargeCandidatesCandidatesAccounts,
 )
 from .enums import ReportDownloadFormat, ReportLifecycle
 from .exceptions import (
@@ -603,6 +604,7 @@ __all__ = [
   "DischargeCandidates",
   "DischargeCandidatesDischargeCandidates",
   "DischargeCandidatesDischargeCandidatesCandidates",
+  "DischargeCandidatesDischargeCandidatesCandidatesAccounts",
   "FLOW_CANDIDATES_GQL",
   "FlowCandidates",
   "FlowCandidatesFlowCandidates",
