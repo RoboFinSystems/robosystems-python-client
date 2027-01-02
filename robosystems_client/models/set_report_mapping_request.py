@@ -9,6 +9,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+  from ..models.mapping_fix import MappingFix
   from ..models.mapping_rule import MappingRule
   from ..models.mapping_tie import MappingTie
 
@@ -23,8 +24,11 @@ class SetReportMappingRequest:
   Attributes:
       entity_id (str): The company the mapping is for.
       target_taxonomy_id (str): The framework it maps into.
-      rules (list[MappingRule]):
+      rules (list[MappingRule] | Unset): One rule a framework line. Required, at least one, unless the framework is a
+          reporting style: code places a report's lines into a style, and the mapping holds only `fixes`.
       ties (list[MappingTie] | Unset):
+      fixes (list[MappingFix] | Unset): For a framework that is a reporting style only: the lines read otherwise than
+          code reads them.
       suggested_by (None | str | Unset): Who or what proposed the mapping.
       replace_reviewed (bool | Unset): Replace the company's mapping for the framework when a person has reviewed it.
           Set it false to have the call refused instead, with nothing changed: for a caller that drafts mappings with
@@ -33,8 +37,9 @@ class SetReportMappingRequest:
 
   entity_id: str
   target_taxonomy_id: str
-  rules: list[MappingRule]
+  rules: list[MappingRule] | Unset = UNSET
   ties: list[MappingTie] | Unset = UNSET
+  fixes: list[MappingFix] | Unset = UNSET
   suggested_by: None | str | Unset = UNSET
   replace_reviewed: bool | Unset = True
   additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -44,10 +49,12 @@ class SetReportMappingRequest:
 
     target_taxonomy_id = self.target_taxonomy_id
 
-    rules = []
-    for rules_item_data in self.rules:
-      rules_item = rules_item_data.to_dict()
-      rules.append(rules_item)
+    rules: list[dict[str, Any]] | Unset = UNSET
+    if not isinstance(self.rules, Unset):
+      rules = []
+      for rules_item_data in self.rules:
+        rules_item = rules_item_data.to_dict()
+        rules.append(rules_item)
 
     ties: list[dict[str, Any]] | Unset = UNSET
     if not isinstance(self.ties, Unset):
@@ -55,6 +62,13 @@ class SetReportMappingRequest:
       for ties_item_data in self.ties:
         ties_item = ties_item_data.to_dict()
         ties.append(ties_item)
+
+    fixes: list[dict[str, Any]] | Unset = UNSET
+    if not isinstance(self.fixes, Unset):
+      fixes = []
+      for fixes_item_data in self.fixes:
+        fixes_item = fixes_item_data.to_dict()
+        fixes.append(fixes_item)
 
     suggested_by: None | str | Unset
     if isinstance(self.suggested_by, Unset):
@@ -70,11 +84,14 @@ class SetReportMappingRequest:
       {
         "entity_id": entity_id,
         "target_taxonomy_id": target_taxonomy_id,
-        "rules": rules,
       }
     )
+    if rules is not UNSET:
+      field_dict["rules"] = rules
     if ties is not UNSET:
       field_dict["ties"] = ties
+    if fixes is not UNSET:
+      field_dict["fixes"] = fixes
     if suggested_by is not UNSET:
       field_dict["suggested_by"] = suggested_by
     if replace_reviewed is not UNSET:
@@ -84,6 +101,7 @@ class SetReportMappingRequest:
 
   @classmethod
   def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+    from ..models.mapping_fix import MappingFix
     from ..models.mapping_rule import MappingRule
     from ..models.mapping_tie import MappingTie
 
@@ -92,12 +110,14 @@ class SetReportMappingRequest:
 
     target_taxonomy_id = d.pop("target_taxonomy_id")
 
-    rules = []
-    _rules = d.pop("rules")
-    for rules_item_data in _rules:
-      rules_item = MappingRule.from_dict(rules_item_data)
+    _rules = d.pop("rules", UNSET)
+    rules: list[MappingRule] | Unset = UNSET
+    if _rules is not UNSET:
+      rules = []
+      for rules_item_data in _rules:
+        rules_item = MappingRule.from_dict(rules_item_data)
 
-      rules.append(rules_item)
+        rules.append(rules_item)
 
     _ties = d.pop("ties", UNSET)
     ties: list[MappingTie] | Unset = UNSET
@@ -107,6 +127,15 @@ class SetReportMappingRequest:
         ties_item = MappingTie.from_dict(ties_item_data)
 
         ties.append(ties_item)
+
+    _fixes = d.pop("fixes", UNSET)
+    fixes: list[MappingFix] | Unset = UNSET
+    if _fixes is not UNSET:
+      fixes = []
+      for fixes_item_data in _fixes:
+        fixes_item = MappingFix.from_dict(fixes_item_data)
+
+        fixes.append(fixes_item)
 
     def _parse_suggested_by(data: object) -> None | str | Unset:
       if data is None:
@@ -124,6 +153,7 @@ class SetReportMappingRequest:
       target_taxonomy_id=target_taxonomy_id,
       rules=rules,
       ties=ties,
+      fixes=fixes,
       suggested_by=suggested_by,
       replace_reviewed=replace_reviewed,
     )

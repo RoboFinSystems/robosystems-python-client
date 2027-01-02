@@ -484,6 +484,9 @@ from .loan_terms_request_day_count import LoanTermsRequestDayCount
 from .loan_terms_request_payment_frequency import LoanTermsRequestPaymentFrequency
 from .login_request import LoginRequest
 from .logout_user_response_logoutuser import LogoutUserResponseLogoutuser
+from .mapping_fix import MappingFix
+from .mapping_fix_move import MappingFixMove
+from .mapping_fix_statement import MappingFixStatement
 from .mapping_period import MappingPeriod
 from .mapping_remainder import MappingRemainder
 from .mapping_rule import MappingRule
@@ -1812,6 +1815,9 @@ __all__ = (
   "LoanTermsRequestPaymentFrequency",
   "LoginRequest",
   "LogoutUserResponseLogoutuser",
+  "MappingFix",
+  "MappingFixMove",
+  "MappingFixStatement",
   "MappingPeriod",
   "MappingRemainder",
   "MappingRule",

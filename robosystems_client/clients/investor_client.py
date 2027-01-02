@@ -479,7 +479,9 @@ class InvestorClient:
     ``rules``; a total is computed by the framework and can only be tied
     (``ties``) to the one the company reported. One mapping per company and
     framework: storing it again makes a new version, which is a draft until
-    a person reviews it."""
+    a person reviews it. For a framework that is a reporting style, code
+    places the report's lines and ``body`` carries ``fixes`` in place of
+    ``rules``: the lines to read otherwise than code reads them."""
     request = SetReportMappingRequest.from_dict(body)
     response = op_set_report_mapping(
       graph_id=graph_id, body=request, client=self._get_client()
