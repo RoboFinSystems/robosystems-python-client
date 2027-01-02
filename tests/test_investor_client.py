@@ -427,6 +427,29 @@ class TestStandardizationWrites:
     assert mock_op.call_args.kwargs["graph_id"] == graph_id
     assert sent_ok(mock_op.call_args.kwargs["body"])
 
+  @patch("robosystems_client.clients.investor_client.op_set_report_mapping")
+  def test_a_reporting_style_mapping_sends_fixes_and_no_rules(
+    self, mock_op, mock_config, graph_id
+  ):
+    mock_op.return_value = _mock_response(
+      _envelope(
+        "set-report-mapping", {"mapping_id": "str_2", "version": 1, "status": "draft"}
+      )
+    )
+    fix = {
+      "statement": "balance",
+      "line": "Vendor financing",
+      "move": "is",
+      "row": "style:OtherLiabilities",
+    }
+    InvestorClient(mock_config).set_report_mapping(
+      graph_id,
+      {"entity_id": "ent_1", "target_taxonomy_id": "tax_style", "fixes": [fix]},
+    )
+    sent = mock_op.call_args.kwargs["body"].to_dict()
+    assert sent["fixes"] == [fix]
+    assert "rules" not in sent
+
   @patch("robosystems_client.clients.investor_client.op_ingest_report")
   def test_ingest_report_by_upload_or_filing(self, mock_op, mock_config, graph_id):
     mock_op.return_value = _mock_response(
